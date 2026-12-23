@@ -416,7 +416,7 @@ private theorem edgeFunctor_degenerate (v : (largeCatInfinity.{u}) _⦋0⦌) :
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Drop a homotopy between universe-lifted maps to a natural isomorphism of homotopy categories. -/
-private def natIsoOfULiftHomotopy {C D : SmallQuasicategory.{u + 1}} {f g : C.1 ⟶ D.1}
+def natIsoOfULiftHomotopy {C D : SmallQuasicategory.{u + 1}} {f g : C.1 ⟶ D.1}
     (H : SSet.Homotopy ((SSet.uliftFunctor.{u + 2, u + 1}).map f)
       ((SSet.uliftFunctor.{u + 2, u + 1}).map g))
     (hH : ∀ x : (catInfinity.lift C) _⦋0⦌,
@@ -452,16 +452,15 @@ private def natIsoOfULiftHomotopy {C D : SmallQuasicategory.{u + 1}} {f g : C.1 
       exact hnat)
 
 set_option backward.isDefEq.respectTransparency false in
-/-- From an invertible edge in `catInfinity.funSpace C D` between lifted functors `h` and `k`,
-extract a canonical natural isomorphism `mapHomotopyCategory h ≅ mapHomotopyCategory k`. -/
-def natIsoOfFunSpaceEdge {C D : SmallQuasicategory.{u + 1}} {h k : C.1 ⟶ D.1}
+/-- The simplicial homotopy underlying the comparison extracted from a functor-space edge. -/
+private def funSpaceEdgeHomotopy {C D : SmallQuasicategory.{u + 1}} {h k : C.1 ⟶ D.1}
     (e : Edge
       (SSet.unitHomEquiv (catInfinity.funSpace C D)
         (curry' ((SSet.uliftFunctor.{u + 2, u + 1}).map h)))
       (SSet.unitHomEquiv (catInfinity.funSpace C D)
-        (curry' ((SSet.uliftFunctor.{u + 2, u + 1}).map k))))
-    (he : IsIso (homMk e)) :
-    mapHomotopyCategory h ≅ mapHomotopyCategory k := by
+        (curry' ((SSet.uliftFunctor.{u + 2, u + 1}).map k)))) :
+    SSet.Homotopy ((SSet.uliftFunctor.{u + 2, u + 1}).map h)
+      ((SSet.uliftFunctor.{u + 2, u + 1}).map k) := by
   let fEdge : (Δ[1] : SSet.{u + 2}) ⟶ (ihom (catInfinity.lift C)).obj (catInfinity.lift D) :=
     SSet.yonedaEquiv.symm e.edge
   let Hcyl : catInfinity.lift C ⊗ (Δ[1] : SSet.{u + 2}) ⟶ catInfinity.lift D :=
@@ -512,14 +511,49 @@ def natIsoOfFunSpaceEdge {C D : SmallQuasicategory.{u + 1}} {h k : C.1 ⟶ D.1}
     dsimp only [Hcyl]
     rw [← uncurry_natural_left]
     exact hpoint _ _ htgt
-  let H : SSet.Homotopy ((SSet.uliftFunctor.{u + 2, u + 1}).map h)
-      ((SSet.uliftFunctor.{u + 2, u + 1}).map k) :=
-    ⟨Hcyl, h₀, h₁, by ext ⟨n⟩ ⟨⟨x, hx⟩, _⟩; exact hx.elim⟩
+  exact ⟨Hcyl, h₀, h₁, by ext ⟨n⟩ ⟨⟨x, hx⟩, _⟩; exact hx.elim⟩
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Evaluation of the homotopy underlying a functor-space edge is the evaluated edge. -/
+private theorem funSpaceEdgeHomotopy_component {C D : SmallQuasicategory.{u + 1}}
+    {h k : C.1 ⟶ D.1}
+    (e : Edge
+      (SSet.unitHomEquiv (catInfinity.funSpace C D)
+        (curry' ((SSet.uliftFunctor.{u + 2, u + 1}).map h)))
+      (SSet.unitHomEquiv (catInfinity.funSpace C D)
+        (curry' ((SSet.uliftFunctor.{u + 2, u + 1}).map k))))
+    (x : (catInfinity.lift C) _⦋0⦌) :
+    (Edge.ofSimplicialObjectHomotopy (funSpaceEdgeHomotopy e).toSimplicialObjectHomotopy x).edge =
+      (e.map (evalAtVertex x (catInfinity.lift D))).edge := by
+  let fEdge : (Δ[1] : SSet.{u + 2}) ⟶ (ihom (catInfinity.lift C)).obj (catInfinity.lift D) :=
+    SSet.yonedaEquiv.symm e.edge
+  apply SSet.yonedaEquiv.symm.injective
+  rw [Edge.map_edge, ← SSet.yonedaEquiv_symm_comp]
+  have hcomp : fEdge ≫ evalAtVertex x (catInfinity.lift D) =
+      CartesianMonoidalCategory.lift (SSet.const x) (𝟙 (Δ[1] : SSet.{u + 2})) ≫
+        (funSpaceEdgeHomotopy e).h := by
+    simpa only [funSpaceEdgeHomotopy] using comp_evalAtVertex x fEdge
+  exact (hcomp.trans (simplicialHomotopy_component_yoneda (funSpaceEdgeHomotopy e) x).symm).symm
+
+set_option backward.isDefEq.respectTransparency false in
+/-- From an invertible edge in `catInfinity.funSpace C D` between lifted functors `h` and `k`,
+extract a canonical natural isomorphism `mapHomotopyCategory h ≅ mapHomotopyCategory k`. -/
+def natIsoOfFunSpaceEdge {C D : SmallQuasicategory.{u + 1}} {h k : C.1 ⟶ D.1}
+    (e : Edge
+      (SSet.unitHomEquiv (catInfinity.funSpace C D)
+        (curry' ((SSet.uliftFunctor.{u + 2, u + 1}).map h)))
+      (SSet.unitHomEquiv (catInfinity.funSpace C D)
+        (curry' ((SSet.uliftFunctor.{u + 2, u + 1}).map k))))
+    (he : IsIso (homMk e)) :
+    mapHomotopyCategory h ≅ mapHomotopyCategory k := by
+  let H := funSpaceEdgeHomotopy e
   refine natIsoOfULiftHomotopy H (fun x ↦ ?_)
   have hev : IsIso ((mapHomotopyCategory (evalAtVertex x (catInfinity.lift D))).map (homMk e)) :=
     Functor.map_isIso _ _
   have heq : (e.map (evalAtVertex x (catInfinity.lift D))).edge =
       (Edge.ofSimplicialObjectHomotopy H.toSimplicialObjectHomotopy x).edge := by
+    let fEdge : (Δ[1] : SSet.{u + 2}) ⟶ (ihom (catInfinity.lift C)).obj (catInfinity.lift D) :=
+      SSet.yonedaEquiv.symm e.edge
     apply SSet.yonedaEquiv.symm.injective
     rw [Edge.map_edge, ← SSet.yonedaEquiv_symm_comp]
     have hcomp : fEdge ≫ evalAtVertex x (catInfinity.lift D) =
@@ -532,6 +566,101 @@ def natIsoOfFunSpaceEdge {C D : SmallQuasicategory.{u + 1}} {h k : C.1 ⟶ D.1}
   have h2 : IsIso (homMk (e.map (evalAtVertex x (catInfinity.lift D)))) := by rw [h1]; exact hev
   obtain ⟨I⟩ := (isIso_homMk_iff_nonempty_invStruct _).1 h2
   exact (isIso_homMk_iff_nonempty_invStruct _).2 ⟨I.ofEq heq⟩
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem funSpaceEdgeHomotopy_component_src {C D : SmallQuasicategory.{u + 1}}
+    {h k : C.1 ⟶ D.1}
+    (e : Edge
+      (SSet.unitHomEquiv (catInfinity.funSpace C D)
+        (curry' ((SSet.uliftFunctor.{u + 2, u + 1}).map h)))
+      (SSet.unitHomEquiv (catInfinity.funSpace C D)
+        (curry' ((SSet.uliftFunctor.{u + 2, u + 1}).map k))))
+    (x : (catInfinity.lift C) _⦋0⦌) :
+    ((SSet.uliftFunctor.{u + 2, u + 1}).map h).app (op ⦋0⦌) x =
+      (evalAtVertex x (catInfinity.lift D)).app (op ⦋0⦌)
+        ((catInfinity.funSpace C D).unitHomEquiv
+          (curry' ((SSet.uliftFunctor.{u + 2, u + 1}).map h))) := by
+  have h := congrArg
+    (fun z => (catInfinity.lift D).δ 1 z)
+    (funSpaceEdgeHomotopy_component e x)
+  simpa only [Edge.src_eq] using h
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem funSpaceEdgeHomotopy_component_tgt {C D : SmallQuasicategory.{u + 1}}
+    {h k : C.1 ⟶ D.1}
+    (e : Edge
+      (SSet.unitHomEquiv (catInfinity.funSpace C D)
+        (curry' ((SSet.uliftFunctor.{u + 2, u + 1}).map h)))
+      (SSet.unitHomEquiv (catInfinity.funSpace C D)
+        (curry' ((SSet.uliftFunctor.{u + 2, u + 1}).map k))))
+    (x : (catInfinity.lift C) _⦋0⦌) :
+    ((SSet.uliftFunctor.{u + 2, u + 1}).map k).app (op ⦋0⦌) x =
+      (evalAtVertex x (catInfinity.lift D)).app (op ⦋0⦌)
+        ((catInfinity.funSpace C D).unitHomEquiv
+          (curry' ((SSet.uliftFunctor.{u + 2, u + 1}).map k))) := by
+  have h := congrArg
+    (fun z => (catInfinity.lift D).δ 0 z)
+    (funSpaceEdgeHomotopy_component e x)
+  simpa only [Edge.tgt_eq] using h
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem homMk_eq_of_edge_eq {X : SSet.{u}} {x y x' y' : X _⦋0⦌}
+    (hx : x = x') (hy : y = y') (e : Edge x y) (e' : Edge x' y') (h : e.edge = e'.edge) :
+    homMk e = eqToHom (congrArg HomotopyCategory.mk hx) ≫ homMk e' ≫
+      eqToHom (congrArg HomotopyCategory.mk hy.symm) := by
+  subst x' y'
+  have he : e = e' := Edge.ext h
+  simp [he]
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem homMk_eq_of_edge_eq_of_homMk_eq {X : SSet.{u}} {x y x' y' : X _⦋0⦌}
+    (hx : x = x') (hy : y = y') (e e' : Edge x y) (f f' : Edge x' y')
+    (he : e.edge = f.edge) (he' : e'.edge = f'.edge) (hf : homMk f = homMk f') :
+    homMk e = homMk e' := by
+  rw [homMk_eq_of_edge_eq hx hy e f he, homMk_eq_of_edge_eq hx hy e' f' he', hf]
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The comparison extracted from a functor-space edge depends only on its homotopy class. -/
+theorem natIsoOfFunSpaceEdge_eq_of_homMk_eq {C D : SmallQuasicategory.{u + 1}}
+    {h k : C.1 ⟶ D.1}
+    (e e' : Edge
+      (SSet.unitHomEquiv (catInfinity.funSpace C D)
+        (curry' ((SSet.uliftFunctor.{u + 2, u + 1}).map h)))
+      (SSet.unitHomEquiv (catInfinity.funSpace C D)
+        (curry' ((SSet.uliftFunctor.{u + 2, u + 1}).map k))))
+    (he : IsIso (homMk e)) (he' : IsIso (homMk e')) (hE : homMk e = homMk e') :
+    natIsoOfFunSpaceEdge e he = natIsoOfFunSpaceEdge e' he' := by
+  ext x
+  induction x using HomotopyCategory.rec with
+  | mk x =>
+    unfold natIsoOfFunSpaceEdge natIsoOfULiftHomotopy
+    dsimp only
+    erw [SSet.Truncated.HomotopyCategory.mkNatIso_hom_app_mk
+      (V := (truncation 2).obj C.1) _ _ x,
+      SSet.Truncated.HomotopyCategory.mkNatIso_hom_app_mk
+        (V := (truncation 2).obj C.1) _ _ x]
+    simp only [Functor.mapIso_hom, homotopyNatIsoOfHomotopy_app,
+      homotopyNatTransOfHomotopy_app]
+    change (homotopyCategoryULiftDown.{u + 2} D.1).map
+        (HomotopyCategory.homMk
+          (Edge.ofSimplicialObjectHomotopy (funSpaceEdgeHomotopy e).toSimplicialObjectHomotopy
+            (ULift.up x))) =
+      (homotopyCategoryULiftDown.{u + 2} D.1).map
+        (HomotopyCategory.homMk
+          (Edge.ofSimplicialObjectHomotopy (funSpaceEdgeHomotopy e').toSimplicialObjectHomotopy
+            (ULift.up x)))
+    apply congrArg (homotopyCategoryULiftDown.{u + 2} D.1).map
+    have hEval := congrArg
+      (fun z => (mapHomotopyCategory (evalAtVertex (ULift.up x) (catInfinity.lift D))).map z) hE
+    have hEval' : HomotopyCategory.homMk (e.map (evalAtVertex (ULift.up x) (catInfinity.lift D))) =
+        HomotopyCategory.homMk (e'.map (evalAtVertex (ULift.up x) (catInfinity.lift D))) := by
+      simpa only [mapHomotopyCategory_map_homMk] using hEval
+    exact homMk_eq_of_edge_eq_of_homMk_eq
+      (funSpaceEdgeHomotopy_component_src e (ULift.up x))
+      (funSpaceEdgeHomotopy_component_tgt e (ULift.up x))
+      _ _ _ _
+      (funSpaceEdgeHomotopy_component e (ULift.up x))
+      (funSpaceEdgeHomotopy_component e' (ULift.up x)) hEval'
 
 private theorem simplicialULiftExpComparison_app_vertex {C D : SmallQuasicategory.{u + 1}}
     (f : C.1 ⟶ D.1) :
