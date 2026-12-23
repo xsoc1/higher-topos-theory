@@ -424,6 +424,17 @@ noncomputable def homotopyNatIsoOfHomotopy {A B : SSet.{u}} [B.Quasicategory] {f
   have : IsIso (homotopyNatTransOfHomotopy H) := NatIso.isIso_of_isIso_app _
   exact asIso (homotopyNatTransOfHomotopy H)
 
+@[simp]
+theorem homotopyNatIsoOfHomotopy_app {A B : SSet.{u}} [B.Quasicategory] {f g : A ⟶ B}
+    (H : SSet.Homotopy f g)
+    (hH : ∀ x : A _⦋0⦌,
+      IsIso (HomotopyCategory.homMk
+        (Edge.ofSimplicialObjectHomotopy H.toSimplicialObjectHomotopy x)))
+    (x : A _⦋0⦌) :
+    ((homotopyNatIsoOfHomotopy H hH).app (HomotopyCategory.mk x)).hom =
+      (homotopyNatTransOfHomotopy H).app (HomotopyCategory.mk x) := by
+  rfl
+
 /-- **HTT Definition 7.3.1.2.** A diagram of ∞-categories (quasicategories)
 ```
 C' --q'_*--> D'

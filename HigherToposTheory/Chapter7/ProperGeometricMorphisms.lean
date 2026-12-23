@@ -684,7 +684,7 @@ private theorem areHomotopic_of_twoSimplex {C₀ C₁ C₂ : SmallQuasicategory.
 /-- From a 2-simplex `τ : Δ[2] ⟶ largeCatInfinity.{u}` with faces `(f, g, h)`, extract the
 canonical homotopy-category natural isomorphism `mapHomotopyCategory h ≅ mapHomotopyCategory f ⋙
 mapHomotopyCategory g`. -/
-private def natIsoOfTwoSimplex {C₀ C₁ C₂ : SmallQuasicategory.{u + 1}}
+def natIsoOfTwoSimplex {C₀ C₁ C₂ : SmallQuasicategory.{u + 1}}
     {f : C₀.1 ⟶ C₁.1} {g : C₁.1 ⟶ C₂.1} {h : C₀.1 ⟶ C₂.1}
     (τ : (Δ[2] : SSet.{u + 2}) ⟶ largeCatInfinity.{u})
     (hf : stdSimplex.δ (2 : Fin 3) ≫ τ = ((catInfinity.edgeEquiv.{u + 1} C₀ C₁).symm f).val)
