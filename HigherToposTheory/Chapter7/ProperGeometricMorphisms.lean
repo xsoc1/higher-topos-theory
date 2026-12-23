@@ -454,7 +454,7 @@ private def natIsoOfULiftHomotopy {C D : SmallQuasicategory.{u + 1}} {f g : C.1 
 set_option backward.isDefEq.respectTransparency false in
 /-- From an invertible edge in `catInfinity.funSpace C D` between lifted functors `h` and `k`,
 extract a canonical natural isomorphism `mapHomotopyCategory h ≅ mapHomotopyCategory k`. -/
-private def natIsoOfFunSpaceEdge {C D : SmallQuasicategory.{u + 1}} {h k : C.1 ⟶ D.1}
+def natIsoOfFunSpaceEdge {C D : SmallQuasicategory.{u + 1}} {h k : C.1 ⟶ D.1}
     (e : Edge
       (SSet.unitHomEquiv (catInfinity.funSpace C D)
         (curry' ((SSet.uliftFunctor.{u + 2, u + 1}).map h)))
