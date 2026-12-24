@@ -1074,6 +1074,48 @@ def natIsoOfTwoSimplex {C₀ C₁ C₂ : SmallQuasicategory.{u + 1}}
   exact natIsoOfFunSpaceEdge e he ≪≫
     eqToIso (congrArg Cat.Hom.toFunctor (SSet.hoFunctor.map_comp f g))
 
+/-- A commuting square of invertible functor-space edges gives a commuting square of their
+comparison isomorphisms. -/
+theorem natIsoOfFunSpaceEdge_square_commutes
+    {C D : SmallQuasicategory.{u + 1}} {f0 f1 f2 f3 : C.1 ⟶ D.1}
+    (e01 : Edge (funSpaceVertex C D f0) (funSpaceVertex C D f1))
+    (e13 : Edge (funSpaceVertex C D f1) (funSpaceVertex C D f3))
+    (e02 : Edge (funSpaceVertex C D f0) (funSpaceVertex C D f2))
+    (e23 : Edge (funSpaceVertex C D f2) (funSpaceVertex C D f3))
+    (h01 : IsIso (homMk e01)) (h13 : IsIso (homMk e13))
+    (h02 : IsIso (homMk e02)) (h23 : IsIso (homMk e23))
+    (hs : homMk e01 ≫ homMk e13 = homMk e02 ≫ homMk e23) :
+    natIsoOfFunSpaceEdge e01 h01 ≪≫ natIsoOfFunSpaceEdge e13 h13 =
+      natIsoOfFunSpaceEdge e02 h02 ≪≫ natIsoOfFunSpaceEdge e23 h23 := by
+  let e03 := e01.comp e13
+  let e03' := e02.comp e23
+  let c := SSet.Edge.CompStruct.ofTruncated (Edge.compStruct e01 e13)
+  let c' := SSet.Edge.CompStruct.ofTruncated (Edge.compStruct e02 e23)
+  have he03 : IsIso (homMk e03) := by
+    dsimp only [e03]
+    rw [← HomotopyCategory.homMk_comp_homMk c]
+    infer_instance
+  have he03' : IsIso (homMk e03') := by
+    dsimp only [e03']
+    rw [← HomotopyCategory.homMk_comp_homMk c']
+    infer_instance
+  have hc := natIsoOfFunSpaceEdge_comp e01 e13 e03 h01 h13 he03
+    (SSet.yonedaEquiv.symm (SSet.Edge.CompStruct.simplex c))
+    (by apply SSet.yonedaEquiv.injective; rw [stdSimplex.yonedaEquiv_δ_comp]; simpa only [Equiv.apply_symm_apply] using SSet.Edge.CompStruct.d₂ c)
+    (by apply SSet.yonedaEquiv.injective; rw [stdSimplex.yonedaEquiv_δ_comp]; simpa only [Equiv.apply_symm_apply] using SSet.Edge.CompStruct.d₀ c)
+    (by apply SSet.yonedaEquiv.injective; rw [stdSimplex.yonedaEquiv_δ_comp]; simpa only [Equiv.apply_symm_apply] using SSet.Edge.CompStruct.d₁ c)
+  have hc' := natIsoOfFunSpaceEdge_comp e02 e23 e03' h02 h23 he03'
+    (SSet.yonedaEquiv.symm (SSet.Edge.CompStruct.simplex c'))
+    (by apply SSet.yonedaEquiv.injective; rw [stdSimplex.yonedaEquiv_δ_comp]; simpa only [Equiv.apply_symm_apply] using SSet.Edge.CompStruct.d₂ c')
+    (by apply SSet.yonedaEquiv.injective; rw [stdSimplex.yonedaEquiv_δ_comp]; simpa only [Equiv.apply_symm_apply] using SSet.Edge.CompStruct.d₀ c')
+    (by apply SSet.yonedaEquiv.injective; rw [stdSimplex.yonedaEquiv_δ_comp]; simpa only [Equiv.apply_symm_apply] using SSet.Edge.CompStruct.d₁ c')
+  have heq : homMk e03 = homMk e03' := by
+    dsimp only [e03, e03']
+    rw [← HomotopyCategory.homMk_comp_homMk c,
+      ← HomotopyCategory.homMk_comp_homMk c']
+    exact hs
+  exact hc.symm.trans ((natIsoOfFunSpaceEdge_eq_of_homMk_eq e03 e03' he03 he03' heq).trans hc')
+
 /-- Precomposition preserves invertibility of functor-space edges in the homotopy category. -/
 theorem funSpacePrecomposeEdge_isIso {C0 C1 D : SmallQuasicategory.{u + 1}}
     (a : C0.1 ⟶ C1.1) {f g : C1.1 ⟶ D.1}
