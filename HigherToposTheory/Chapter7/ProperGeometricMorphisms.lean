@@ -1022,7 +1022,7 @@ private theorem areHomotopic_of_twoSimplex {C₀ C₁ C₂ : SmallQuasicategory.
   exact areHomotopic_of_homEdge (catInfinity.twoSimplexEquiv.{u + 1} b hbf hbg hbh ⟨τ, rfl⟩)
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem homInclusion_app_homVertexEquiv {C D : SmallQuasicategory.{u + 1}}
+theorem homInclusion_app_homVertexEquiv {C D : SmallQuasicategory.{u + 1}}
     (k : C.1 ⟶ D.1) :
     (catInfinity.homInclusion C D).app (op ⦋0⦌) ((catInfinity.homVertexEquiv C D).symm k) =
       SSet.unitHomEquiv (catInfinity.funSpace C D)
@@ -1146,6 +1146,31 @@ private theorem isIso_homMk_ofEq {X : SSet.{u}} {x y x' y' : X _⦋0⦌}
     IsIso (homMk (e.ofEq hx hy)) := by
   rw [homMk_ofEq]
   infer_instance
+set_option backward.isDefEq.respectTransparency false in
+theorem natIsoOfTwoSimplex_eq_natIsoOfFunSpaceEdge
+    {C₀ C₁ C₂ : SmallQuasicategory.{u + 1}}
+    {f : C₀.1 ⟶ C₁.1} {g : C₁.1 ⟶ C₂.1} {h : C₀.1 ⟶ C₂.1}
+    (τ : (Δ[2] : SSet.{u + 2}) ⟶ largeCatInfinity.{u})
+    (hf : stdSimplex.δ (2 : Fin 3) ≫ τ = ((catInfinity.edgeEquiv.{u + 1} C₀ C₁).symm f).val)
+    (hg : stdSimplex.δ (0 : Fin 3) ≫ τ = ((catInfinity.edgeEquiv.{u + 1} C₁ C₂).symm g).val)
+    (hh : stdSimplex.δ (1 : Fin 3) ≫ τ = ((catInfinity.edgeEquiv.{u + 1} C₀ C₂).symm h).val)
+    (e : Edge (funSpaceVertex C₀ C₂ h) (funSpaceVertex C₀ C₂ (f ≫ g)))
+    (he : IsIso (homMk e))
+    (hE : HomotopyCategory.homMk
+        ((((catInfinity.twoSimplexEquiv ((boundary 2).ι ≫ τ)
+          (by change boundary.ι 2 ≫ ((boundary 2).ι ≫ τ) = _; rw [← Category.assoc, boundary.ι_ι]; exact hf)
+          (by change boundary.ι 0 ≫ ((boundary 2).ι ≫ τ) = _; rw [← Category.assoc, boundary.ι_ι]; exact hg)
+          (by change boundary.ι 1 ≫ ((boundary 2).ι ≫ τ) = _; rw [← Category.assoc, boundary.ι_ι]; exact hh) ⟨τ, rfl⟩).map
+          (catInfinity.homInclusion C₀ C₂)).ofEq
+          (homInclusion_app_homVertexEquiv h)
+          (homInclusion_app_homVertexEquiv (f ≫ g)))) =
+      HomotopyCategory.homMk e) :
+    natIsoOfTwoSimplex τ hf hg hh =
+      natIsoOfFunSpaceEdge e he ≪≫
+        eqToIso (congrArg Cat.Hom.toFunctor (SSet.hoFunctor.map_comp f g)) := by
+  unfold natIsoOfTwoSimplex
+  dsimp only
+  rw [natIsoOfFunSpaceEdge_eq_of_homMk_eq _ _ _ _ hE]
 set_option linter.style.haveILetI false in
 set_option backward.isDefEq.respectTransparency false in
 /-- The four sides of an actual tetrahedron in `largeCatInfinity`, mapped to one functor space,
