@@ -990,6 +990,104 @@ theorem δ_zero_prismTetrahedronLarge_two :
   unfold prismTetrahedronLarge
   rw [← Category.assoc, δ_zero_prismTetrahedronSimplex_two]
   rfl
+set_option maxHeartbeats 800000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The first side of the first prism tetrahedron maps to the coherent edge of the outer square's
+upper triangle. -/
+theorem prismTetrahedron_zero_side_one_zero :
+    let B := (boundary 3).ι ≫ prismTetrahedronLarge P 0
+    let t := squareUpperFiller (prismOuterSquare P)
+    let data := squareUpperTriangleData (prismOuterSquare P)
+    let hx : tetraVertex B ((2 : Fin 4).succAbove 0) = squareCornerCat (prismOuterSquare P) 0 0 :=
+      tetraVertex_eq_of_boundaryObj_face B 2 0 (by
+        have hb : (boundary 2).ι ≫ boundary.ι 2 ≫ B =
+            squareUpperBoundary (prismOuterSquare P) := by
+          dsimp only [B]
+          rw [← Category.assoc (boundary.ι 2) (boundary 3).ι
+            (prismTetrahedronLarge P 0), boundary.ι_ι]
+          rw [δ_two_prismTetrahedronLarge_zero]
+          rfl
+        rw [hb]
+        exact catInfinity.boundaryObj_eq _ (i := 2) (j := 0)
+          (squareUpperBoundary_face_two (prismOuterSquare P)))
+    let hy : tetraVertex B ((2 : Fin 4).succAbove 2) = squareCornerCat (prismOuterSquare P) 1 1 :=
+      tetraVertex_eq_of_boundaryObj_face B 2 2 (by
+        have hb : (boundary 2).ι ≫ boundary.ι 2 ≫ B =
+            squareUpperBoundary (prismOuterSquare P) := by
+          dsimp only [B]
+          rw [← Category.assoc (boundary.ι 2) (boundary 3).ι
+            (prismTetrahedronLarge P 0), boundary.ι_ι]
+          rw [δ_two_prismTetrahedronLarge_zero]
+          rfl
+        rw [hb]
+        exact catInfinity.boundaryObj_eq _ (i := 0) (j := 1)
+          (squareUpperBoundary_face_zero (prismOuterSquare P)))
+
+    (coherentNerveTetrahedronSide B 1 0 ≫
+        eqToHom (congrArg₂ (fun v w : catInfinitySimplicial.{u + 1} ↦ v ⟶[SSet.{u + 2}] w) hx hy)) ≫
+      catInfinity.homInclusion (squareCornerCat (prismOuterSquare P) 0 0)
+        (squareCornerCat (prismOuterSquare P) 1 1) =
+    SSet.yonedaEquiv.symm
+      (coherentNerveTriangleFunctorEdge (squareUpperBoundary (prismOuterSquare P))
+        (squareUpperBoundary_face_two (prismOuterSquare P))
+        (squareUpperBoundary_face_zero (prismOuterSquare P))
+        (squareUpperBoundary_face_one (prismOuterSquare P)) t data.hEnd data.hsrc data.htgt).edge := by
+  dsimp only
+  let B := (boundary 3).ι ≫ prismTetrahedronLarge P 0
+  let t := squareUpperFiller (prismOuterSquare P)
+  let data := squareUpperTriangleData (prismOuterSquare P)
+  let hx : tetraVertex B ((2 : Fin 4).succAbove 0) = squareCornerCat (prismOuterSquare P) 0 0 := by
+    apply tetraVertex_eq_of_boundaryObj_face
+    have hb : (boundary 2).ι ≫ boundary.ι 2 ≫ B =
+        squareUpperBoundary (prismOuterSquare P) := by
+      dsimp only [B]
+      rw [← Category.assoc (boundary.ι 2) (boundary 3).ι
+        (prismTetrahedronLarge P 0), boundary.ι_ι]
+      rw [δ_two_prismTetrahedronLarge_zero]
+      rfl
+    rw [hb]
+    exact catInfinity.boundaryObj_eq _ (i := 2) (j := 0)
+      (squareUpperBoundary_face_two (prismOuterSquare P))
+  let hy : tetraVertex B ((2 : Fin 4).succAbove 2) = squareCornerCat (prismOuterSquare P) 1 1 := by
+    apply tetraVertex_eq_of_boundaryObj_face
+    have hb : (boundary 2).ι ≫ boundary.ι 2 ≫ B =
+        squareUpperBoundary (prismOuterSquare P) := by
+      dsimp only [B]
+      rw [← Category.assoc (boundary.ι 2) (boundary 3).ι
+        (prismTetrahedronLarge P 0), boundary.ι_ι]
+      rw [δ_two_prismTetrahedronLarge_zero]
+      rfl
+    rw [hb]
+    exact catInfinity.boundaryObj_eq _ (i := 0) (j := 1)
+      (squareUpperBoundary_face_zero (prismOuterSquare P))
+  let ha := (coherentNerveTriangleEndpoint_data (squareUpperBoundary (prismOuterSquare P)) data).1
+  let hc := (coherentNerveTriangleEndpoint_data (squareUpperBoundary (prismOuterSquare P)) data).2
+  let ht : boundary.ι 2 ≫ B = t.val := by
+    dsimp only [B, t]
+    rw [← Category.assoc, boundary.ι_ι]
+    exact δ_two_prismTetrahedronLarge_zero P
+  let ht : boundary.ι 2 ≫ B = t.val := by
+    dsimp only [B, t]
+    rw [← Category.assoc, boundary.ι_ι]
+    exact δ_two_prismTetrahedronLarge_zero P
+  change (coherentNerveTetrahedronSide B 1 0 ≫
+      eqToHom (congrArg₂ (fun v w : catInfinitySimplicial.{u + 1} ↦ v ⟶[SSet.{u + 2}] w) hx hy)) ≫
+      catInfinity.homInclusion (squareCornerCat (prismOuterSquare P) 0 0)
+        (squareCornerCat (prismOuterSquare P) 1 1) =
+    SSet.yonedaEquiv.symm
+      (coherentNerveTriangleFunctorEdge (squareUpperBoundary (prismOuterSquare P))
+        (squareUpperBoundary_face_two (prismOuterSquare P))
+        (squareUpperBoundary_face_zero (prismOuterSquare P))
+        (squareUpperBoundary_face_one (prismOuterSquare P)) t data.hEnd data.hsrc data.htgt).edge
+  rw [coherentNerveTetrahedronSide_one_zero_eq]
+  have hpath := tetraTrianglePath_to_edge_at _ 2 t ht hx hy data.hEnd ha hc
+  rw [hpath,
+    coherentNerveTriangleFunctorEdge_eq_edgeMapAt (squareUpperBoundary (prismOuterSquare P))
+      (squareUpperBoundary_face_two (prismOuterSquare P))
+      (squareUpperBoundary_face_zero (prismOuterSquare P))
+      (squareUpperBoundary_face_one (prismOuterSquare P)) t data]
+  apply SSet.yonedaEquiv.injective
+  rfl
 end PrismFaces
 
 section Transport

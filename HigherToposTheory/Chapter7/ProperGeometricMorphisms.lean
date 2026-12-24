@@ -1306,6 +1306,46 @@ theorem coherentTriangleFunctorEdgeData {C₀ C₁ C₂ : SmallQuasicategory.{u 
   · have htgtEq := congrArg (fun z => (catInfinity.funSpace C₀ C₂).δ 0 z) hUnder
     rw [Edge.tgt_eq, Edge.tgt_eq] at htgtEq
     exact htgtEq.symm.trans (homInclusion_app_homVertexEquiv (f ≫ g))
+/-- The endpoint identifications before applying `homInclusion`. -/
+theorem coherentNerveTriangleEndpoint_data
+    {C₀ C₁ C₂ : SmallQuasicategory.{u + 1}}
+    {f : C₀.1 ⟶ C₁.1} {g : C₁.1 ⟶ C₂.1} {h : C₀.1 ⟶ C₂.1}
+    (b : (∂Δ[2] : SSet.{u + 2}) ⟶ largeCatInfinity.{u})
+    (data : CoherentTriangleFunctorEdgeData (C₀ := C₀) (C₁ := C₁) (C₂ := C₂)
+      (f := f) (g := g) (h := h) b) :
+    (eqToHom data.hEnd).app (op ⦋0⦌) (coherentNerveTriangleEndpoint b 1) =
+        (catInfinity.homVertexEquiv C₀ C₂).symm h ∧
+      (eqToHom data.hEnd).app (op ⦋0⦌) (coherentNerveTriangleEndpoint b 0) =
+        (catInfinity.homVertexEquiv C₀ C₂).symm (f ≫ g) := by
+  have hinj : Function.Injective ((catInfinity.homInclusion C₀ C₂).app (op ⦋0⦌)) :=
+    (mono_iff_injective _).1 ((NatTrans.mono_iff_mono_app _).1
+      (inferInstance : Mono (catInfinity.homInclusion C₀ C₂)) (op ⦋0⦌))
+  constructor
+  · apply hinj
+    rw [← NatTrans.comp_app_apply, data.hsrc, homInclusion_app_homVertexEquiv]
+  · apply hinj
+    rw [← NatTrans.comp_app_apply, data.htgt, homInclusion_app_homVertexEquiv]
+
+/-- The coherent functor-space edge is the image of the endpoint-mapped coherent edge. -/
+theorem coherentNerveTriangleFunctorEdge_eq_edgeMapAt
+    {C₀ C₁ C₂ : SmallQuasicategory.{u + 1}}
+    {f : C₀.1 ⟶ C₁.1} {g : C₁.1 ⟶ C₂.1} {h : C₀.1 ⟶ C₂.1}
+    (b : (∂Δ[2] : SSet.{u + 2}) ⟶ largeCatInfinity.{u})
+    (hf : boundary.ι 2 ≫ b = ((catInfinity.edgeEquiv.{u + 1} C₀ C₁).symm f).val)
+    (hg : boundary.ι 0 ≫ b = ((catInfinity.edgeEquiv.{u + 1} C₁ C₂).symm g).val)
+    (hh : boundary.ι 1 ≫ b = ((catInfinity.edgeEquiv.{u + 1} C₀ C₂).symm h).val)
+    (t : NerveFillers b)
+    (data : CoherentTriangleFunctorEdgeData (C₀ := C₀) (C₁ := C₁) (C₂ := C₂)
+      (f := f) (g := g) (h := h) b) :
+    coherentNerveTriangleFunctorEdge b hf hg hh t data.hEnd data.hsrc data.htgt =
+      ((edgeMapAt (coherentNerveTriangleEdge b t) (eqToHom data.hEnd)
+        (coherentNerveTriangleEndpoint_data b data).1
+        (coherentNerveTriangleEndpoint_data b data).2).map
+          (catInfinity.homInclusion C₀ C₂)).ofEq
+        (homInclusion_app_homVertexEquiv h)
+        (homInclusion_app_homVertexEquiv (f ≫ g)) := by
+  apply Edge.ext
+  rfl
 set_option linter.style.haveILetI false in
 set_option backward.isDefEq.respectTransparency false in
 /-- The four sides of an actual tetrahedron in `largeCatInfinity`, mapped to one functor space,

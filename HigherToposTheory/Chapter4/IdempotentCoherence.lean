@@ -3505,6 +3505,21 @@ private theorem boundaryFaceVertex {n : ℕ} (i : Fin (n + 2)) (j : Fin (n + 1))
     (stdSimplex.obj₀Equiv.symm (i.succAbove j) : (Δ[n + 1] : SSet.{u}) _⦋0⦌) 0
   rfl
 
+/-- A boundary-object identification of a tetrahedron face identifies the corresponding
+tetrahedron vertex. -/
+theorem tetraVertex_eq_of_boundaryObj_face {D : SmallSimplicialCategory.{u}}
+    (B : (∂Δ[3] : SSet.{u}) ⟶ simplicialNerveFunctor.obj D) (i : Fin 4) (l : Fin 3)
+    {C : D} (h : boundaryObj ((boundary 2).ι ≫ boundary.ι i ≫ B) l = C) :
+    tetraVertex B (i.succAbove l) = C := by
+  have hb : boundaryObj ((boundary 2).ι ≫ boundary.ι i ≫ B) l = boundaryObj B (i.succAbove l) := by
+    rw [boundaryObj, boundaryObj, boundaryAdjunct_obj, boundaryAdjunct_obj]
+    rw [← Category.assoc]
+    simp only [NatTrans.comp_app_apply]
+    rw [show (boundary 2).ι.app (op ⦋0⦌) (boundaryPoint 1 l) =
+      stdSimplex.obj₀Equiv.symm l from rfl, ← boundaryFaceVertex i l]
+  have hface : boundaryObj ((boundary 2).ι ≫ boundary.ι i ≫ B) l = tetraVertex B (i.succAbove l) :=
+    hb.trans ((boundaryFaceObjEq B i l).symm.trans (tetraFaceObjEq B i l))
+  exact hface.symm.trans h
 private theorem edge_map_vertex {C : SSet.{u}} {x y : C _⦋0⦌} (e : Edge x y) (j : Fin 2) :
     (SSet.yonedaEquiv.symm e.edge).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm j) =
       if j = 0 then x else y := by

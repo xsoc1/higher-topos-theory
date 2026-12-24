@@ -1533,6 +1533,12 @@ example : List Lean.Name :=
 example : List Lean.Name :=
   [``HigherToposTheory.ProperGeometricMorphisms.homMk_funSpacePrecomposeEdge,
     ``HigherToposTheory.ProperGeometricMorphisms.natIsoOfFunSpaceEdge_square_commutes_precompose]
+-- Tetrahedron side to coherent triangle edge API
+example : List Lean.Name :=
+  [``HigherToposTheory.tetraVertex_eq_of_boundaryObj_face,
+    ``HigherToposTheory.ProperGeometricMorphisms.coherentNerveTriangleEndpoint_data,
+    ``HigherToposTheory.ProperGeometricMorphisms.coherentNerveTriangleFunctorEdge_eq_edgeMapAt,
+    ``HigherToposTheory.ProperGeometricMorphisms.prismTetrahedron_zero_side_one_zero]
 -- Prism tetrahedron face API
 example : List Lean.Name :=
   [``HigherToposTheory.tetraVertex,
