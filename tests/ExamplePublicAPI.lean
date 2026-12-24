@@ -1543,6 +1543,23 @@ example : List Lean.Name :=
     ``HigherToposTheory.ProperGeometricMorphisms.tetraCat,
     ``HigherToposTheory.ProperGeometricMorphisms.tetraEndpointHom,
     ``HigherToposTheory.ProperGeometricMorphisms.exists_funSpaceSquare_of_tetrahedron]
+-- Prism side comparison API
+example : List Lean.Name :=
+  [``HigherToposTheory.ProperGeometricMorphisms.coherentEdge_eq_symm,
+    ``HigherToposTheory.ProperGeometricMorphisms.prismSideTriangle,
+    ``HigherToposTheory.ProperGeometricMorphisms.prismSideSimplex,
+    ``HigherToposTheory.ProperGeometricMorphisms.δ_two_prismSideSimplex_right,
+    ``HigherToposTheory.ProperGeometricMorphisms.δ_zero_prismSideSimplex_right,
+    ``HigherToposTheory.ProperGeometricMorphisms.δ_one_prismSideSimplex_right,
+    ``HigherToposTheory.ProperGeometricMorphisms.δ_two_prismSideSimplex_left,
+    ``HigherToposTheory.ProperGeometricMorphisms.δ_zero_prismSideSimplex_left,
+    ``HigherToposTheory.ProperGeometricMorphisms.δ_one_prismSideSimplex_left,
+    ``HigherToposTheory.ProperGeometricMorphisms.prismRightBottomFunctor,
+    ``HigherToposTheory.ProperGeometricMorphisms.prismRightOuterFunctor,
+    ``HigherToposTheory.ProperGeometricMorphisms.prismRightComparison,
+    ``HigherToposTheory.ProperGeometricMorphisms.prismLeftBottomFunctor,
+    ``HigherToposTheory.ProperGeometricMorphisms.prismLeftOuterFunctor,
+    ``HigherToposTheory.ProperGeometricMorphisms.prismLeftComparison]
 -- ProperGeometricMorphisms (HTT Definition 7.3.1.4)
 example : List Lean.Name :=
   [``HigherToposTheory.ProperGeometricMorphisms.isLeftAdjointable_of_isEquivalence_vertical,

@@ -248,7 +248,7 @@ private theorem edgeFunctor_congr_endpoints {A B C D : SmallQuasicategory.{u + 1
   simp only [eqToHom_refl, Category.id_comp, Category.comp_id]
   exact congrArg _ (Subtype.ext he.symm)
 
-private theorem coherentEdge_eq_symm {A B : SmallQuasicategory.{u + 1}}
+theorem coherentEdge_eq_symm {A B : SmallQuasicategory.{u + 1}}
     (e : (Δ[1] : SSet.{u + 2}) ⟶ largeCatInfinity.{u})
     (hsrc : catInfinity.vertexEquiv.{u + 1} ((largeCatInfinity.{u}).δ 1 (SSet.yonedaEquiv e)) = A)
     (htgt : catInfinity.vertexEquiv.{u + 1} ((largeCatInfinity.{u}).δ 0 (SSet.yonedaEquiv e)) = B) :

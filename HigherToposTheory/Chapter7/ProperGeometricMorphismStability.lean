@@ -69,7 +69,8 @@ assumptions:
 
 public section
 
-open CategoryTheory MonoidalCategory Opposite SSet
+open CategoryTheory MonoidalCategory Opposite SSet CartesianMonoidalCategory
+open LeanFormalizations.Quasicategories
 open scoped Simplicial
 
 namespace HigherToposTheory
@@ -369,6 +370,164 @@ theorem squareBottomEdge_prismBottomSquare :
   unfold squareBottomEdge prismBottomSquare prismOuterSquare
   rw [← Category.assoc, ← Category.assoc, ι₁_whiskerLeft_δ_zero]
 
+/-- The triangular side of a prism over vertex `i` of the first `Δ[1]` factor. -/
+@[expose] def prismSideTriangle (i : Fin 2) :
+    (Δ[2] : SSet.{u + 2}) ⟶ (Δ[1] : SSet.{u + 2}) ⊗ Δ[2] :=
+  lift (stdSimplex.map (SimplexCategory.Hom.mk ⟨![i, i, i], by
+        intro a b h
+        fin_cases a <;> fin_cases b <;> exact le_rfl⟩)) (𝟙 _)
+
+private theorem δ_two_prismSideTriangle (i : Fin 2) :
+    stdSimplex.δ (2 : Fin 3) ≫ prismSideTriangle.{u} i =
+      leftCylinderEndpoint i Δ[1] ≫ ((Δ[1] : SSet.{u + 2}) ◁ stdSimplex.δ (2 : Fin 3)) := by
+  apply CartesianMonoidalCategory.hom_ext
+  · apply SSet.yonedaEquiv.injective
+    apply stdSimplex.ext
+    intro a
+    fin_cases a <;> rfl
+  · simp [prismSideTriangle, leftCylinderEndpoint]
+
+private theorem δ_zero_prismSideTriangle (i : Fin 2) :
+    stdSimplex.δ (0 : Fin 3) ≫ prismSideTriangle.{u} i =
+      leftCylinderEndpoint i Δ[1] ≫ ((Δ[1] : SSet.{u + 2}) ◁ stdSimplex.δ (0 : Fin 3)) := by
+  apply CartesianMonoidalCategory.hom_ext
+  · apply SSet.yonedaEquiv.injective
+    apply stdSimplex.ext
+    intro a
+    fin_cases a <;> rfl
+  · simp [prismSideTriangle, leftCylinderEndpoint]
+
+private theorem δ_one_prismSideTriangle (i : Fin 2) :
+    stdSimplex.δ (1 : Fin 3) ≫ prismSideTriangle.{u} i =
+      leftCylinderEndpoint i Δ[1] ≫ ((Δ[1] : SSet.{u + 2}) ◁ stdSimplex.δ (1 : Fin 3)) := by
+  apply CartesianMonoidalCategory.hom_ext
+  · apply SSet.yonedaEquiv.injective
+    apply stdSimplex.ext
+    intro a
+    fin_cases a <;> rfl
+  · simp [prismSideTriangle, leftCylinderEndpoint]
+
+/-- The underlying `2`-simplex on a triangular side of a prism. -/
+@[expose] def prismSideSimplex (i : Fin 2) : (Δ[2] : SSet.{u + 2}) ⟶ rTop.{u} :=
+  prismSideTriangle i ≫ P
+
+theorem δ_two_prismSideSimplex_right :
+    stdSimplex.δ (2 : Fin 3) ≫ prismSideSimplex P 1 = squareRightEdge (prismTopSquare P) := by
+  unfold prismSideSimplex squareRightEdge prismTopSquare
+  rw [← Category.assoc, δ_two_prismSideTriangle]
+  rfl
+
+theorem δ_zero_prismSideSimplex_right :
+    stdSimplex.δ (0 : Fin 3) ≫ prismSideSimplex P 1 = squareRightEdge (prismBottomSquare P) := by
+  unfold prismSideSimplex squareRightEdge prismBottomSquare
+  rw [← Category.assoc, δ_zero_prismSideTriangle]
+  rfl
+
+theorem δ_one_prismSideSimplex_right :
+    stdSimplex.δ (1 : Fin 3) ≫ prismSideSimplex P 1 = squareRightEdge (prismOuterSquare P) := by
+  unfold prismSideSimplex squareRightEdge prismOuterSquare
+  rw [← Category.assoc, δ_one_prismSideTriangle]
+  rfl
+
+theorem δ_two_prismSideSimplex_left :
+    stdSimplex.δ (2 : Fin 3) ≫ prismSideSimplex P 0 = squareLeftEdge (prismTopSquare P) := by
+  unfold prismSideSimplex squareLeftEdge prismTopSquare
+  rw [← Category.assoc, δ_two_prismSideTriangle]
+  rfl
+
+theorem δ_zero_prismSideSimplex_left :
+    stdSimplex.δ (0 : Fin 3) ≫ prismSideSimplex P 0 = squareLeftEdge (prismBottomSquare P) := by
+  unfold prismSideSimplex squareLeftEdge prismBottomSquare
+  rw [← Category.assoc, δ_zero_prismSideTriangle]
+  rfl
+
+theorem δ_one_prismSideSimplex_left :
+    stdSimplex.δ (1 : Fin 3) ≫ prismSideSimplex P 0 = squareLeftEdge (prismOuterSquare P) := by
+  unfold prismSideSimplex squareLeftEdge prismOuterSquare
+  rw [← Category.assoc, δ_one_prismSideTriangle]
+  rfl
+/-- The right vertical functor of the lower square, transported to the target of the upper
+square's right vertical functor. -/
+@[expose] def prismRightBottomFunctor :
+    squareCorner (prismTopSquare P) 1 1 ⟶ squareCorner (prismBottomSquare P) 1 1 :=
+  eqToHom (congrArg vertexCarrier (squareCornerVertex_prismTopSquare_one P 1)) ≫
+    squareRight (prismBottomSquare P)
+
+/-- The right vertical functor of the outer square, transported to the outer endpoints of the
+composite right vertical functor. -/
+@[expose] def prismRightOuterFunctor :
+    squareCorner (prismTopSquare P) 1 0 ⟶ squareCorner (prismBottomSquare P) 1 1 :=
+  eqToHom (congrArg vertexCarrier (squareCornerVertex_prismOuterSquare_zero P 1)).symm ≫
+    squareRight (prismOuterSquare P) ≫
+      eqToHom (congrArg vertexCarrier (squareCornerVertex_prismBottomSquare_one P 1))
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The triangular right face of a prism compares its outer right vertical functor with the
+composite of the right vertical functors of the upper and lower squares. -/
+def prismRightComparison :
+    mapHomotopyCategory (prismRightOuterFunctor P) ≅
+      mapHomotopyCategory (squareRight (prismTopSquare P)) ⋙
+        mapHomotopyCategory (prismRightBottomFunctor P) := by
+  apply natIsoOfTwoSimplex (prismSideSimplex P 1 ≫ rTop.ι)
+  · rw [← Category.assoc, δ_two_prismSideSimplex_right]
+    exact coherentEdge_eq_symm (squareRightEdge (prismTopSquare P) ≫ rTop.ι)
+      (squareRightEdge_src (prismTopSquare P)) (squareRightEdge_tgt (prismTopSquare P))
+  · rw [← Category.assoc, δ_zero_prismSideSimplex_right]
+    have hsrc := (squareRightEdge_src (prismBottomSquare P)).trans
+      (congrArg catInfinity.vertexEquiv (squareCornerVertex_prismTopSquare_one P 1))
+    have h := coherentEdge_eq_symm (squareRightEdge (prismBottomSquare P) ≫ rTop.ι)
+      hsrc (squareRightEdge_tgt (prismBottomSquare P))
+    rw [h]
+    congr 1
+  · rw [← Category.assoc, δ_one_prismSideSimplex_right]
+    have hsrc := (squareRightEdge_src (prismOuterSquare P)).trans
+      (congrArg catInfinity.vertexEquiv (squareCornerVertex_prismOuterSquare_zero P 1))
+    have htgt := (squareRightEdge_tgt (prismOuterSquare P)).trans
+      (congrArg catInfinity.vertexEquiv (squareCornerVertex_prismBottomSquare_one P 1)).symm
+    have h := coherentEdge_eq_symm (squareRightEdge (prismOuterSquare P) ≫ rTop.ι) hsrc htgt
+    rw [h]
+    congr 1
+/-- The left vertical functor of the lower square, transported to the target of the upper
+square's left vertical functor. -/
+@[expose] def prismLeftBottomFunctor :
+    squareCorner (prismTopSquare P) 0 1 ⟶ squareCorner (prismBottomSquare P) 0 1 :=
+  eqToHom (congrArg vertexCarrier (squareCornerVertex_prismTopSquare_one P 0)) ≫
+    squareLeft (prismBottomSquare P)
+
+/-- The left vertical functor of the outer square, transported to the outer endpoints of the
+composite left vertical functor. -/
+@[expose] def prismLeftOuterFunctor :
+    squareCorner (prismTopSquare P) 0 0 ⟶ squareCorner (prismBottomSquare P) 0 1 :=
+  eqToHom (congrArg vertexCarrier (squareCornerVertex_prismOuterSquare_zero P 0)).symm ≫
+    squareLeft (prismOuterSquare P) ≫
+      eqToHom (congrArg vertexCarrier (squareCornerVertex_prismBottomSquare_one P 0))
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The triangular left face of a prism compares its outer left vertical functor with the
+composite of the left vertical functors of the upper and lower squares. -/
+def prismLeftComparison :
+    mapHomotopyCategory (prismLeftOuterFunctor P) ≅
+      mapHomotopyCategory (squareLeft (prismTopSquare P)) ⋙
+        mapHomotopyCategory (prismLeftBottomFunctor P) := by
+  apply natIsoOfTwoSimplex (prismSideSimplex P 0 ≫ rTop.ι)
+  · rw [← Category.assoc, δ_two_prismSideSimplex_left]
+    exact coherentEdge_eq_symm (squareLeftEdge (prismTopSquare P) ≫ rTop.ι)
+      (squareLeftEdge_src (prismTopSquare P)) (squareLeftEdge_tgt (prismTopSquare P))
+  · rw [← Category.assoc, δ_zero_prismSideSimplex_left]
+    have hsrc := (squareLeftEdge_src (prismBottomSquare P)).trans
+      (congrArg catInfinity.vertexEquiv (squareCornerVertex_prismTopSquare_one P 0))
+    have h := coherentEdge_eq_symm (squareLeftEdge (prismBottomSquare P) ≫ rTop.ι)
+      hsrc (squareLeftEdge_tgt (prismBottomSquare P))
+    rw [h]
+    congr 1
+  · rw [← Category.assoc, δ_one_prismSideSimplex_left]
+    have hsrc := (squareLeftEdge_src (prismOuterSquare P)).trans
+      (congrArg catInfinity.vertexEquiv (squareCornerVertex_prismOuterSquare_zero P 0))
+    have htgt := (squareLeftEdge_tgt (prismOuterSquare P)).trans
+      (congrArg catInfinity.vertexEquiv (squareCornerVertex_prismBottomSquare_one P 0)).symm
+    have h := coherentEdge_eq_symm (squareLeftEdge (prismOuterSquare P) ≫ rTop.ι) hsrc htgt
+    rw [h]
+    congr 1
 end PrismFaces
 
 section Transport
