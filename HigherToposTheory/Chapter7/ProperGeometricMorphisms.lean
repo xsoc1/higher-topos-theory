@@ -10,8 +10,8 @@ import HigherToposTheory.Chapter1.CategoricalEquivalenceClosure
 import HigherToposTheory.Chapter1.EquivalenceCore
 import HigherToposTheory.Chapter1.HomotopyCategoryUniverseLift
 import HigherToposTheory.Chapter1.FundamentalGroupoidComparison
-import HigherToposTheory.Chapter3.CatInfinityTriangles
-import HigherToposTheory.Chapter5.CoherentNerveBoundaryFillers
+public import HigherToposTheory.Chapter3.CatInfinityTriangles
+public import HigherToposTheory.Chapter5.CoherentNerveBoundaryFillers
 import HigherToposTheory.Chapter5.AdjunctionEquivalences
 import HigherToposTheory.Chapter5.AdjunctionTriangleComponents
 import HigherToposTheory.Chapter6.ArrowSquares
@@ -865,6 +865,130 @@ def natIsoOfTwoSimplex {C₀ C₁ C₂ : SmallQuasicategory.{u + 1}}
     (catInfinity.edge_mem_range_homInclusion_iff C₀ C₂ e).1 ⟨e'.edge, rfl⟩
   exact natIsoOfFunSpaceEdge e he ≪≫
     eqToIso (congrArg Cat.Hom.toFunctor (SSet.hoFunctor.map_comp f g))
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem natIsoOfTwoSimplex_eq_of_edge_homMk_eq {C₀ C₁ C₂ : SmallQuasicategory.{u + 1}}
+    {f : C₀.1 ⟶ C₁.1} {g : C₁.1 ⟶ C₂.1} {h : C₀.1 ⟶ C₂.1}
+    (τ τ' : (Δ[2] : SSet.{u + 2}) ⟶ largeCatInfinity.{u})
+    (hf : stdSimplex.δ (2 : Fin 3) ≫ τ = ((catInfinity.edgeEquiv.{u + 1} C₀ C₁).symm f).val)
+    (hg : stdSimplex.δ (0 : Fin 3) ≫ τ = ((catInfinity.edgeEquiv.{u + 1} C₁ C₂).symm g).val)
+    (hh : stdSimplex.δ (1 : Fin 3) ≫ τ = ((catInfinity.edgeEquiv.{u + 1} C₀ C₂).symm h).val)
+    (hf' : stdSimplex.δ (2 : Fin 3) ≫ τ' = ((catInfinity.edgeEquiv.{u + 1} C₀ C₁).symm f).val)
+    (hg' : stdSimplex.δ (0 : Fin 3) ≫ τ' = ((catInfinity.edgeEquiv.{u + 1} C₁ C₂).symm g).val)
+    (hh' : stdSimplex.δ (1 : Fin 3) ≫ τ' = ((catInfinity.edgeEquiv.{u + 1} C₀ C₂).symm h).val)
+    (hE : HomotopyCategory.homMk
+        ((((catInfinity.twoSimplexEquiv ((boundary 2).ι ≫ τ) hf hg hh ⟨τ, rfl⟩).map
+          (catInfinity.homInclusion C₀ C₂)).ofEq
+          (homInclusion_app_homVertexEquiv h) (homInclusion_app_homVertexEquiv (f ≫ g)))) =
+      HomotopyCategory.homMk
+        ((((catInfinity.twoSimplexEquiv ((boundary 2).ι ≫ τ') hf' hg' hh' ⟨τ', rfl⟩).map
+          (catInfinity.homInclusion C₀ C₂)).ofEq
+          (homInclusion_app_homVertexEquiv h) (homInclusion_app_homVertexEquiv (f ≫ g))))) :
+    natIsoOfTwoSimplex τ hf hg hh = natIsoOfTwoSimplex τ' hf' hg' hh' := by
+  unfold natIsoOfTwoSimplex
+  dsimp only
+  rw [natIsoOfFunSpaceEdge_eq_of_homMk_eq _ _ _ _ hE]
+
+set_option linter.style.haveILetI false in
+set_option backward.isDefEq.respectTransparency false in
+/-- Triangle fillers in the same coherent-nerve prism class give the same comparison isomorphism. -/
+theorem natIsoOfTwoSimplex_eq_of_triangleClass_eq {C₀ C₁ C₂ : SmallQuasicategory.{u + 1}}
+    {f : C₀.1 ⟶ C₁.1} {g : C₁.1 ⟶ C₂.1} {h : C₀.1 ⟶ C₂.1}
+    (b : (∂Δ[2] : SSet.{u + 2}) ⟶ largeCatInfinity.{u})
+    (hf : boundary.ι 2 ≫ b = ((catInfinity.edgeEquiv.{u + 1} C₀ C₁).symm f).val)
+    (hg : boundary.ι 0 ≫ b = ((catInfinity.edgeEquiv.{u + 1} C₁ C₂).symm g).val)
+    (hh : boundary.ι 1 ≫ b = ((catInfinity.edgeEquiv.{u + 1} C₀ C₂).symm h).val)
+    (s t : NerveFillers b)
+    (hclass : SSet.FundamentalGroupoid.homMk (coherentNerveTriangleEdge b s) =
+      SSet.FundamentalGroupoid.homMk (coherentNerveTriangleEdge b t)) :
+    natIsoOfTwoSimplex (C₀ := C₀) (C₁ := C₁) (C₂ := C₂) (f := f) (g := g) (h := h) s.val
+        (by rw [← boundary.ι_ι_assoc, s.property]; exact hf)
+        (by rw [← boundary.ι_ι_assoc, s.property]; exact hg)
+        (by rw [← boundary.ι_ι_assoc, s.property]; exact hh) =
+      natIsoOfTwoSimplex (C₀ := C₀) (C₁ := C₁) (C₂ := C₂) (f := f) (g := g) (h := h) t.val
+        (by rw [← boundary.ι_ι_assoc, t.property]; exact hf)
+        (by rw [← boundary.ι_ι_assoc, t.property]; exact hg)
+        (by rw [← boundary.ι_ι_assoc, t.property]; exact hh) := by
+  have hx : boundaryObj b 0 = C₀ := catInfinity.boundaryObj_eq b (i := 2) (j := 0) hf
+  have hy : boundaryObj b 1 = C₁ := catInfinity.boundaryObj_eq b (i := 2) (j := 1) hf
+  have hz : boundaryObj b 2 = C₂ := catInfinity.boundaryObj_eq b (i := 0) (j := 1) hg
+  have hEnd : endpointHom b = (C₀ ⟶[SSet.{u + 2}] C₂) := by
+    rw [← hx, ← hz]
+    rfl
+  subst hx hy hz
+  let C₀' : SmallQuasicategory.{u + 1} := boundaryObj b 0
+  let C₂' : SmallQuasicategory.{u + 1} := boundaryObj b 2
+  haveI : (endpointHom b).KanComplex := by
+    rw [hEnd]
+    infer_instance
+  have hclass' : HomotopyCategory.homMk (coherentNerveTriangleEdge b s) =
+      HomotopyCategory.homMk (coherentNerveTriangleEdge b t) := by
+    have hmap := congrArg (fromFundamentalGroupoid (endpointHom b)).map hclass
+    simpa only [fromFundamentalGroupoid_map_homMk] using hmap
+  have hmap := congrArg
+    (mapHomotopyCategory ((eqToHom hEnd : endpointHom b ⟶ (C₀' ⟶[SSet.{u + 2}] C₂')) ≫
+      catInfinity.homInclusion C₀' C₂')).map hclass'
+  have hUnder_s :
+      ((catInfinity.twoSimplexEquiv b hf hg hh s).map (catInfinity.homInclusion C₀' C₂')).edge =
+      ((coherentNerveTriangleEdge b s).map
+        ((eqToHom hEnd : endpointHom b ⟶ (C₀' ⟶[SSet.{u + 2}] C₂')) ≫
+          catInfinity.homInclusion C₀' C₂')).edge := by
+    simpa only [Subtype.eta] using
+      catInfinity.twoSimplexEquiv_map_homInclusion_edge b hf hg hh hEnd s.val s.property
+  have hUnder_t :
+      ((catInfinity.twoSimplexEquiv b hf hg hh t).map (catInfinity.homInclusion C₀' C₂')).edge =
+      ((coherentNerveTriangleEdge b t).map
+        ((eqToHom hEnd : endpointHom b ⟶ (C₀' ⟶[SSet.{u + 2}] C₂')) ≫
+          catInfinity.homInclusion C₀' C₂')).edge := by
+    simpa only [Subtype.eta] using
+      catInfinity.twoSimplexEquiv_map_homInclusion_edge b hf hg hh hEnd t.val t.property
+  have hsrc :
+      (catInfinity.homInclusion C₀' C₂').app (op ⦋0⦌) (coherentNerveTriangleEndpoint b 1) =
+      (catInfinity.homInclusion C₀' C₂').app (op ⦋0⦌)
+        ((catInfinity.homVertexEquiv C₀' C₂').symm h) := by
+    have h := congrArg (fun z => (catInfinity.funSpace C₀' C₂').δ 1 z) hUnder_s
+    rw [Edge.src_eq, Edge.src_eq] at h
+    exact h.symm
+  have htgt :
+      (catInfinity.homInclusion C₀' C₂').app (op ⦋0⦌) (coherentNerveTriangleEndpoint b 0) =
+      (catInfinity.homInclusion C₀' C₂').app (op ⦋0⦌)
+        ((catInfinity.homVertexEquiv C₀' C₂').symm (f ≫ g)) := by
+    have h := congrArg (fun z => (catInfinity.funSpace C₀' C₂').δ 0 z) hUnder_s
+    rw [Edge.tgt_eq, Edge.tgt_eq] at h
+    exact h.symm
+  have hEdge_s :
+      ((catInfinity.twoSimplexEquiv b hf hg hh s).map (catInfinity.homInclusion C₀' C₂')) =
+      (((coherentNerveTriangleEdge b s).map
+        ((eqToHom hEnd : endpointHom b ⟶ (C₀' ⟶[SSet.{u + 2}] C₂')) ≫
+          catInfinity.homInclusion C₀' C₂')).ofEq hsrc htgt) :=
+    Edge.ext hUnder_s
+  have hEdge_t :
+      ((catInfinity.twoSimplexEquiv b hf hg hh t).map (catInfinity.homInclusion C₀' C₂')) =
+      (((coherentNerveTriangleEdge b t).map
+        ((eqToHom hEnd : endpointHom b ⟶ (C₀' ⟶[SSet.{u + 2}] C₂')) ≫
+          catInfinity.homInclusion C₀' C₂')).ofEq hsrc htgt) :=
+    Edge.ext hUnder_t
+  have hE0 : HomotopyCategory.homMk
+        (((catInfinity.twoSimplexEquiv b hf hg hh s).map (catInfinity.homInclusion C₀' C₂'))) =
+      HomotopyCategory.homMk
+        (((catInfinity.twoSimplexEquiv b hf hg hh t).map (catInfinity.homInclusion C₀' C₂'))) := by
+    rw [hEdge_s, hEdge_t]
+    exact homMk_ofEq_congr _ _ _ _ (by simpa only [mapHomotopyCategory_map_homMk] using hmap)
+  have hE : HomotopyCategory.homMk
+        ((((catInfinity.twoSimplexEquiv b hf hg hh s).map (catInfinity.homInclusion C₀' C₂')).ofEq
+          (homInclusion_app_homVertexEquiv h) (homInclusion_app_homVertexEquiv (f ≫ g)))) =
+      HomotopyCategory.homMk
+        ((((catInfinity.twoSimplexEquiv b hf hg hh t).map (catInfinity.homInclusion C₀' C₂')).ofEq
+          (homInclusion_app_homVertexEquiv h) (homInclusion_app_homVertexEquiv (f ≫ g)))) :=
+    homMk_ofEq_congr _ _ _ _ hE0
+  apply natIsoOfTwoSimplex_eq_of_edge_homMk_eq
+  convert hE using 1
+  · rcases s with ⟨σ, hs⟩
+    subst b
+    rfl
+  · rcases t with ⟨τ, ht⟩
+    cases ht
+    rfl
 
 private theorem horn21_le_boundary2 : (horn 2 (1 : Fin 3) : (Δ[2] : SSet.{u + 2}).Subcomplex) ≤
     boundary 2 := by
