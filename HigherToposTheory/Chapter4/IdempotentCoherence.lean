@@ -2433,6 +2433,15 @@ theorem exists_nerveTetrahedron_iff_coherentNerveTetrahedronCommutes
     Nonempty (NerveFillers B) ↔ CoherentNerveTetrahedronCommutes B :=
   (fillerEquiv B).nonempty_congr.trans (cubeFiller_iff_coherentNerveTetrahedronCommutes B)
 
+/-- Every actual simplex gives a commuting endpoint square in its coherent nerve. -/
+theorem coherentNerveTetrahedronCommutes_of_simplex {D : SmallSimplicialCategory.{u}}
+    (Q : (Δ[3] : SSet.{u}) ⟶ simplicialNerveFunctor.obj D)
+    (hKan : ∀ x y : D, (x ⟶[SSet.{u}] y).KanComplex) :
+    CoherentNerveTetrahedronCommutes ((boundary 3).ι ≫ Q) := by
+  let B : (∂Δ[3] : SSet.{u}) ⟶ simplicialNerveFunctor.obj D := (boundary 3).ι ≫ Q
+  let _ : (endpointHom B).KanComplex := hKan _ _
+  exact (exists_nerveTetrahedron_iff_coherentNerveTetrahedronCommutes B).1 ⟨⟨Q, rfl⟩⟩
+
 /-- Each actual tetrahedron in a triangle prism yields a commuting square
 in the same enrichment as the prism. -/
 theorem coherentNerveTrianglePrism_tetrahedron_commutes {D : SmallSimplicialCategory.{u}}
@@ -2625,7 +2634,7 @@ private theorem tetraSide_precompose_constant {D : SmallSimplicialCategory.{u}}
   rw [ha, hb, SSet.const_comp, lift_const, SSet.const_comp]
   exact ⟨_, rfl⟩
 
-private theorem tetraSquare_map_commutes {D : SmallSimplicialCategory.{u}}
+theorem coherentNerveTetrahedronCommutes_map {D : SmallSimplicialCategory.{u}}
     {B : (∂Δ[3] : SSet.{u}) ⟶ simplicialNerveFunctor.obj D} [(endpointHom B).KanComplex]
     (hs : CoherentNerveTetrahedronCommutes B) {M : SSet.{u}} (c : endpointHom B ⟶ M)
     {a b d e : M _⦋0⦌} (f : Edge a b) (g : Edge b e) (h : Edge a d) (k : Edge d e)
@@ -2726,7 +2735,7 @@ private theorem prismFirstTetrahedron_class {D : SmallSimplicialCategory.{u}}
       tetraTrianglePath_degenerate A 1 h₁) c 1
     ((tetraSide_corner_map c 0 0).trans (by rw [hf]; exact edgeMap_δ q 1))
   simpa only [FundamentalGroupoid.homMk_id, Category.id_comp, Category.comp_id] using
-    (tetraSquare_map_commutes hs c q (Edge.id _) (Edge.id _) p hf hg hh hk).symm
+    (coherentNerveTetrahedronCommutes_map hs c q (Edge.id _) (Edge.id _) p hf hg hh hk).symm
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem prismMiddleTetrahedron_class {D : SmallSimplicialCategory.{u}}
@@ -2751,7 +2760,7 @@ private theorem prismMiddleTetrahedron_class {D : SmallSimplicialCategory.{u}}
     (tetraSide_postcompose_constant A (tetraTrianglePath_degenerate A 3 h₃)) c 1
     ((tetraSide_corner_map c 0 1).symm.trans (by rw [hh]; exact edgeMap_δ q 0))
   simpa only [FundamentalGroupoid.homMk_id, Category.comp_id] using
-    tetraSquare_map_commutes hs c p (Edge.id _) q (Edge.id _) hf hg hh hk
+    coherentNerveTetrahedronCommutes_map hs c p (Edge.id _) q (Edge.id _) hf hg hh hk
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem prismLastTetrahedron_class {D : SmallSimplicialCategory.{u}}
@@ -2787,7 +2796,7 @@ private theorem prismLastTetrahedron_class {D : SmallSimplicialCategory.{u}}
     (tetraSide_postcompose_constant A (tetraTrianglePath_degenerate A 3 h₃)) c 0
     ((tetraSide_corner_map c 1 1).symm.trans (by rw [hg]; exact edgeMap_δ q 0))
   simpa only [FundamentalGroupoid.homMk_id, Category.id_comp, Category.comp_id] using
-    (tetraSquare_map_commutes hs c (Edge.id _) q p (Edge.id _) hf hg hh hk).symm
+    (coherentNerveTetrahedronCommutes_map hs c (Edge.id _) q p (Edge.id _) hf hg hh hk).symm
 
 set_option backward.isDefEq.respectTransparency false in
 /-- A prism fixing the entire boundary preserves the class of the oriented

@@ -1484,6 +1484,11 @@ example : List Lean.Name :=
     ``HigherToposTheory.homotopyNatTransOfHomotopy_postcompose_app,
     ``HigherToposTheory.homotopyNatIsoOfHomotopy_postcompose_app]
 
+-- Coherent nerve tetrahedron API
+example : List Lean.Name :=
+  [``HigherToposTheory.coherentNerveTetrahedronCommutes_of_simplex,
+    ``HigherToposTheory.coherentNerveTetrahedronCommutes_map]
+
 -- ProperGeometricMorphisms (HTT Definition 7.3.1.4)
 example : List Lean.Name :=
   [``HigherToposTheory.ProperGeometricMorphisms.isLeftAdjointable_of_isEquivalence_vertical,
