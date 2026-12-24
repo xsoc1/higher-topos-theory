@@ -2474,6 +2474,67 @@ theorem isIso_homMk_rTop_iff (e : (rTop.{u} : SSet.{u + 2}) _⦋1⦌) :
           (largeCatInfinity.{u}).σ 0 ((largeCatInfinity.{u}).δ 0 e.1)
         rw [← stdSimplex.yonedaEquiv_δ_comp, hτ₂₁, hdeg_id]
 
+/-- The isomorphism between homotopy categories induced by an equality of simplicial sets. -/
+@[expose] def homotopyCategoryEqToHomIso {X Y : SSet.{u + 1}} (h : X = Y) :
+    Cat.of X.HomotopyCategory ≅ Cat.of Y.HomotopyCategory where
+  hom := Functor.toCatHom (hoFunctor.mapIso (eqToIso h)).hom.toFunctor
+  inv := Functor.toCatHom (hoFunctor.mapIso (eqToIso h)).inv.toFunctor
+  hom_inv_id := by
+    apply Cat.Hom.ext
+    exact congrArg Cat.Hom.toFunctor (hoFunctor.mapIso (eqToIso h)).hom_inv_id
+  inv_hom_id := by
+    apply Cat.Hom.ext
+    exact congrArg Cat.Hom.toFunctor (hoFunctor.mapIso (eqToIso h)).inv_hom_id
+
+/-- The functor between homotopy categories induced by an equality of simplicial sets. -/
+@[expose] def homotopyCategoryEqToHom {X Y : SSet.{u + 1}} (h : X = Y) :
+    X.HomotopyCategory ⥤ Y.HomotopyCategory :=
+  (homotopyCategoryEqToHomIso h).hom.toFunctor
+
+instance {X Y : SSet.{u + 1}} (h : X = Y) :
+    (homotopyCategoryEqToHom h).IsEquivalence := by
+  change (Cat.equivOfIso (homotopyCategoryEqToHomIso h)).functor.IsEquivalence
+  infer_instance
+
+/-- Reversing an equality-induced identification reverses the induced isomorphism. -/
+theorem homotopyCategoryEqToHom_symm {X Y : SSet.{u + 1}} (h : X = Y) :
+    homotopyCategoryEqToHom h.symm = (homotopyCategoryEqToHomIso h).inv.toFunctor := by
+  cases h
+  rfl
+/-- The identity simplicial-set map induces the identity functor on homotopy categories. -/
+theorem mapHomotopyCategory_id (X : SSet.{u + 1}) :
+    mapHomotopyCategory (𝟙 X) = 𝟭 X.HomotopyCategory := by
+  change (hoFunctor.map (𝟙 X)).toFunctor = 𝟭 _
+  rw [hoFunctor.map_id]
+  rfl
+/-- Mapping an equality-induced simplicial-set functor to homotopy categories agrees with the
+equality-induced functor between homotopy categories. -/
+theorem mapHomotopyCategory_eqToHom {X Y : SSet.{u + 1}} (h : X = Y) :
+    mapHomotopyCategory (eqToHom h) = homotopyCategoryEqToHom h := by
+  subst h
+  rfl
+/-- Mapping a composite of simplicial-set functors to homotopy categories is composition. -/
+theorem mapHomotopyCategory_comp {X Y Z : SSet.{u + 1}} (a : X ⟶ Y) (b : Y ⟶ Z) :
+    mapHomotopyCategory (a ≫ b) = mapHomotopyCategory a ⋙ mapHomotopyCategory b :=
+  congrArg Cat.Hom.toFunctor (hoFunctor.map_comp a b)
+
+/-- An equality-induced identification composed with its reverse is the identity. -/
+theorem homotopyCategoryEqToHom_comp_symm {X Y : SSet.{u + 1}} (h : X = Y) :
+    homotopyCategoryEqToHom h ⋙ homotopyCategoryEqToHom h.symm = 𝟭 X.HomotopyCategory := by
+  rw [homotopyCategoryEqToHom_symm h]
+  exact congrArg Cat.Hom.toFunctor (homotopyCategoryEqToHomIso h).hom_inv_id
+
+/-- The reverse of an equality-induced identification composed with the identification is the
+identity. -/
+theorem homotopyCategoryEqToHom_symm_comp {X Y : SSet.{u + 1}} (h : X = Y) :
+    homotopyCategoryEqToHom h.symm ⋙ homotopyCategoryEqToHom h = 𝟭 Y.HomotopyCategory := by
+  rw [homotopyCategoryEqToHom_symm h]
+  exact congrArg Cat.Hom.toFunctor (homotopyCategoryEqToHomIso h).inv_hom_id
+/-- The equality-induced identification by reflexivity is the identity functor. -/
+theorem homotopyCategoryEqToHom_refl (X : SSet.{u + 1}) :
+    homotopyCategoryEqToHom (rfl : X = X) = 𝟭 X.HomotopyCategory := by
+  change mapHomotopyCategory (eqToHom (rfl : X = X)) = 𝟭 _
+  rw [eqToHom_refl, mapHomotopyCategory_id]
 /-! ### Section 3: Squares in `rTop` and Left Adjointability (HTT Definition 7.3.1.2) -/
 
 /-- The upper triangle `Δ[2] ⟶ Δ[1] ⊗ Δ[1]` sending `0 ↦ (0, 0)`, `1 ↦ (1, 0)`, `2 ↦ (1, 1)`. -/

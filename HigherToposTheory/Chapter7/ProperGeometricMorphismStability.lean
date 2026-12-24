@@ -449,17 +449,17 @@ theorem δ_one_prismSideSimplex_left :
 /-- The right vertical functor of the lower square, transported to the target of the upper
 square's right vertical functor. -/
 @[expose] def prismRightBottomFunctor :
-    squareCorner (prismTopSquare P) 1 1 ⟶ squareCorner (prismBottomSquare P) 1 1 :=
+    squareCorner (prismTopSquare P) 1 1 ⟶ squareCorner (prismOuterSquare P) 1 1 :=
   eqToHom (congrArg vertexCarrier (squareCornerVertex_prismTopSquare_one P 1)) ≫
-    squareRight (prismBottomSquare P)
+    squareRight (prismBottomSquare P) ≫
+      eqToHom (congrArg vertexCarrier (squareCornerVertex_prismBottomSquare_one P 1))
 
 /-- The right vertical functor of the outer square, transported to the outer endpoints of the
 composite right vertical functor. -/
 @[expose] def prismRightOuterFunctor :
-    squareCorner (prismTopSquare P) 1 0 ⟶ squareCorner (prismBottomSquare P) 1 1 :=
+    squareCorner (prismTopSquare P) 1 0 ⟶ squareCorner (prismOuterSquare P) 1 1 :=
   eqToHom (congrArg vertexCarrier (squareCornerVertex_prismOuterSquare_zero P 1)).symm ≫
-    squareRight (prismOuterSquare P) ≫
-      eqToHom (congrArg vertexCarrier (squareCornerVertex_prismBottomSquare_one P 1))
+    squareRight (prismOuterSquare P)
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The triangular right face of a prism compares its outer right vertical functor with the
@@ -475,32 +475,33 @@ def prismRightComparison :
   · rw [← Category.assoc, δ_zero_prismSideSimplex_right]
     have hsrc := (squareRightEdge_src (prismBottomSquare P)).trans
       (congrArg catInfinity.vertexEquiv (squareCornerVertex_prismTopSquare_one P 1))
+    have htgt := (squareRightEdge_tgt (prismBottomSquare P)).trans
+      (congrArg catInfinity.vertexEquiv (squareCornerVertex_prismBottomSquare_one P 1))
     have h := coherentEdge_eq_symm (squareRightEdge (prismBottomSquare P) ≫ rTop.ι)
-      hsrc (squareRightEdge_tgt (prismBottomSquare P))
+      hsrc htgt
     rw [h]
     congr 1
   · rw [← Category.assoc, δ_one_prismSideSimplex_right]
     have hsrc := (squareRightEdge_src (prismOuterSquare P)).trans
       (congrArg catInfinity.vertexEquiv (squareCornerVertex_prismOuterSquare_zero P 1))
-    have htgt := (squareRightEdge_tgt (prismOuterSquare P)).trans
-      (congrArg catInfinity.vertexEquiv (squareCornerVertex_prismBottomSquare_one P 1)).symm
-    have h := coherentEdge_eq_symm (squareRightEdge (prismOuterSquare P) ≫ rTop.ι) hsrc htgt
+    have h := coherentEdge_eq_symm (squareRightEdge (prismOuterSquare P) ≫ rTop.ι)
+      hsrc (squareRightEdge_tgt (prismOuterSquare P))
     rw [h]
     congr 1
 /-- The left vertical functor of the lower square, transported to the target of the upper
 square's left vertical functor. -/
 @[expose] def prismLeftBottomFunctor :
-    squareCorner (prismTopSquare P) 0 1 ⟶ squareCorner (prismBottomSquare P) 0 1 :=
+    squareCorner (prismTopSquare P) 0 1 ⟶ squareCorner (prismOuterSquare P) 0 1 :=
   eqToHom (congrArg vertexCarrier (squareCornerVertex_prismTopSquare_one P 0)) ≫
-    squareLeft (prismBottomSquare P)
+    squareLeft (prismBottomSquare P) ≫
+      eqToHom (congrArg vertexCarrier (squareCornerVertex_prismBottomSquare_one P 0))
 
 /-- The left vertical functor of the outer square, transported to the outer endpoints of the
 composite left vertical functor. -/
 @[expose] def prismLeftOuterFunctor :
-    squareCorner (prismTopSquare P) 0 0 ⟶ squareCorner (prismBottomSquare P) 0 1 :=
+    squareCorner (prismTopSquare P) 0 0 ⟶ squareCorner (prismOuterSquare P) 0 1 :=
   eqToHom (congrArg vertexCarrier (squareCornerVertex_prismOuterSquare_zero P 0)).symm ≫
-    squareLeft (prismOuterSquare P) ≫
-      eqToHom (congrArg vertexCarrier (squareCornerVertex_prismBottomSquare_one P 0))
+    squareLeft (prismOuterSquare P)
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The triangular left face of a prism compares its outer left vertical functor with the
@@ -516,16 +517,17 @@ def prismLeftComparison :
   · rw [← Category.assoc, δ_zero_prismSideSimplex_left]
     have hsrc := (squareLeftEdge_src (prismBottomSquare P)).trans
       (congrArg catInfinity.vertexEquiv (squareCornerVertex_prismTopSquare_one P 0))
+    have htgt := (squareLeftEdge_tgt (prismBottomSquare P)).trans
+      (congrArg catInfinity.vertexEquiv (squareCornerVertex_prismBottomSquare_one P 0))
     have h := coherentEdge_eq_symm (squareLeftEdge (prismBottomSquare P) ≫ rTop.ι)
-      hsrc (squareLeftEdge_tgt (prismBottomSquare P))
+      hsrc htgt
     rw [h]
     congr 1
   · rw [← Category.assoc, δ_one_prismSideSimplex_left]
     have hsrc := (squareLeftEdge_src (prismOuterSquare P)).trans
       (congrArg catInfinity.vertexEquiv (squareCornerVertex_prismOuterSquare_zero P 0))
-    have htgt := (squareLeftEdge_tgt (prismOuterSquare P)).trans
-      (congrArg catInfinity.vertexEquiv (squareCornerVertex_prismBottomSquare_one P 0)).symm
-    have h := coherentEdge_eq_symm (squareLeftEdge (prismOuterSquare P) ≫ rTop.ι) hsrc htgt
+    have h := coherentEdge_eq_symm (squareLeftEdge (prismOuterSquare P) ≫ rTop.ι)
+      hsrc (squareLeftEdge_tgt (prismOuterSquare P))
     rw [h]
     congr 1
 end PrismFaces
@@ -579,6 +581,19 @@ theorem squareBottom_eq_of_squareBottomEdge_eq {σ σ' : (Δ[1] : SSet.{u + 2}) 
   rw [edgeFunctor_eq_of_eq (congrArg (fun s ↦ SSet.yonedaEquiv (s ≫ rTop.ι)) h)]
   simp only [Category.assoc, eqToHom_trans, eqToHom_trans_assoc]
 
+/-- Equality-induced identifications of source and target transport a functor to an isomorphic
+functor on homotopy categories. -/
+theorem nonempty_homotopyCategory_iso_of_eqToHom {X X' Y Y' : SSet.{u + 1}}
+    (hX : X = X') (hY : Y = Y') (F : X ⟶ Y) (G : X' ⟶ Y')
+    (hF : F = eqToHom hX ≫ G ≫ eqToHom hY.symm) :
+    Nonempty (mapHomotopyCategory F ⋙ homotopyCategoryEqToHom hY ≅
+      homotopyCategoryEqToHom hX ⋙ mapHomotopyCategory G) := by
+  subst hX
+  subst hY
+  simp only [homotopyCategoryEqToHom_refl, eqToHom_refl,
+    Category.comp_id, Category.id_comp] at hF ⊢
+  subst F
+  exact ⟨Functor.rightUnitor _ ≪≫ (Functor.leftUnitor _).symm⟩
 /-- A functor `F` that agrees with `G` up to equalities of source and target becomes, on homotopy
 categories, isomorphic to `G` along equivalences of homotopy categories. -/
 theorem exists_isEquivalence_mapHomotopyCategory_iso {X X' Y Y' : SSet.{u + 1}}
@@ -599,6 +614,36 @@ end Transport
 section PrismTransport
 
 variable (P : (Δ[1] : SSet.{u + 2}) ⊗ Δ[2] ⟶ rTop.{u})
+/-- The canonical homotopy-category identifications of the shared prism corners. -/
+@[expose] def prismE00 :
+    (squareCorner (prismOuterSquare P) 0 0).HomotopyCategory ⥤
+      (squareCorner (prismTopSquare P) 0 0).HomotopyCategory :=
+  homotopyCategoryEqToHom (congrArg vertexCarrier (squareCornerVertex_prismOuterSquare_zero P 0))
+
+@[expose] def prismE10 :
+    (squareCorner (prismOuterSquare P) 1 0).HomotopyCategory ⥤
+      (squareCorner (prismTopSquare P) 1 0).HomotopyCategory :=
+  homotopyCategoryEqToHom (congrArg vertexCarrier (squareCornerVertex_prismOuterSquare_zero P 1))
+
+@[expose] def prismE01 :
+    (squareCorner (prismTopSquare P) 0 1).HomotopyCategory ⥤
+      (squareCorner (prismBottomSquare P) 0 0).HomotopyCategory :=
+  homotopyCategoryEqToHom (congrArg vertexCarrier (squareCornerVertex_prismTopSquare_one P 0))
+
+@[expose] def prismE11 :
+    (squareCorner (prismTopSquare P) 1 1).HomotopyCategory ⥤
+      (squareCorner (prismBottomSquare P) 1 0).HomotopyCategory :=
+  homotopyCategoryEqToHom (congrArg vertexCarrier (squareCornerVertex_prismTopSquare_one P 1))
+
+@[expose] def prismF01 :
+    (squareCorner (prismBottomSquare P) 0 1).HomotopyCategory ⥤
+      (squareCorner (prismOuterSquare P) 0 1).HomotopyCategory :=
+  homotopyCategoryEqToHom (congrArg vertexCarrier (squareCornerVertex_prismBottomSquare_one P 0))
+
+@[expose] def prismF11 :
+    (squareCorner (prismBottomSquare P) 1 1).HomotopyCategory ⥤
+      (squareCorner (prismOuterSquare P) 1 1).HomotopyCategory :=
+  homotopyCategoryEqToHom (congrArg vertexCarrier (squareCornerVertex_prismBottomSquare_one P 1))
 
 /-- The data `e₀₀, e₁₀, τ₀` of `IsCoherentToposPrism`: the top functor of the outer square of a
 prism agrees with that of its upper square along equivalences of homotopy categories. -/
@@ -652,6 +697,117 @@ theorem exists_prism_τ₂ :
       (squareCornerVertex_prismBottomSquare_one P 0)
       (squareCornerVertex_prismBottomSquare_one P 1))
 
+/-- The canonical identification of the shared top horizontal functors of a prism. -/
+@[expose] def prismTau0 :
+    mapHomotopyCategory (squareTop (prismOuterSquare P)) ⋙ prismE10 P ≅
+      prismE00 P ⋙ mapHomotopyCategory (squareTop (prismTopSquare P)) :=
+  Classical.choice (nonempty_homotopyCategory_iso_of_eqToHom
+    (congrArg vertexCarrier (squareCornerVertex_prismOuterSquare_zero P 0))
+    (congrArg vertexCarrier (squareCornerVertex_prismOuterSquare_zero P 1))
+    (squareTop (prismOuterSquare P)) (squareTop (prismTopSquare P))
+    (squareTop_eq_of_squareTopEdge_eq (squareTopEdge_prismOuterSquare P)
+      (squareCornerVertex_prismOuterSquare_zero P 0)
+      (squareCornerVertex_prismOuterSquare_zero P 1)))
+
+/-- The canonical identification of the shared middle horizontal functors of a prism. -/
+@[expose] def prismTau1 :
+    mapHomotopyCategory (squareBottom (prismTopSquare P)) ⋙ prismE11 P ≅
+      prismE01 P ⋙ mapHomotopyCategory (squareTop (prismBottomSquare P)) :=
+  Classical.choice (nonempty_homotopyCategory_iso_of_eqToHom
+    (congrArg vertexCarrier (squareCornerVertex_prismTopSquare_one P 0))
+    (congrArg vertexCarrier (squareCornerVertex_prismTopSquare_one P 1))
+    (squareBottom (prismTopSquare P)) (squareTop (prismBottomSquare P))
+    (squareBottom_eq_of_squareBottomEdge_eq_squareTopEdge (squareBottomEdge_prismTopSquare P)
+      (squareCornerVertex_prismTopSquare_one P 0)
+      (squareCornerVertex_prismTopSquare_one P 1)))
+
+/-- The canonical identification of the shared bottom horizontal functors of a prism. -/
+@[expose] def prismTau2 :
+    mapHomotopyCategory (squareBottom (prismBottomSquare P)) ⋙ prismF11 P ≅
+      prismF01 P ⋙ mapHomotopyCategory (squareBottom (prismOuterSquare P)) :=
+  Classical.choice (nonempty_homotopyCategory_iso_of_eqToHom
+    (congrArg vertexCarrier (squareCornerVertex_prismBottomSquare_one P 0))
+    (congrArg vertexCarrier (squareCornerVertex_prismBottomSquare_one P 1))
+    (squareBottom (prismBottomSquare P)) (squareBottom (prismOuterSquare P))
+    (squareBottom_eq_of_squareBottomEdge_eq (squareBottomEdge_prismBottomSquare P)
+      (squareCornerVertex_prismBottomSquare_one P 0)
+      (squareCornerVertex_prismBottomSquare_one P 1)))
+set_option maxHeartbeats 800000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The right vertical comparison of a prism, transported to the canonical shared-corner
+identifications. -/
+def prismAlpha :
+    mapHomotopyCategory (squareRight (prismOuterSquare P)) ≅
+      prismE10 P ⋙ (mapHomotopyCategory (squareRight (prismTopSquare P)) ⋙
+        (prismE11 P ⋙ (mapHomotopyCategory (squareRight (prismBottomSquare P)) ⋙ prismF11 P))) := by
+  let hOS := congrArg vertexCarrier (squareCornerVertex_prismOuterSquare_zero P 1)
+  let E := homotopyCategoryEqToHom hOS
+  let Einv := homotopyCategoryEqToHom hOS.symm
+  have hOuter : mapHomotopyCategory (prismRightOuterFunctor P) =
+      Einv ⋙ mapHomotopyCategory (squareRight (prismOuterSquare P)) := by
+    unfold prismRightOuterFunctor
+    rw [mapHomotopyCategory_comp, mapHomotopyCategory_eqToHom]
+  have hBottom : mapHomotopyCategory (prismRightBottomFunctor P) =
+      (prismE11 P ⋙ mapHomotopyCategory (squareRight (prismBottomSquare P))) ⋙ prismF11 P := by
+    unfold prismRightBottomFunctor
+    rw [mapHomotopyCategory_comp, mapHomotopyCategory_comp,
+      mapHomotopyCategory_eqToHom, mapHomotopyCategory_eqToHom]
+    rfl
+  calc
+    mapHomotopyCategory (squareRight (prismOuterSquare P)) ≅ E ⋙
+        (Einv ⋙ mapHomotopyCategory (squareRight (prismOuterSquare P))) :=
+      (Functor.leftUnitor _).symm ≪≫
+        Functor.isoWhiskerRight (eqToIso (homotopyCategoryEqToHom_comp_symm hOS)).symm _ ≪≫
+          Functor.associator E Einv _
+    _ ≅ prismE10 P ⋙ (mapHomotopyCategory (squareRight (prismTopSquare P)) ⋙
+        mapHomotopyCategory (prismRightBottomFunctor P)) := by
+      rw [← hOuter]
+      exact Functor.isoWhiskerLeft E (prismRightComparison P)
+    _ ≅ prismE10 P ⋙ (mapHomotopyCategory (squareRight (prismTopSquare P)) ⋙
+        (prismE11 P ⋙ (mapHomotopyCategory (squareRight (prismBottomSquare P)) ⋙ prismF11 P))) := by
+      rw [hBottom]
+      exact Functor.isoWhiskerLeft E
+        (Functor.isoWhiskerLeft (mapHomotopyCategory (squareRight (prismTopSquare P)))
+          (Functor.associator (prismE11 P)
+            (mapHomotopyCategory (squareRight (prismBottomSquare P))) (prismF11 P)).symm)
+set_option maxHeartbeats 800000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The left vertical comparison of a prism, transported to the canonical shared-corner
+identifications. -/
+def prismBeta :
+    mapHomotopyCategory (squareLeft (prismOuterSquare P)) ≅
+      prismE00 P ⋙ (mapHomotopyCategory (squareLeft (prismTopSquare P)) ⋙
+        (prismE01 P ⋙ (mapHomotopyCategory (squareLeft (prismBottomSquare P)) ⋙ prismF01 P))) := by
+  let hOS := congrArg vertexCarrier (squareCornerVertex_prismOuterSquare_zero P 0)
+  let E := homotopyCategoryEqToHom hOS
+  let Einv := homotopyCategoryEqToHom hOS.symm
+  have hOuter : mapHomotopyCategory (prismLeftOuterFunctor P) =
+      Einv ⋙ mapHomotopyCategory (squareLeft (prismOuterSquare P)) := by
+    unfold prismLeftOuterFunctor
+    rw [mapHomotopyCategory_comp, mapHomotopyCategory_eqToHom]
+  have hBottom : mapHomotopyCategory (prismLeftBottomFunctor P) =
+      (prismE01 P ⋙ mapHomotopyCategory (squareLeft (prismBottomSquare P))) ⋙ prismF01 P := by
+    unfold prismLeftBottomFunctor
+    rw [mapHomotopyCategory_comp, mapHomotopyCategory_comp,
+      mapHomotopyCategory_eqToHom, mapHomotopyCategory_eqToHom]
+    rfl
+  calc
+    mapHomotopyCategory (squareLeft (prismOuterSquare P)) ≅ E ⋙
+        (Einv ⋙ mapHomotopyCategory (squareLeft (prismOuterSquare P))) :=
+      (Functor.leftUnitor _).symm ≪≫
+        Functor.isoWhiskerRight (eqToIso (homotopyCategoryEqToHom_comp_symm hOS)).symm _ ≪≫
+          Functor.associator E Einv _
+    _ ≅ prismE00 P ⋙ (mapHomotopyCategory (squareLeft (prismTopSquare P)) ⋙
+        mapHomotopyCategory (prismLeftBottomFunctor P)) := by
+      rw [← hOuter]
+      exact Functor.isoWhiskerLeft E (prismLeftComparison P)
+    _ ≅ prismE00 P ⋙ (mapHomotopyCategory (squareLeft (prismTopSquare P)) ⋙
+        (prismE01 P ⋙ (mapHomotopyCategory (squareLeft (prismBottomSquare P)) ⋙ prismF01 P))) := by
+      rw [hBottom]
+      exact Functor.isoWhiskerLeft E
+        (Functor.isoWhiskerLeft (mapHomotopyCategory (squareLeft (prismTopSquare P)))
+          (Functor.associator (prismE01 P)
+            (mapHomotopyCategory (squareLeft (prismBottomSquare P))) (prismF01 P)).symm)
 end PrismTransport
 
 /-! ### Grids in `rTop` -/

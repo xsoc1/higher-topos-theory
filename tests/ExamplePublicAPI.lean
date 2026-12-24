@@ -1543,6 +1543,29 @@ example : List Lean.Name :=
     ``HigherToposTheory.ProperGeometricMorphisms.tetraCat,
     ``HigherToposTheory.ProperGeometricMorphisms.tetraEndpointHom,
     ``HigherToposTheory.ProperGeometricMorphisms.exists_funSpaceSquare_of_tetrahedron]
+-- Prism corner transport and vertical comparison API
+example : List Lean.Name :=
+  [``HigherToposTheory.ProperGeometricMorphisms.homotopyCategoryEqToHomIso,
+    ``HigherToposTheory.ProperGeometricMorphisms.homotopyCategoryEqToHom,
+    ``HigherToposTheory.ProperGeometricMorphisms.homotopyCategoryEqToHom_symm,
+    ``HigherToposTheory.ProperGeometricMorphisms.mapHomotopyCategory_id,
+    ``HigherToposTheory.ProperGeometricMorphisms.mapHomotopyCategory_eqToHom,
+    ``HigherToposTheory.ProperGeometricMorphisms.homotopyCategoryEqToHom_refl,
+    ``HigherToposTheory.ProperGeometricMorphisms.mapHomotopyCategory_comp,
+    ``HigherToposTheory.ProperGeometricMorphisms.homotopyCategoryEqToHom_comp_symm,
+    ``HigherToposTheory.ProperGeometricMorphisms.homotopyCategoryEqToHom_symm_comp,
+    ``HigherToposTheory.ProperGeometricMorphisms.prismE00,
+    ``HigherToposTheory.ProperGeometricMorphisms.prismE10,
+    ``HigherToposTheory.ProperGeometricMorphisms.prismE01,
+    ``HigherToposTheory.ProperGeometricMorphisms.prismE11,
+    ``HigherToposTheory.ProperGeometricMorphisms.prismF01,
+    ``HigherToposTheory.ProperGeometricMorphisms.prismF11,
+    ``HigherToposTheory.ProperGeometricMorphisms.nonempty_homotopyCategory_iso_of_eqToHom,
+    ``HigherToposTheory.ProperGeometricMorphisms.prismTau0,
+    ``HigherToposTheory.ProperGeometricMorphisms.prismTau1,
+    ``HigherToposTheory.ProperGeometricMorphisms.prismTau2,
+    ``HigherToposTheory.ProperGeometricMorphisms.prismAlpha,
+    ``HigherToposTheory.ProperGeometricMorphisms.prismBeta]
 -- Prism side comparison API
 example : List Lean.Name :=
   [``HigherToposTheory.ProperGeometricMorphisms.coherentEdge_eq_symm,
