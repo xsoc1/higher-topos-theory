@@ -456,7 +456,7 @@ def natIsoOfULiftHomotopy {C D : SmallQuasicategory.{u + 1}} {f g : C.1 ⟶ D.1}
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The simplicial homotopy underlying the comparison extracted from a functor-space edge. -/
-private def funSpaceEdgeHomotopy {C D : SmallQuasicategory.{u + 1}} {h k : C.1 ⟶ D.1}
+def funSpaceEdgeHomotopy {C D : SmallQuasicategory.{u + 1}} {h k : C.1 ⟶ D.1}
     (e : Edge
       (SSet.unitHomEquiv (catInfinity.funSpace C D)
         (curry' ((SSet.uliftFunctor.{u + 2, u + 1}).map h)))
@@ -537,6 +537,87 @@ private theorem funSpaceEdgeHomotopy_component {C D : SmallQuasicategory.{u + 1}
         (funSpaceEdgeHomotopy e).h := by
     simpa only [funSpaceEdgeHomotopy] using comp_evalAtVertex x fEdge
   exact (hcomp.trans (simplicialHomotopy_component_yoneda (funSpaceEdgeHomotopy e) x).symm).symm
+
+abbrev funSpaceVertex (C D : SmallQuasicategory.{u + 1}) (f : C.1 ⟶ D.1) :
+    (catInfinity.funSpace C D) _⦋0⦌ :=
+  SSet.unitHomEquiv (catInfinity.funSpace C D)
+    (curry' ((SSet.uliftFunctor.{u + 2, u + 1}).map f))
+
+/-- The three homotopy components supplied by a `2`-simplex of the functor space compose in the
+homotopy category. This is the composition compatibility needed for tetrahedral coherence. -/
+theorem homotopyNatTransOfHomotopy_funSpace_twoSimplex_app
+    {C D : SmallQuasicategory.{u + 1}} {f0 f1 f2 : C.1 ⟶ D.1}
+    (e2 : Edge (funSpaceVertex C D f0) (funSpaceVertex C D f1))
+    (e0 : Edge (funSpaceVertex C D f1) (funSpaceVertex C D f2))
+    (e1 : Edge (funSpaceVertex C D f0) (funSpaceVertex C D f2))
+    (tau : (Δ[2] : SSet.{u + 2}) ⟶ catInfinity.funSpace C D)
+    (h2 : stdSimplex.δ (2 : Fin 3) ≫ tau = SSet.yonedaEquiv.symm e2.edge)
+    (h0 : stdSimplex.δ (0 : Fin 3) ≫ tau = SSet.yonedaEquiv.symm e0.edge)
+    (h1 : stdSimplex.δ (1 : Fin 3) ≫ tau = SSet.yonedaEquiv.symm e1.edge)
+    (x : (catInfinity.lift C) _⦋0⦌) :
+    (homotopyNatTransOfHomotopy (funSpaceEdgeHomotopy e1)).app (HomotopyCategory.mk x) =
+      (homotopyNatTransOfHomotopy (funSpaceEdgeHomotopy e2)).app (HomotopyCategory.mk x) ≫
+        (homotopyNatTransOfHomotopy (funSpaceEdgeHomotopy e0)).app (HomotopyCategory.mk x) := by
+  let E := evalAtVertex x (catInfinity.lift D)
+  let s := E.app (op ⦋2⦌) (SSet.yonedaEquiv tau)
+  rw [homotopyNatTransOfHomotopy_app, homotopyNatTransOfHomotopy_app,
+    homotopyNatTransOfHomotopy_app]
+  symm
+  apply HomotopyCategory.homMk_comp_homMk
+  refine Edge.CompStruct.mk s ?_ ?_ ?_
+  · rw [funSpaceEdgeHomotopy_component]
+    dsimp only [s, E]
+    rw [← SSet.δ_naturality_apply, ← stdSimplex.yonedaEquiv_δ_comp, h2, Equiv.apply_symm_apply]
+    exact (Edge.map_edge e2 E).symm
+  · rw [funSpaceEdgeHomotopy_component]
+    dsimp only [s, E]
+    rw [← SSet.δ_naturality_apply, ← stdSimplex.yonedaEquiv_δ_comp, h0, Equiv.apply_symm_apply]
+    exact (Edge.map_edge e0 E).symm
+  · rw [funSpaceEdgeHomotopy_component]
+    dsimp only [s, E]
+    rw [← SSet.δ_naturality_apply, ← stdSimplex.yonedaEquiv_δ_comp, h1, Equiv.apply_symm_apply]
+    exact (Edge.map_edge e1 E).symm
+
+/-- Every invertible functor-space edge gives invertible homotopy components. -/
+theorem funSpaceEdgeHomotopy_isIso {C D : SmallQuasicategory.{u + 1}} {h k : C.1 ⟶ D.1}
+    (e : Edge
+      (SSet.unitHomEquiv (catInfinity.funSpace C D)
+        (curry' ((SSet.uliftFunctor.{u + 2, u + 1}).map h)))
+      (SSet.unitHomEquiv (catInfinity.funSpace C D)
+        (curry' ((SSet.uliftFunctor.{u + 2, u + 1}).map k))))
+    (he : IsIso (homMk e)) (x : (catInfinity.lift C) _⦋0⦌) :
+    IsIso (HomotopyCategory.homMk
+      (Edge.ofSimplicialObjectHomotopy (funSpaceEdgeHomotopy e).toSimplicialObjectHomotopy x)) := by
+  have hev : IsIso ((mapHomotopyCategory (evalAtVertex x (catInfinity.lift D))).map (homMk e)) :=
+    Functor.map_isIso _ _
+  have h1 : homMk (e.map (evalAtVertex x (catInfinity.lift D))) =
+      (mapHomotopyCategory (evalAtVertex x (catInfinity.lift D))).map (homMk e) :=
+    (mapHomotopyCategory_map_homMk _ e).symm
+  have h2 : IsIso (homMk (e.map (evalAtVertex x (catInfinity.lift D)))) := by rw [h1]; exact hev
+  obtain ⟨I⟩ := (isIso_homMk_iff_nonempty_invStruct _).1 h2
+  exact (isIso_homMk_iff_nonempty_invStruct _).2
+    ⟨I.ofEq (funSpaceEdgeHomotopy_component e x).symm⟩
+
+/-- Isomorphism-valued version of the functor-space `2`-simplex composition law. -/
+theorem homotopyNatIsoOfHomotopy_funSpace_twoSimplex_app
+    {C D : SmallQuasicategory.{u + 1}} {f0 f1 f2 : C.1 ⟶ D.1}
+    (e2 : Edge (funSpaceVertex C D f0) (funSpaceVertex C D f1))
+    (e0 : Edge (funSpaceVertex C D f1) (funSpaceVertex C D f2))
+    (e1 : Edge (funSpaceVertex C D f0) (funSpaceVertex C D f2))
+    (h2 : IsIso (homMk e2)) (h0 : IsIso (homMk e0)) (h1 : IsIso (homMk e1))
+    (tau : (Δ[2] : SSet.{u + 2}) ⟶ catInfinity.funSpace C D)
+    (hf2 : stdSimplex.δ (2 : Fin 3) ≫ tau = SSet.yonedaEquiv.symm e2.edge)
+    (hf0 : stdSimplex.δ (0 : Fin 3) ≫ tau = SSet.yonedaEquiv.symm e0.edge)
+    (hf1 : stdSimplex.δ (1 : Fin 3) ≫ tau = SSet.yonedaEquiv.symm e1.edge)
+    (x : (catInfinity.lift C) _⦋0⦌) :
+    ((homotopyNatIsoOfHomotopy (funSpaceEdgeHomotopy e1)
+      (funSpaceEdgeHomotopy_isIso e1 h1)).app (HomotopyCategory.mk x)).hom =
+      ((homotopyNatIsoOfHomotopy (funSpaceEdgeHomotopy e2)
+        (funSpaceEdgeHomotopy_isIso e2 h2)).app (HomotopyCategory.mk x)).hom ≫
+        ((homotopyNatIsoOfHomotopy (funSpaceEdgeHomotopy e0)
+          (funSpaceEdgeHomotopy_isIso e0 h0)).app (HomotopyCategory.mk x)).hom := by
+  simp only [homotopyNatIsoOfHomotopy_app]
+  exact homotopyNatTransOfHomotopy_funSpace_twoSimplex_app e2 e0 e1 tau hf2 hf0 hf1 x
 
 set_option backward.isDefEq.respectTransparency false in
 /-- From an invertible edge in `catInfinity.funSpace C D` between lifted functors `h` and `k`,
@@ -664,6 +745,39 @@ theorem natIsoOfFunSpaceEdge_eq_of_homMk_eq {C D : SmallQuasicategory.{u + 1}}
       _ _ _ _
       (funSpaceEdgeHomotopy_component e (ULift.up x))
       (funSpaceEdgeHomotopy_component e' (ULift.up x)) hEval'
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The comparison isomorphism of a composite functor-space edge is the composite of the
+comparison isomorphisms of its two factors. -/
+theorem natIsoOfFunSpaceEdge_comp
+    {C D : SmallQuasicategory.{u + 1}} {f0 f1 f2 : C.1 ⟶ D.1}
+    (e2 : Edge (funSpaceVertex C D f0) (funSpaceVertex C D f1))
+    (e0 : Edge (funSpaceVertex C D f1) (funSpaceVertex C D f2))
+    (e1 : Edge (funSpaceVertex C D f0) (funSpaceVertex C D f2))
+    (h2 : IsIso (homMk e2)) (h0 : IsIso (homMk e0)) (h1 : IsIso (homMk e1))
+    (tau : (Δ[2] : SSet.{u + 2}) ⟶ catInfinity.funSpace C D)
+    (hf2 : stdSimplex.δ (2 : Fin 3) ≫ tau = SSet.yonedaEquiv.symm e2.edge)
+    (hf0 : stdSimplex.δ (0 : Fin 3) ≫ tau = SSet.yonedaEquiv.symm e0.edge)
+    (hf1 : stdSimplex.δ (1 : Fin 3) ≫ tau = SSet.yonedaEquiv.symm e1.edge) :
+    natIsoOfFunSpaceEdge e1 h1 =
+      natIsoOfFunSpaceEdge e2 h2 ≪≫ natIsoOfFunSpaceEdge e0 h0 := by
+  apply Iso.ext
+  apply NatTrans.ext
+  funext x
+  induction x using HomotopyCategory.rec with
+  | mk x =>
+    change (homotopyCategoryULiftDown.{u + 2} D.1).map
+        ((homotopyNatIsoOfHomotopy (funSpaceEdgeHomotopy e1)
+          (funSpaceEdgeHomotopy_isIso e1 h1)).app (HomotopyCategory.mk (ULift.up x))).hom =
+      (homotopyCategoryULiftDown.{u + 2} D.1).map
+        ((homotopyNatIsoOfHomotopy (funSpaceEdgeHomotopy e2)
+          (funSpaceEdgeHomotopy_isIso e2 h2)).app (HomotopyCategory.mk (ULift.up x))).hom ≫
+      (homotopyCategoryULiftDown.{u + 2} D.1).map
+        ((homotopyNatIsoOfHomotopy (funSpaceEdgeHomotopy e0)
+          (funSpaceEdgeHomotopy_isIso e0 h0)).app (HomotopyCategory.mk (ULift.up x))).hom
+    rw [← Functor.map_comp]
+    congr 1
+    exact homotopyNatIsoOfHomotopy_funSpace_twoSimplex_app e2 e0 e1 h2 h0 h1 tau hf2 hf0 hf1 (ULift.up x)
 
 private theorem simplicialULiftExpComparison_app_vertex {C D : SmallQuasicategory.{u + 1}}
     (f : C.1 ⟶ D.1) :
