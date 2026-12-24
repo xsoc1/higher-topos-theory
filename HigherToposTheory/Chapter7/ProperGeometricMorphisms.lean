@@ -1171,6 +1171,100 @@ theorem natIsoOfTwoSimplex_eq_natIsoOfFunSpaceEdge
   unfold natIsoOfTwoSimplex
   dsimp only
   rw [natIsoOfFunSpaceEdge_eq_of_homMk_eq _ _ _ _ hE]
+/-- The functor-space edge represented by a coherent-nerve triangle filler. -/
+def coherentNerveTriangleFunctorEdge {C₀ C₁ C₂ : SmallQuasicategory.{u + 1}}
+    {f : C₀.1 ⟶ C₁.1} {g : C₁.1 ⟶ C₂.1} {h : C₀.1 ⟶ C₂.1}
+    (b : (∂Δ[2] : SSet.{u + 2}) ⟶ largeCatInfinity.{u})
+    (_hf : boundary.ι 2 ≫ b = ((catInfinity.edgeEquiv.{u + 1} C₀ C₁).symm f).val)
+    (_hg : boundary.ι 0 ≫ b = ((catInfinity.edgeEquiv.{u + 1} C₁ C₂).symm g).val)
+    (_hh : boundary.ι 1 ≫ b = ((catInfinity.edgeEquiv.{u + 1} C₀ C₂).symm h).val)
+    (t : NerveFillers b) (hEnd : endpointHom b = (C₀ ⟶[SSet.{u + 2}] C₂))
+    (hsrc : ((eqToHom hEnd : endpointHom b ⟶ (C₀ ⟶[SSet.{u + 2}] C₂)) ≫
+      catInfinity.homInclusion C₀ C₂).app (op ⦋0⦌)
+      (coherentNerveTriangleEndpoint b 1) = funSpaceVertex C₀ C₂ h)
+    (htgt : ((eqToHom hEnd : endpointHom b ⟶ (C₀ ⟶[SSet.{u + 2}] C₂)) ≫
+      catInfinity.homInclusion C₀ C₂).app (op ⦋0⦌)
+      (coherentNerveTriangleEndpoint b 0) = funSpaceVertex C₀ C₂ (f ≫ g)) :
+    Edge (funSpaceVertex C₀ C₂ h) (funSpaceVertex C₀ C₂ (f ≫ g)) :=
+  ((coherentNerveTriangleEdge b t).map
+    ((eqToHom hEnd : endpointHom b ⟶ (C₀ ⟶[SSet.{u + 2}] C₂)) ≫
+      catInfinity.homInclusion C₀ C₂)).ofEq hsrc htgt
+
+/-- The edge of the `twoSimplexEquiv` image is the edge represented by the coherent-nerve
+triangle filler. -/
+theorem twoSimplexEquiv_map_homInclusion_edge_eq_coherent
+    {C₀ C₁ C₂ : SmallQuasicategory.{u + 1}}
+    {f : C₀.1 ⟶ C₁.1} {g : C₁.1 ⟶ C₂.1} {h : C₀.1 ⟶ C₂.1}
+    (b : (∂Δ[2] : SSet.{u + 2}) ⟶ largeCatInfinity.{u})
+    (hf : boundary.ι 2 ≫ b = ((catInfinity.edgeEquiv.{u + 1} C₀ C₁).symm f).val)
+    (hg : boundary.ι 0 ≫ b = ((catInfinity.edgeEquiv.{u + 1} C₁ C₂).symm g).val)
+    (hh : boundary.ι 1 ≫ b = ((catInfinity.edgeEquiv.{u + 1} C₀ C₂).symm h).val)
+    (t : NerveFillers b) (hEnd : endpointHom b = (C₀ ⟶[SSet.{u + 2}] C₂))
+    (hsrc : ((eqToHom hEnd : endpointHom b ⟶ (C₀ ⟶[SSet.{u + 2}] C₂)) ≫
+      catInfinity.homInclusion C₀ C₂).app (op ⦋0⦌)
+      (coherentNerveTriangleEndpoint b 1) = funSpaceVertex C₀ C₂ h)
+    (htgt : ((eqToHom hEnd : endpointHom b ⟶ (C₀ ⟶[SSet.{u + 2}] C₂)) ≫
+      catInfinity.homInclusion C₀ C₂).app (op ⦋0⦌)
+      (coherentNerveTriangleEndpoint b 0) = funSpaceVertex C₀ C₂ (f ≫ g)) :
+    ((catInfinity.twoSimplexEquiv b hf hg hh t).map (catInfinity.homInclusion C₀ C₂)).ofEq
+        (homInclusion_app_homVertexEquiv h) (homInclusion_app_homVertexEquiv (f ≫ g)) =
+      coherentNerveTriangleFunctorEdge b hf hg hh t hEnd hsrc htgt := by
+  apply Edge.ext
+  change ((catInfinity.twoSimplexEquiv b hf hg hh t).map
+      (catInfinity.homInclusion C₀ C₂)).edge =
+    ((coherentNerveTriangleEdge b t).map
+      ((eqToHom hEnd : endpointHom b ⟶ (C₀ ⟶[SSet.{u + 2}] C₂)) ≫
+        catInfinity.homInclusion C₀ C₂)).edge
+  simpa only [Subtype.eta] using
+    catInfinity.twoSimplexEquiv_map_homInclusion_edge b hf hg hh hEnd t.val t.property
+
+/-- The coherent-nerve triangle edge is invertible after mapping to the functor space. -/
+theorem isIso_homMk_coherentNerveTriangleFunctorEdge
+    {C₀ C₁ C₂ : SmallQuasicategory.{u + 1}}
+    {f : C₀.1 ⟶ C₁.1} {g : C₁.1 ⟶ C₂.1} {h : C₀.1 ⟶ C₂.1}
+    (b : (∂Δ[2] : SSet.{u + 2}) ⟶ largeCatInfinity.{u})
+    (hf : boundary.ι 2 ≫ b = ((catInfinity.edgeEquiv.{u + 1} C₀ C₁).symm f).val)
+    (hg : boundary.ι 0 ≫ b = ((catInfinity.edgeEquiv.{u + 1} C₁ C₂).symm g).val)
+    (hh : boundary.ι 1 ≫ b = ((catInfinity.edgeEquiv.{u + 1} C₀ C₂).symm h).val)
+    (t : NerveFillers b) (hEnd : endpointHom b = (C₀ ⟶[SSet.{u + 2}] C₂))
+    (hsrc : ((eqToHom hEnd : endpointHom b ⟶ (C₀ ⟶[SSet.{u + 2}] C₂)) ≫
+      catInfinity.homInclusion C₀ C₂).app (op ⦋0⦌)
+      (coherentNerveTriangleEndpoint b 1) = funSpaceVertex C₀ C₂ h)
+    (htgt : ((eqToHom hEnd : endpointHom b ⟶ (C₀ ⟶[SSet.{u + 2}] C₂)) ≫
+      catInfinity.homInclusion C₀ C₂).app (op ⦋0⦌)
+      (coherentNerveTriangleEndpoint b 0) = funSpaceVertex C₀ C₂ (f ≫ g)) :
+    IsIso (homMk (coherentNerveTriangleFunctorEdge b hf hg hh t hEnd hsrc htgt)) := by
+  rw [← twoSimplexEquiv_map_homInclusion_edge_eq_coherent b hf hg hh t hEnd hsrc htgt]
+  exact (catInfinity.edge_mem_range_homInclusion_iff C₀ C₂ _).1
+    ⟨(catInfinity.twoSimplexEquiv b hf hg hh t).edge, rfl⟩
+
+/-- The comparison isomorphism of a coherent-nerve triangle filler is the comparison
+isomorphism of its represented functor-space edge. -/
+theorem natIsoOfTwoSimplex_eq_natIsoOfFunSpaceEdge_of_coherent
+    {C₀ C₁ C₂ : SmallQuasicategory.{u + 1}}
+    {f : C₀.1 ⟶ C₁.1} {g : C₁.1 ⟶ C₂.1} {h : C₀.1 ⟶ C₂.1}
+    (b : (∂Δ[2] : SSet.{u + 2}) ⟶ largeCatInfinity.{u})
+    (hf : boundary.ι 2 ≫ b = ((catInfinity.edgeEquiv.{u + 1} C₀ C₁).symm f).val)
+    (hg : boundary.ι 0 ≫ b = ((catInfinity.edgeEquiv.{u + 1} C₁ C₂).symm g).val)
+    (hh : boundary.ι 1 ≫ b = ((catInfinity.edgeEquiv.{u + 1} C₀ C₂).symm h).val)
+    (t : NerveFillers b) (hEnd : endpointHom b = (C₀ ⟶[SSet.{u + 2}] C₂))
+    (hsrc : ((eqToHom hEnd : endpointHom b ⟶ (C₀ ⟶[SSet.{u + 2}] C₂)) ≫
+      catInfinity.homInclusion C₀ C₂).app (op ⦋0⦌)
+      (coherentNerveTriangleEndpoint b 1) = funSpaceVertex C₀ C₂ h)
+    (htgt : ((eqToHom hEnd : endpointHom b ⟶ (C₀ ⟶[SSet.{u + 2}] C₂)) ≫
+      catInfinity.homInclusion C₀ C₂).app (op ⦋0⦌)
+      (coherentNerveTriangleEndpoint b 0) = funSpaceVertex C₀ C₂ (f ≫ g)) :
+    natIsoOfTwoSimplex t.val
+        (by rw [← boundary.ι_ι_assoc, t.property]; exact hf)
+        (by rw [← boundary.ι_ι_assoc, t.property]; exact hg)
+        (by rw [← boundary.ι_ι_assoc, t.property]; exact hh) =
+      natIsoOfFunSpaceEdge (coherentNerveTriangleFunctorEdge b hf hg hh t hEnd hsrc htgt)
+        (isIso_homMk_coherentNerveTriangleFunctorEdge b hf hg hh t hEnd hsrc htgt) ≪≫
+          eqToIso (congrArg Cat.Hom.toFunctor (SSet.hoFunctor.map_comp f g)) := by
+  rcases t with ⟨τ, hτ⟩
+  subst b
+  apply natIsoOfTwoSimplex_eq_natIsoOfFunSpaceEdge
+  rw [twoSimplexEquiv_map_homInclusion_edge_eq_coherent _ _ _ _ _ hEnd hsrc htgt]
 set_option linter.style.haveILetI false in
 set_option backward.isDefEq.respectTransparency false in
 /-- The four sides of an actual tetrahedron in `largeCatInfinity`, mapped to one functor space,

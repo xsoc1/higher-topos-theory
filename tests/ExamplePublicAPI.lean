@@ -1533,6 +1533,12 @@ example : List Lean.Name :=
 example : List Lean.Name :=
   [``HigherToposTheory.ProperGeometricMorphisms.homMk_funSpacePrecomposeEdge,
     ``HigherToposTheory.ProperGeometricMorphisms.natIsoOfFunSpaceEdge_square_commutes_precompose]
+-- Coherent triangle to functor-space edge API
+example : List Lean.Name :=
+  [``HigherToposTheory.ProperGeometricMorphisms.coherentNerveTriangleFunctorEdge,
+    ``HigherToposTheory.ProperGeometricMorphisms.twoSimplexEquiv_map_homInclusion_edge_eq_coherent,
+    ``HigherToposTheory.ProperGeometricMorphisms.isIso_homMk_coherentNerveTriangleFunctorEdge,
+    ``HigherToposTheory.ProperGeometricMorphisms.natIsoOfTwoSimplex_eq_natIsoOfFunSpaceEdge_of_coherent]
 -- Triangle comparison congruence API
 example : List Lean.Name :=
   [``HigherToposTheory.ProperGeometricMorphisms.homInclusion_app_homVertexEquiv,
