@@ -3148,7 +3148,7 @@ section PrescribedComparison
 
 open CoherentBoundary RealizedCoherentBoundary CoherentNerveBoundaryFillers
 
-private abbrev boundaryObj {m : ℕ} {D : SmallSimplicialCategory.{u}}
+abbrev boundaryObj {m : ℕ} {D : SmallSimplicialCategory.{u}}
     (b : (∂Δ[m + 1] : SSet.{u}) ⟶ simplicialNerveFunctor.obj D) (j : Fin (m + 2)) :=
   (boundaryAdjunct b).obj (boundaryVertex m j)
 

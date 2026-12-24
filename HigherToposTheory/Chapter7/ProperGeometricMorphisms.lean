@@ -9,7 +9,9 @@ public import HigherToposTheory.Chapter7.LeftAdjointableSquares
 import HigherToposTheory.Chapter1.CategoricalEquivalenceClosure
 import HigherToposTheory.Chapter1.EquivalenceCore
 import HigherToposTheory.Chapter1.HomotopyCategoryUniverseLift
+import HigherToposTheory.Chapter1.FundamentalGroupoidComparison
 import HigherToposTheory.Chapter3.CatInfinityTriangles
+import HigherToposTheory.Chapter5.CoherentNerveBoundaryFillers
 import HigherToposTheory.Chapter5.AdjunctionEquivalences
 import HigherToposTheory.Chapter5.AdjunctionTriangleComponents
 import HigherToposTheory.Chapter6.ArrowSquares
@@ -66,6 +68,7 @@ public section
 
 open CategoryTheory EnrichedCategory Limits MonoidalCategory CartesianMonoidalCategory MonoidalClosed
   MorphismProperty Opposite SSet
+open HigherToposTheory.CoherentNerveBoundaryFillers
 open LeanFormalizations.Quasicategories
   (arrowEndpoint leftCylinderEndpoint simplicialHomotopyOfCylinder)
 open HigherToposTheory.SliceClassification
@@ -809,6 +812,31 @@ private theorem areHomotopic_of_twoSimplex {C₀ C₁ C₂ : SmallQuasicategory.
   have hbh : boundary.ι 1 ≫ b = ((catInfinity.edgeEquiv.{u + 1} C₀ C₂).symm h).val := by
     dsimp only [b]; rw [← Category.assoc, boundary.ι_ι]; exact hh
   exact areHomotopic_of_homEdge (catInfinity.twoSimplexEquiv.{u + 1} b hbf hbg hbh ⟨τ, rfl⟩)
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem homInclusion_app_homVertexEquiv {C D : SmallQuasicategory.{u + 1}}
+    (k : C.1 ⟶ D.1) :
+    (catInfinity.homInclusion C D).app (op ⦋0⦌) ((catInfinity.homVertexEquiv C D).symm k) =
+      SSet.unitHomEquiv (catInfinity.funSpace C D)
+        (curry' ((SSet.uliftFunctor.{u + 2, u + 1}).map k)) := by
+  rw [catInfinity.homInclusion_app_vertex, Equiv.apply_symm_apply]
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem homMk_ofEq {X : SSet.{u}} {x y x' y' : X _⦋0⦌}
+    (e : Edge x y) (hx : x = x') (hy : y = y') :
+    homMk (e.ofEq (y₀ := x') (y₁ := y') hx hy) =
+      eqToHom (congrArg HomotopyCategory.mk hx.symm) ≫ homMk e ≫
+        eqToHom (congrArg HomotopyCategory.mk hy) := by
+  subst x' y'
+  apply congrArg HomotopyCategory.homMk
+  apply Edge.ext
+  rfl
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem homMk_ofEq_congr {X : SSet.{u}} {x y x' y' : X _⦋0⦌}
+    (e e' : Edge x y) (hx : x = x') (hy : y = y') (h : homMk e = homMk e') :
+    homMk (e.ofEq (y₀ := x') (y₁ := y') hx hy) = homMk (e'.ofEq (y₀ := x') (y₁ := y') hx hy) := by
+  rw [homMk_ofEq, homMk_ofEq, h]
 
 /-- From a 2-simplex `τ : Δ[2] ⟶ largeCatInfinity.{u}` with faces `(f, g, h)`, extract the
 canonical homotopy-category natural isomorphism `mapHomotopyCategory h ≅ mapHomotopyCategory f ⋙

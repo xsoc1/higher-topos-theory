@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter3.CatInfinity
 import HigherToposTheory.Chapter5.CoherentNerveBoundaryFillers
+public import HigherToposTheory.Chapter4.IdempotentCoherence
 import all HigherToposTheory.Chapter4.IdempotentCoherence
 import all HigherToposTheory.Chapter2.CoherentNerveEdge
 
@@ -82,7 +83,7 @@ private theorem morphismPoint_eq_edgeEquiv {D : SmallSimplicialCategory.{u}} {x 
 
 variable {C₀ C₁ C₂ : SmallQuasicategory.{u}}
 
-private theorem boundaryObj_eq (b : (∂Δ[2] : SSet.{u + 1}) ⟶ catInfinity.{u}) {i : Fin 3}
+theorem boundaryObj_eq (b : (∂Δ[2] : SSet.{u + 1}) ⟶ catInfinity.{u}) {i : Fin 3}
     {j : Fin 2} {C D : SmallQuasicategory.{u}}
     {e : CoherentNerveEdge (show catInfinitySimplicial.{u} from C) D}
     (he : boundary.ι i ≫ b = e.val) :
@@ -156,6 +157,44 @@ def twoSimplexEquiv (b : (∂Δ[2] : SSet.{u + 1}) ⟶ catInfinity.{u})
       trianglePoint_eq b 0 g rfl rfl hg
     exact (congrArg₂ enrichedCompositionVertex h2 h0).trans (homVertexEquiv_symm_comp f g)
   exact (triangleEdgeEquiv b).trans (Equiv.cast (by rw [h₁, h₀]; rfl))
+
+/-- The edge representing a triangle filler is the cast coherent-nerve triangle edge. -/
+theorem twoSimplexEquiv_eq_cast (b : (∂Δ[2] : SSet.{u + 1}) ⟶ catInfinity.{u})
+    {f : C₀.1 ⟶ C₁.1} {g : C₁.1 ⟶ C₂.1} {h : C₀.1 ⟶ C₂.1}
+    (hf : boundary.ι 2 ≫ b = ((edgeEquiv C₀ C₁).symm f).val)
+    (hg : boundary.ι 0 ≫ b = ((edgeEquiv C₁ C₂).symm g).val)
+    (hh : boundary.ι 1 ≫ b = ((edgeEquiv C₀ C₂).symm h).val)
+    (σ : (Δ[2] : SSet.{u + 1}) ⟶ catInfinity.{u}) (hσ : (boundary 2).ι ≫ σ = b) :
+    twoSimplexEquiv b hf hg hh ⟨σ, hσ⟩ =
+      (cast (by
+        have hx : boundaryObj b 0 = C₀ := boundaryObj_eq b (i := 2) (j := 0) hf
+        have hy : boundaryObj b 1 = C₁ := boundaryObj_eq b (i := 2) (j := 1) hf
+        have hz : boundaryObj b 2 = C₂ := boundaryObj_eq b (i := 0) (j := 1) hg
+        subst hx hy hz
+        have h₁ : coherentNerveTriangleEndpoint b 1 = (homVertexEquiv _ _).symm h := by
+          rw [coherentNerveTriangleEndpoint_eq]
+          exact trianglePoint_eq b 1 h rfl rfl hh
+        have h₀ : coherentNerveTriangleEndpoint b 0 = (homVertexEquiv _ _).symm (f ≫ g) := by
+          rw [coherentNerveTriangleEndpoint_eq]
+          change enrichedCompositionVertex (triangleBoundaryEdgePoint b 2)
+            (triangleBoundaryEdgePoint b 0) = _
+          have h2 : triangleBoundaryEdgePoint b 2 =
+              (homVertexEquiv (boundaryObj b 0) (boundaryObj b 1)).symm f :=
+            trianglePoint_eq b 2 f rfl rfl hf
+          have h0 : triangleBoundaryEdgePoint b 0 =
+              (homVertexEquiv (boundaryObj b 1) (boundaryObj b 2)).symm g :=
+            trianglePoint_eq b 0 g rfl rfl hg
+          exact (congrArg₂ enrichedCompositionVertex h2 h0).trans (homVertexEquiv_symm_comp f g)
+        rw [h₁, h₀]
+        rfl) (coherentNerveTriangleEdge b ⟨σ, hσ⟩) :
+        Edge ((homVertexEquiv C₀ C₂).symm h) ((homVertexEquiv C₀ C₂).symm (f ≫ g))) := by
+  have hx : boundaryObj b 0 = C₀ := boundaryObj_eq b (i := 2) (j := 0) hf
+  have hy : boundaryObj b 1 = C₁ := boundaryObj_eq b (i := 2) (j := 1) hf
+  have hz : boundaryObj b 2 = C₂ := boundaryObj_eq b (i := 0) (j := 1) hg
+  subst hx hy hz
+  unfold twoSimplexEquiv triangleEdgeEquiv
+  dsimp only
+  rfl
 
 /-- HTT Remark 3.0.0.4: a 2-simplex of `Cat∞` with boundary `(f, g, h)` exists exactly when
 there is an invertible natural transformation from `h` to `f ≫ g`, an edge of `Fun(C₀↑, C₂↑)`
