@@ -1560,6 +1560,7 @@ example : List Lean.Name :=
     ``HigherToposTheory.ProperGeometricMorphisms.prismE11,
     ``HigherToposTheory.ProperGeometricMorphisms.prismF01,
     ``HigherToposTheory.ProperGeometricMorphisms.prismF11,
+    ``HigherToposTheory.ProperGeometricMorphisms.homotopyCategoryIsoOfEqToHom,
     ``HigherToposTheory.ProperGeometricMorphisms.nonempty_homotopyCategory_iso_of_eqToHom,
     ``HigherToposTheory.ProperGeometricMorphisms.prismTau0,
     ``HigherToposTheory.ProperGeometricMorphisms.prismTau1,

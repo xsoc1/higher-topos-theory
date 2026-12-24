@@ -581,6 +581,19 @@ theorem squareBottom_eq_of_squareBottomEdge_eq {σ σ' : (Δ[1] : SSet.{u + 2}) 
   rw [edgeFunctor_eq_of_eq (congrArg (fun s ↦ SSet.yonedaEquiv (s ≫ rTop.ι)) h)]
   simp only [Category.assoc, eqToHom_trans, eqToHom_trans_assoc]
 
+/-- Equality-induced identifications of source and target transport a functor to an explicit
+isomorphism on homotopy categories. -/
+def homotopyCategoryIsoOfEqToHom {X X' Y Y' : SSet.{u + 1}}
+    (hX : X = X') (hY : Y = Y') (F : X ⟶ Y) (G : X' ⟶ Y')
+    (hF : F = eqToHom hX ≫ G ≫ eqToHom hY.symm) :
+    mapHomotopyCategory F ⋙ homotopyCategoryEqToHom hY ≅
+      homotopyCategoryEqToHom hX ⋙ mapHomotopyCategory G := by
+  subst hX
+  subst hY
+  simp only [homotopyCategoryEqToHom_refl, eqToHom_refl,
+    Category.comp_id, Category.id_comp] at hF ⊢
+  subst F
+  exact Functor.rightUnitor _ ≪≫ (Functor.leftUnitor _).symm
 /-- Equality-induced identifications of source and target transport a functor to an isomorphic
 functor on homotopy categories. -/
 theorem nonempty_homotopyCategory_iso_of_eqToHom {X X' Y Y' : SSet.{u + 1}}
@@ -701,37 +714,37 @@ theorem exists_prism_τ₂ :
 @[expose] def prismTau0 :
     mapHomotopyCategory (squareTop (prismOuterSquare P)) ⋙ prismE10 P ≅
       prismE00 P ⋙ mapHomotopyCategory (squareTop (prismTopSquare P)) :=
-  Classical.choice (nonempty_homotopyCategory_iso_of_eqToHom
+  homotopyCategoryIsoOfEqToHom
     (congrArg vertexCarrier (squareCornerVertex_prismOuterSquare_zero P 0))
     (congrArg vertexCarrier (squareCornerVertex_prismOuterSquare_zero P 1))
     (squareTop (prismOuterSquare P)) (squareTop (prismTopSquare P))
     (squareTop_eq_of_squareTopEdge_eq (squareTopEdge_prismOuterSquare P)
       (squareCornerVertex_prismOuterSquare_zero P 0)
-      (squareCornerVertex_prismOuterSquare_zero P 1)))
+      (squareCornerVertex_prismOuterSquare_zero P 1))
 
 /-- The canonical identification of the shared middle horizontal functors of a prism. -/
 @[expose] def prismTau1 :
     mapHomotopyCategory (squareBottom (prismTopSquare P)) ⋙ prismE11 P ≅
       prismE01 P ⋙ mapHomotopyCategory (squareTop (prismBottomSquare P)) :=
-  Classical.choice (nonempty_homotopyCategory_iso_of_eqToHom
+  homotopyCategoryIsoOfEqToHom
     (congrArg vertexCarrier (squareCornerVertex_prismTopSquare_one P 0))
     (congrArg vertexCarrier (squareCornerVertex_prismTopSquare_one P 1))
     (squareBottom (prismTopSquare P)) (squareTop (prismBottomSquare P))
     (squareBottom_eq_of_squareBottomEdge_eq_squareTopEdge (squareBottomEdge_prismTopSquare P)
       (squareCornerVertex_prismTopSquare_one P 0)
-      (squareCornerVertex_prismTopSquare_one P 1)))
+      (squareCornerVertex_prismTopSquare_one P 1))
 
 /-- The canonical identification of the shared bottom horizontal functors of a prism. -/
 @[expose] def prismTau2 :
     mapHomotopyCategory (squareBottom (prismBottomSquare P)) ⋙ prismF11 P ≅
       prismF01 P ⋙ mapHomotopyCategory (squareBottom (prismOuterSquare P)) :=
-  Classical.choice (nonempty_homotopyCategory_iso_of_eqToHom
+  homotopyCategoryIsoOfEqToHom
     (congrArg vertexCarrier (squareCornerVertex_prismBottomSquare_one P 0))
     (congrArg vertexCarrier (squareCornerVertex_prismBottomSquare_one P 1))
     (squareBottom (prismBottomSquare P)) (squareBottom (prismOuterSquare P))
     (squareBottom_eq_of_squareBottomEdge_eq (squareBottomEdge_prismBottomSquare P)
       (squareCornerVertex_prismBottomSquare_one P 0)
-      (squareCornerVertex_prismBottomSquare_one P 1)))
+      (squareCornerVertex_prismBottomSquare_one P 1))
 set_option maxHeartbeats 800000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- The right vertical comparison of a prism, transported to the canonical shared-corner
