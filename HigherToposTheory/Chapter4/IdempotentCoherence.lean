@@ -2232,7 +2232,7 @@ private theorem realizedTetrahedronSide_eq {D : SmallSimplicialCategory.{u}}
     Category.assoc, Iso.hom_inv_id_assoc]
   rfl
 
-private abbrev tetraVertex {D : SmallSimplicialCategory.{u}}
+abbrev tetraVertex {D : SmallSimplicialCategory.{u}}
     (B : (∂Δ[3] : SSet.{u}) ⟶ simplicialNerveFunctor.obj D) (j : Fin 4) :=
   (boundaryAdjunct B).obj (boundaryVertex 2 j)
 
@@ -3579,7 +3579,7 @@ private theorem realization_triangle_endpoints {C : SSet.{u}} (b : (∂Δ[2] : S
     exact (transported_enrichedCompositionVertex hx hy hz _ _).trans
       (congrArg₂ enrichedCompositionVertex hFirst hLast)
 
-private def edgeMapAt {M N : SSet.{u}} {a b : M _⦋0⦌} (e : Edge a b) (f : M ⟶ N)
+def edgeMapAt {M N : SSet.{u}} {a b : M _⦋0⦌} (e : Edge a b) (f : M ⟶ N)
     {x y : N _⦋0⦌} (hx : f.app (op ⦋0⦌) a = x) (hy : f.app (op ⦋0⦌) b = y) : Edge x y :=
   ⟨(e.map f).edge, (e.map f).src_eq.trans hx, (e.map f).tgt_eq.trans hy⟩
 
@@ -3619,7 +3619,7 @@ private theorem lift_enrichedCompositionEdge {D : SmallSimplicialCategory.{u}}
   · exact SSet.yonedaEquiv.apply_symm_apply g.edge
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem tetraTrianglePath_to_edge_at {D : SmallSimplicialCategory.{u}}
+theorem tetraTrianglePath_to_edge_at {D : SmallSimplicialCategory.{u}}
     (B : (∂Δ[3] : SSet.{u}) ⟶ simplicialNerveFunctor.obj D) (i : Fin 4)
     {b : (∂Δ[2] : SSet.{u}) ⟶ simplicialNerveFunctor.obj D}
     (t : NerveFillers b) (ht : boundary.ι i ≫ B = t.val)

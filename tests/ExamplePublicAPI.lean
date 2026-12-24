@@ -1533,6 +1533,29 @@ example : List Lean.Name :=
 example : List Lean.Name :=
   [``HigherToposTheory.ProperGeometricMorphisms.homMk_funSpacePrecomposeEdge,
     ``HigherToposTheory.ProperGeometricMorphisms.natIsoOfFunSpaceEdge_square_commutes_precompose]
+-- Prism tetrahedron face API
+example : List Lean.Name :=
+  [``HigherToposTheory.tetraVertex,
+    ``HigherToposTheory.edgeMapAt,
+    ``HigherToposTheory.tetraTrianglePath_to_edge_at,
+    ``HigherToposTheory.ProperGeometricMorphisms.prismTetrahedronSimplex,
+    ``HigherToposTheory.ProperGeometricMorphisms.δ_three_prismTetrahedronSimplex_zero,
+    ``HigherToposTheory.ProperGeometricMorphisms.δ_two_prismTetrahedronSimplex_zero,
+    ``HigherToposTheory.ProperGeometricMorphisms.δ_zero_prismTetrahedronSimplex_zero,
+    ``HigherToposTheory.ProperGeometricMorphisms.δ_three_prismTetrahedronSimplex_one,
+    ``HigherToposTheory.ProperGeometricMorphisms.δ_zero_prismTetrahedronSimplex_one,
+    ``HigherToposTheory.ProperGeometricMorphisms.δ_three_prismTetrahedronSimplex_two,
+    ``HigherToposTheory.ProperGeometricMorphisms.δ_one_prismTetrahedronSimplex_two,
+    ``HigherToposTheory.ProperGeometricMorphisms.δ_zero_prismTetrahedronSimplex_two,
+    ``HigherToposTheory.ProperGeometricMorphisms.prismTetrahedronLarge,
+    ``HigherToposTheory.ProperGeometricMorphisms.δ_three_prismTetrahedronLarge_zero,
+    ``HigherToposTheory.ProperGeometricMorphisms.δ_two_prismTetrahedronLarge_zero,
+    ``HigherToposTheory.ProperGeometricMorphisms.δ_zero_prismTetrahedronLarge_zero,
+    ``HigherToposTheory.ProperGeometricMorphisms.δ_three_prismTetrahedronLarge_one,
+    ``HigherToposTheory.ProperGeometricMorphisms.δ_zero_prismTetrahedronLarge_one,
+    ``HigherToposTheory.ProperGeometricMorphisms.δ_three_prismTetrahedronLarge_two,
+    ``HigherToposTheory.ProperGeometricMorphisms.δ_one_prismTetrahedronLarge_two,
+    ``HigherToposTheory.ProperGeometricMorphisms.δ_zero_prismTetrahedronLarge_two]
 -- Square and prism-side coherent comparison API
 example : List Lean.Name :=
   [``HigherToposTheory.ProperGeometricMorphisms.CoherentTriangleFunctorEdgeData,

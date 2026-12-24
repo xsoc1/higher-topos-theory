@@ -379,6 +379,120 @@ theorem squareBottomEdge_prismBottomSquare :
         intro a b h
         fin_cases a <;> fin_cases b <;> exact le_rfl⟩)) (𝟙 _)
 
+/-- The tetrahedron of a prism at step `k`, with the tensor factors swapped to the prism's
+`Δ[1] ⊗ Δ[2]` convention. -/
+@[expose] def prismTetrahedronSimplex (k : Fin 3) :
+    (Δ[3] : SSet.{u + 2}) ⟶ (Δ[1] : SSet.{u + 2}) ⊗ Δ[2] :=
+  prismSimplex k ≫ (β_ (Δ[2] : SSet.{u + 2}) (Δ[1] : SSet.{u + 2})).hom
+
+set_option backward.isDefEq.respectTransparency false in
+theorem δ_three_prismTetrahedronSimplex_zero :
+    stdSimplex.δ (3 : Fin 4) ≫ prismTetrahedronSimplex.{u} 0 =
+      squareUpperTriangle ≫ ((Δ[1] : SSet.{u + 2}) ◁ stdSimplex.δ (2 : Fin 3)) := by
+  apply CartesianMonoidalCategory.hom_ext
+  · apply SSet.yonedaEquiv.injective
+    apply stdSimplex.ext
+    intro a
+    fin_cases a <;> rfl
+  · apply SSet.yonedaEquiv.injective
+    apply stdSimplex.ext
+    intro a
+    fin_cases a <;> rfl
+set_option backward.isDefEq.respectTransparency false in
+theorem δ_two_prismTetrahedronSimplex_zero :
+    stdSimplex.δ (2 : Fin 4) ≫ prismTetrahedronSimplex.{u} 0 =
+      squareUpperTriangle ≫ ((Δ[1] : SSet.{u + 2}) ◁ stdSimplex.δ (1 : Fin 3)) := by
+  apply CartesianMonoidalCategory.hom_ext
+  · apply SSet.yonedaEquiv.injective
+    apply stdSimplex.ext
+    intro a
+    fin_cases a <;> rfl
+  · apply SSet.yonedaEquiv.injective
+    apply stdSimplex.ext
+    intro a
+    fin_cases a <;> rfl
+
+set_option backward.isDefEq.respectTransparency false in
+theorem δ_zero_prismTetrahedronSimplex_zero :
+    stdSimplex.δ (0 : Fin 4) ≫ prismTetrahedronSimplex.{u} 0 = prismSideTriangle 1 := by
+  apply CartesianMonoidalCategory.hom_ext
+  · apply SSet.yonedaEquiv.injective
+    apply stdSimplex.ext
+    intro a
+    fin_cases a <;> rfl
+  · apply SSet.yonedaEquiv.injective
+    apply stdSimplex.ext
+    intro a
+    fin_cases a <;> rfl
+
+set_option backward.isDefEq.respectTransparency false in
+theorem δ_three_prismTetrahedronSimplex_one :
+    stdSimplex.δ (3 : Fin 4) ≫ prismTetrahedronSimplex.{u} 1 =
+      squareLowerTriangle ≫ ((Δ[1] : SSet.{u + 2}) ◁ stdSimplex.δ (2 : Fin 3)) := by
+  apply CartesianMonoidalCategory.hom_ext
+  · apply SSet.yonedaEquiv.injective
+    apply stdSimplex.ext
+    intro a
+    fin_cases a <;> rfl
+  · apply SSet.yonedaEquiv.injective
+    apply stdSimplex.ext
+    intro a
+    fin_cases a <;> rfl
+
+set_option backward.isDefEq.respectTransparency false in
+theorem δ_zero_prismTetrahedronSimplex_one :
+    stdSimplex.δ (0 : Fin 4) ≫ prismTetrahedronSimplex.{u} 1 =
+      squareUpperTriangle ≫ ((Δ[1] : SSet.{u + 2}) ◁ stdSimplex.δ (0 : Fin 3)) := by
+  apply CartesianMonoidalCategory.hom_ext
+  · apply SSet.yonedaEquiv.injective
+    apply stdSimplex.ext
+    intro a
+    fin_cases a <;> rfl
+  · apply SSet.yonedaEquiv.injective
+    apply stdSimplex.ext
+    intro a
+    fin_cases a <;> rfl
+
+set_option backward.isDefEq.respectTransparency false in
+theorem δ_three_prismTetrahedronSimplex_two :
+    stdSimplex.δ (3 : Fin 4) ≫ prismTetrahedronSimplex.{u} 2 = prismSideTriangle 0 := by
+  apply CartesianMonoidalCategory.hom_ext
+  · apply SSet.yonedaEquiv.injective
+    apply stdSimplex.ext
+    intro a
+    fin_cases a <;> rfl
+  · apply SSet.yonedaEquiv.injective
+    apply stdSimplex.ext
+    intro a
+    fin_cases a <;> rfl
+
+set_option backward.isDefEq.respectTransparency false in
+theorem δ_one_prismTetrahedronSimplex_two :
+    stdSimplex.δ (1 : Fin 4) ≫ prismTetrahedronSimplex.{u} 2 =
+      squareLowerTriangle ≫ ((Δ[1] : SSet.{u + 2}) ◁ stdSimplex.δ (1 : Fin 3)) := by
+  apply CartesianMonoidalCategory.hom_ext
+  · apply SSet.yonedaEquiv.injective
+    apply stdSimplex.ext
+    intro a
+    fin_cases a <;> rfl
+  · apply SSet.yonedaEquiv.injective
+    apply stdSimplex.ext
+    intro a
+    fin_cases a <;> rfl
+
+set_option backward.isDefEq.respectTransparency false in
+theorem δ_zero_prismTetrahedronSimplex_two :
+    stdSimplex.δ (0 : Fin 4) ≫ prismTetrahedronSimplex.{u} 2 =
+      squareLowerTriangle ≫ ((Δ[1] : SSet.{u + 2}) ◁ stdSimplex.δ (0 : Fin 3)) := by
+  apply CartesianMonoidalCategory.hom_ext
+  · apply SSet.yonedaEquiv.injective
+    apply stdSimplex.ext
+    intro a
+    fin_cases a <;> rfl
+  · apply SSet.yonedaEquiv.injective
+    apply stdSimplex.ext
+    intro a
+    fin_cases a <;> rfl
 private theorem δ_two_prismSideTriangle (i : Fin 2) :
     stdSimplex.δ (2 : Fin 3) ≫ prismSideTriangle.{u} i =
       leftCylinderEndpoint i Δ[1] ≫ ((Δ[1] : SSet.{u + 2}) ◁ stdSimplex.δ (2 : Fin 3)) := by
@@ -816,6 +930,66 @@ theorem prismLeftComparison_eq_coherent :
       eqToIso (congrArg Cat.Hom.toFunctor
         (SSet.hoFunctor.map_comp (squareLeft (prismTopSquare P)) (prismLeftBottomFunctor P))) :=
   prismLeftSideComparison_eq P
+/-- The large-category tetrahedron of a prism at step `k`. -/
+@[expose] def prismTetrahedronLarge (k : Fin 3) :
+    (Δ[3] : SSet.{u + 2}) ⟶ largeCatInfinity.{u} :=
+  prismTetrahedronSimplex k ≫ P ≫ rTop.ι
+
+theorem δ_three_prismTetrahedronLarge_zero :
+    stdSimplex.δ (3 : Fin 4) ≫ prismTetrahedronLarge P 0 =
+      (squareUpperFiller (prismTopSquare P)).val := by
+  unfold prismTetrahedronLarge
+  rw [← Category.assoc, δ_three_prismTetrahedronSimplex_zero]
+  rfl
+
+theorem δ_two_prismTetrahedronLarge_zero :
+    stdSimplex.δ (2 : Fin 4) ≫ prismTetrahedronLarge P 0 =
+      (squareUpperFiller (prismOuterSquare P)).val := by
+  unfold prismTetrahedronLarge
+  rw [← Category.assoc, δ_two_prismTetrahedronSimplex_zero]
+  rfl
+
+theorem δ_zero_prismTetrahedronLarge_zero :
+    stdSimplex.δ (0 : Fin 4) ≫ prismTetrahedronLarge P 0 =
+      (prismRightSideFiller P).val := by
+  unfold prismTetrahedronLarge
+  rw [← Category.assoc, δ_zero_prismTetrahedronSimplex_zero]
+  rfl
+
+theorem δ_three_prismTetrahedronLarge_one :
+    stdSimplex.δ (3 : Fin 4) ≫ prismTetrahedronLarge P 1 =
+      (squareLowerFiller (prismTopSquare P)).val := by
+  unfold prismTetrahedronLarge
+  rw [← Category.assoc, δ_three_prismTetrahedronSimplex_one]
+  rfl
+
+theorem δ_zero_prismTetrahedronLarge_one :
+    stdSimplex.δ (0 : Fin 4) ≫ prismTetrahedronLarge P 1 =
+      (squareUpperFiller (prismBottomSquare P)).val := by
+  unfold prismTetrahedronLarge
+  rw [← Category.assoc, δ_zero_prismTetrahedronSimplex_one]
+  rfl
+
+theorem δ_three_prismTetrahedronLarge_two :
+    stdSimplex.δ (3 : Fin 4) ≫ prismTetrahedronLarge P 2 =
+      (prismLeftSideFiller P).val := by
+  unfold prismTetrahedronLarge
+  rw [← Category.assoc, δ_three_prismTetrahedronSimplex_two]
+  rfl
+
+theorem δ_one_prismTetrahedronLarge_two :
+    stdSimplex.δ (1 : Fin 4) ≫ prismTetrahedronLarge P 2 =
+      (squareLowerFiller (prismOuterSquare P)).val := by
+  unfold prismTetrahedronLarge
+  rw [← Category.assoc, δ_one_prismTetrahedronSimplex_two]
+  rfl
+
+theorem δ_zero_prismTetrahedronLarge_two :
+    stdSimplex.δ (0 : Fin 4) ≫ prismTetrahedronLarge P 2 =
+      (squareLowerFiller (prismBottomSquare P)).val := by
+  unfold prismTetrahedronLarge
+  rw [← Category.assoc, δ_zero_prismTetrahedronSimplex_two]
+  rfl
 end PrismFaces
 
 section Transport
