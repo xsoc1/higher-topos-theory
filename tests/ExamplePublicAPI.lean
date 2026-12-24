@@ -1528,6 +1528,10 @@ example : List Lean.Name :=
   [``HigherToposTheory.coherentNerveTetrahedronCommutes_of_simplex,
     ``HigherToposTheory.coherentNerveTetrahedronCommutes_map]
 
+-- Precomposition square coherence API
+example : List Lean.Name :=
+  [``HigherToposTheory.ProperGeometricMorphisms.homMk_funSpacePrecomposeEdge,
+    ``HigherToposTheory.ProperGeometricMorphisms.natIsoOfFunSpaceEdge_square_commutes_precompose]
 -- Triangle comparison congruence API
 example : List Lean.Name :=
   [``HigherToposTheory.ProperGeometricMorphisms.homInclusion_app_homVertexEquiv,

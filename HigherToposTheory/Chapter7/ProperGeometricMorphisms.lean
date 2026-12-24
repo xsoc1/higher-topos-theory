@@ -544,7 +544,7 @@ abbrev funSpaceVertex (C D : SmallQuasicategory.{u + 1}) (f : C.1 ⟶ D.1) :
     (curry' ((SSet.uliftFunctor.{u + 2, u + 1}).map f))
 
 /-- Precomposition with a functor induces a map of functor spaces. -/
-def funSpacePrecompose {C0 C1 D : SmallQuasicategory.{u + 1}} (a : C0.1 ⟶ C1.1) :
+@[expose] def funSpacePrecompose {C0 C1 D : SmallQuasicategory.{u + 1}} (a : C0.1 ⟶ C1.1) :
     catInfinity.funSpace C1 D ⟶ catInfinity.funSpace C0 D :=
   (pre ((SSet.uliftFunctor.{u + 2, u + 1}).map a)).app (catInfinity.lift D)
 
@@ -1381,6 +1381,48 @@ theorem natIsoOfFunSpaceEdge_precompose_comp
     congr 1
     exact homotopyNatIsoOfHomotopy_funSpace_twoSimplex_precompose_app a e2 e0 e1 h2 h0 h1 tau hf2 hf0 hf1 (ULift.up x)
 
+set_option backward.isDefEq.respectTransparency false in
+/-- Precomposition maps the homotopy-category morphism of a functor-space edge to the morphism of
+its precomposed edge. -/
+theorem homMk_funSpacePrecomposeEdge {C₀ C₁ D : SmallQuasicategory.{u + 1}}
+    (a : C₀.1 ⟶ C₁.1) {f g : C₁.1 ⟶ D.1}
+    (e : Edge (funSpaceVertex C₁ D f) (funSpaceVertex C₁ D g)) :
+    homMk (funSpacePrecomposeEdge a e) =
+      (mapHomotopyCategory (funSpacePrecompose (D := D) a)).map (homMk e) := by
+  unfold funSpacePrecomposeEdge
+  rw [homMk_ofEq]
+  simp only [eqToHom_refl, Category.id_comp, Category.comp_id]
+  exact (mapHomotopyCategory_map_homMk (funSpacePrecompose (D := D) a) e).symm
+
+/-- Precomposition preserves the commuting square of comparison isomorphisms attached to a
+commuting square of invertible functor-space edges. -/
+theorem natIsoOfFunSpaceEdge_square_commutes_precompose
+    {C₀ C₁ D : SmallQuasicategory.{u + 1}} (a : C₀.1 ⟶ C₁.1)
+    {f₀ f₁ f₂ f₃ : C₁.1 ⟶ D.1}
+    (e₀₁ : Edge (funSpaceVertex C₁ D f₀) (funSpaceVertex C₁ D f₁))
+    (e₁₃ : Edge (funSpaceVertex C₁ D f₁) (funSpaceVertex C₁ D f₃))
+    (e₀₂ : Edge (funSpaceVertex C₁ D f₀) (funSpaceVertex C₁ D f₂))
+    (e₂₃ : Edge (funSpaceVertex C₁ D f₂) (funSpaceVertex C₁ D f₃))
+    (h₀₁ : IsIso (homMk e₀₁)) (h₁₃ : IsIso (homMk e₁₃))
+    (h₀₂ : IsIso (homMk e₀₂)) (h₂₃ : IsIso (homMk e₂₃))
+    (hs : homMk e₀₁ ≫ homMk e₁₃ = homMk e₀₂ ≫ homMk e₂₃) :
+    natIsoOfFunSpaceEdge (funSpacePrecomposeEdge a e₀₁) (funSpacePrecomposeEdge_isIso a e₀₁ h₀₁) ≪≫
+        natIsoOfFunSpaceEdge (funSpacePrecomposeEdge a e₁₃) (funSpacePrecomposeEdge_isIso a e₁₃ h₁₃) =
+      natIsoOfFunSpaceEdge (funSpacePrecomposeEdge a e₀₂) (funSpacePrecomposeEdge_isIso a e₀₂ h₀₂) ≪≫
+        natIsoOfFunSpaceEdge (funSpacePrecomposeEdge a e₂₃) (funSpacePrecomposeEdge_isIso a e₂₃ h₂₃) := by
+  apply natIsoOfFunSpaceEdge_square_commutes
+    (funSpacePrecomposeEdge a e₀₁) (funSpacePrecomposeEdge a e₁₃)
+    (funSpacePrecomposeEdge a e₀₂) (funSpacePrecomposeEdge a e₂₃)
+    (funSpacePrecomposeEdge_isIso a e₀₁ h₀₁) (funSpacePrecomposeEdge_isIso a e₁₃ h₁₃)
+    (funSpacePrecomposeEdge_isIso a e₀₂ h₀₂) (funSpacePrecomposeEdge_isIso a e₂₃ h₂₃)
+  rw [homMk_funSpacePrecomposeEdge, homMk_funSpacePrecomposeEdge,
+    homMk_funSpacePrecomposeEdge, homMk_funSpacePrecomposeEdge]
+  change (mapHomotopyCategory (funSpacePrecompose (D := D) a)).map (homMk e₀₁) ≫
+      (mapHomotopyCategory (funSpacePrecompose (D := D) a)).map (homMk e₁₃) =
+    (mapHomotopyCategory (funSpacePrecompose (D := D) a)).map (homMk e₀₂) ≫
+      (mapHomotopyCategory (funSpacePrecompose (D := D) a)).map (homMk e₂₃)
+  rw [← Functor.map_comp, ← Functor.map_comp]
+  exact congrArg (mapHomotopyCategory (funSpacePrecompose (D := D) a)).map hs
 set_option backward.isDefEq.respectTransparency false in
 private theorem natIsoOfTwoSimplex_eq_of_edge_homMk_eq {C₀ C₁ C₂ : SmallQuasicategory.{u + 1}}
     {f : C₀.1 ⟶ C₁.1} {g : C₁.1 ⟶ C₂.1} {h : C₀.1 ⟶ C₂.1}
