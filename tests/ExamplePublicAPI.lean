@@ -1509,7 +1509,8 @@ example : List Lean.Name :=
 
 -- Functor-space square coherence API
 example : List Lean.Name :=
-  [``HigherToposTheory.ProperGeometricMorphisms.natIsoOfFunSpaceEdge_square_commutes]
+  [``HigherToposTheory.ProperGeometricMorphisms.natIsoOfFunSpaceEdge_square_commutes,
+    ``HigherToposTheory.ProperGeometricMorphisms.natIso_comp_eq_of_funSpaceEdge_components]
 
 -- Functor-space precomposition comparison API
 example : List Lean.Name :=

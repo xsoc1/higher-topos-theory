@@ -1306,6 +1306,32 @@ theorem exists_funSpaceSquare_of_tetrahedron
     (B := B) hs0 c e01 e13 e02 e23 h10 h01 h00 h11
   exact ⟨f0, f1, f2, f3, e01, e13, e02, e23,
     he01, he13, he02, he23, hs, h10, h01, h00, h11⟩
+/-- If four composable natural isomorphisms have the same components as the comparison
+isomorphisms of a commuting functor-space square, then their composites agree. -/
+theorem natIso_comp_eq_of_funSpaceEdge_components
+    {C D : SmallQuasicategory.{u + 1}} {f₀ f₁ f₂ f₃ : C.1 ⟶ D.1}
+    (I₀₁ : mapHomotopyCategory f₀ ≅ mapHomotopyCategory f₁)
+    (I₁₃ : mapHomotopyCategory f₁ ≅ mapHomotopyCategory f₃)
+    (I₀₂ : mapHomotopyCategory f₀ ≅ mapHomotopyCategory f₂)
+    (I₂₃ : mapHomotopyCategory f₂ ≅ mapHomotopyCategory f₃)
+    (e₀₁ : Edge (funSpaceVertex C D f₀) (funSpaceVertex C D f₁))
+    (e₁₃ : Edge (funSpaceVertex C D f₁) (funSpaceVertex C D f₃))
+    (e₀₂ : Edge (funSpaceVertex C D f₀) (funSpaceVertex C D f₂))
+    (e₂₃ : Edge (funSpaceVertex C D f₂) (funSpaceVertex C D f₃))
+    (h₀₁ : IsIso (homMk e₀₁)) (h₁₃ : IsIso (homMk e₁₃))
+    (h₀₂ : IsIso (homMk e₀₂)) (h₂₃ : IsIso (homMk e₂₃))
+    (c₀₁ : ∀ x, I₀₁.hom.app x = (natIsoOfFunSpaceEdge e₀₁ h₀₁).hom.app x)
+    (c₁₃ : ∀ x, I₁₃.hom.app x = (natIsoOfFunSpaceEdge e₁₃ h₁₃).hom.app x)
+    (c₀₂ : ∀ x, I₀₂.hom.app x = (natIsoOfFunSpaceEdge e₀₂ h₀₂).hom.app x)
+    (c₂₃ : ∀ x, I₂₃.hom.app x = (natIsoOfFunSpaceEdge e₂₃ h₂₃).hom.app x)
+    (hs : homMk e₀₁ ≫ homMk e₁₃ = homMk e₀₂ ≫ homMk e₂₃) :
+    I₀₁ ≪≫ I₁₃ = I₀₂ ≪≫ I₂₃ := by
+  have h := natIsoOfFunSpaceEdge_square_commutes e₀₁ e₁₃ e₀₂ e₂₃ h₀₁ h₁₃ h₀₂ h₂₃ hs
+  apply Iso.ext
+  apply NatTrans.ext
+  funext x
+  simpa only [Iso.trans_hom, NatTrans.comp_app, c₀₁, c₁₃, c₀₂, c₂₃] using
+    congrArg (fun I => I.hom.app x) h
 /-- Precomposition preserves invertibility of functor-space edges in the homotopy category. -/
 theorem funSpacePrecomposeEdge_isIso {C0 C1 D : SmallQuasicategory.{u + 1}}
     (a : C0.1 ⟶ C1.1) {f g : C1.1 ⟶ D.1}
