@@ -1538,7 +1538,8 @@ example : List Lean.Name :=
   [``HigherToposTheory.tetraVertex_eq_of_boundaryObj_face,
     ``HigherToposTheory.ProperGeometricMorphisms.coherentNerveTriangleEndpoint_data,
     ``HigherToposTheory.ProperGeometricMorphisms.coherentNerveTriangleFunctorEdge_eq_edgeMapAt,
-    ``HigherToposTheory.ProperGeometricMorphisms.prismTetrahedron_zero_side_one_zero]
+    ``HigherToposTheory.ProperGeometricMorphisms.prismTetrahedron_zero_side_one_zero,
+    ``HigherToposTheory.ProperGeometricMorphisms.prismTetrahedron_two_side_zero_zero]
 -- Prism tetrahedron face API
 example : List Lean.Name :=
   [``HigherToposTheory.tetraVertex,
