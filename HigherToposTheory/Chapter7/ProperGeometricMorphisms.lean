@@ -1116,6 +1116,171 @@ theorem natIsoOfFunSpaceEdge_square_commutes
     exact hs
   exact hc.symm.trans ((natIsoOfFunSpaceEdge_eq_of_homMk_eq e03 e03' he03 he03' heq).trans hc')
 
+/-- The small quasicategory at a vertex of a tetrahedron in `largeCatInfinity`. -/
+abbrev tetraCat (B : (∂Δ[3] : SSet.{u + 2}) ⟶ largeCatInfinity.{u}) (i : Fin 4) :
+    SmallQuasicategory.{u + 1} :=
+  coherentNerveTetrahedronVertex B i
+
+/-- The endpoint Hom of a tetrahedron in `largeCatInfinity` is the ordinary hom object between
+its first and last vertices. -/
+theorem tetraEndpointHom (B : (∂Δ[3] : SSet.{u + 2}) ⟶ largeCatInfinity.{u}) :
+    endpointHom B = (tetraCat B 0 ⟶[SSet.{u + 2}] tetraCat B 3) := by
+  rfl
+
+private theorem mapEdge_src {M F : SSet.{u}} (p : (Δ[1] : SSet.{u}) ⟶ M) (c : M ⟶ F) :
+    F.δ (n := 0) (1 : Fin 2) (SSet.yonedaEquiv (p ≫ c)) =
+      c.app (op ⦋0⦌) (M.δ (n := 0) (1 : Fin 2) (SSet.yonedaEquiv p)) := by
+  rw [← stdSimplex.yonedaEquiv_δ_comp (n := 0) (p ≫ c) 1,
+    ← stdSimplex.yonedaEquiv_δ_comp (n := 0) p 1]
+  rfl
+
+private theorem mapEdge_tgt {M F : SSet.{u}} (p : (Δ[1] : SSet.{u}) ⟶ M) (c : M ⟶ F) :
+    F.δ (n := 0) (0 : Fin 2) (SSet.yonedaEquiv (p ≫ c)) =
+      c.app (op ⦋0⦌) (M.δ (n := 0) (0 : Fin 2) (SSet.yonedaEquiv p)) := by
+  rw [← stdSimplex.yonedaEquiv_δ_comp (n := 0) (p ≫ c) 0,
+    ← stdSimplex.yonedaEquiv_δ_comp (n := 0) p 0]
+  rfl
+
+private theorem isIso_homMk_ofEq {X : SSet.{u}} {x y x' y' : X _⦋0⦌}
+    (e : Edge x y) (hx : x = x') (hy : y = y') (he : IsIso (homMk e)) :
+    IsIso (homMk (e.ofEq hx hy)) := by
+  rw [homMk_ofEq]
+  infer_instance
+set_option linter.style.haveILetI false in
+set_option backward.isDefEq.respectTransparency false in
+/-- The four sides of an actual tetrahedron in `largeCatInfinity`, mapped to one functor space,
+form a commuting square of invertible edges. -/
+theorem exists_funSpaceSquare_of_tetrahedron
+    (Q : (Δ[3] : SSet.{u + 2}) ⟶ largeCatInfinity.{u}) :
+    let B := (boundary 3).ι ≫ Q
+    ∃ (f0 f1 f2 f3 : (tetraCat B 0).1 ⟶ (tetraCat B 3).1)
+      (e01 : Edge (funSpaceVertex (tetraCat B 0) (tetraCat B 3) f0)
+        (funSpaceVertex (tetraCat B 0) (tetraCat B 3) f1))
+      (e13 : Edge (funSpaceVertex (tetraCat B 0) (tetraCat B 3) f1)
+        (funSpaceVertex (tetraCat B 0) (tetraCat B 3) f3))
+      (e02 : Edge (funSpaceVertex (tetraCat B 0) (tetraCat B 3) f0)
+        (funSpaceVertex (tetraCat B 0) (tetraCat B 3) f2))
+      (e23 : Edge (funSpaceVertex (tetraCat B 0) (tetraCat B 3) f2)
+        (funSpaceVertex (tetraCat B 0) (tetraCat B 3) f3)),
+      IsIso (homMk e01) ∧ IsIso (homMk e13) ∧ IsIso (homMk e02) ∧ IsIso (homMk e23) ∧
+      homMk e01 ≫ homMk e13 = homMk e02 ≫ homMk e23 ∧
+      coherentNerveTetrahedronSide B 1 0 ≫ catInfinity.homInclusion (tetraCat B 0) (tetraCat B 3) =
+        SSet.yonedaEquiv.symm e01.edge ∧
+      coherentNerveTetrahedronSide B 0 1 ≫ catInfinity.homInclusion (tetraCat B 0) (tetraCat B 3) =
+        SSet.yonedaEquiv.symm e13.edge ∧
+      coherentNerveTetrahedronSide B 0 0 ≫ catInfinity.homInclusion (tetraCat B 0) (tetraCat B 3) =
+        SSet.yonedaEquiv.symm e02.edge ∧
+      coherentNerveTetrahedronSide B 1 1 ≫ catInfinity.homInclusion (tetraCat B 0) (tetraCat B 3) =
+        SSet.yonedaEquiv.symm e23.edge := by
+  dsimp only
+  let B := (boundary 3).ι ≫ Q
+  let C0 := tetraCat B 0
+  let C3 := tetraCat B 3
+  let c := catInfinity.homInclusion C0 C3
+  let M := endpointHom B
+  let s10 := coherentNerveTetrahedronSide B 1 0
+  let s01 := coherentNerveTetrahedronSide B 0 1
+  let s00 := coherentNerveTetrahedronSide B 0 0
+  let s11 := coherentNerveTetrahedronSide B 1 1
+  let v00 := M.δ (n := 0) (1 : Fin 2) (SSet.yonedaEquiv s10)
+  let v10 := M.δ (n := 0) (0 : Fin 2) (SSet.yonedaEquiv s10)
+  let v01 := M.δ (n := 0) (0 : Fin 2) (SSet.yonedaEquiv s00)
+  let v11 := M.δ (n := 0) (0 : Fin 2) (SSet.yonedaEquiv s01)
+  let f0 := catInfinity.homVertexEquiv C0 C3 v00
+  let f1 := catInfinity.homVertexEquiv C0 C3 v10
+  let f2 := catInfinity.homVertexEquiv C0 C3 v01
+  let f3 := catInfinity.homVertexEquiv C0 C3 v11
+  have hV (v : (C0 ⟶[SSet.{u + 2}] C3) _⦋0⦌) :
+      c.app (op ⦋0⦌) v = funSpaceVertex C0 C3 (catInfinity.homVertexEquiv C0 C3 v) :=
+    catInfinity.homInclusion_app_vertex v
+  have h10src : (catInfinity.funSpace C0 C3).δ (n := 0) (1 : Fin 2)
+      (SSet.yonedaEquiv (s10 ≫ c)) = funSpaceVertex C0 C3 f0 := by
+    rw [mapEdge_src]
+    exact hV v00
+  have h10tgt : (catInfinity.funSpace C0 C3).δ (n := 0) (0 : Fin 2)
+      (SSet.yonedaEquiv (s10 ≫ c)) = funSpaceVertex C0 C3 f1 := by
+    rw [mapEdge_tgt]
+    exact hV v10
+  have h01src : (catInfinity.funSpace C0 C3).δ (n := 0) (1 : Fin 2)
+      (SSet.yonedaEquiv (s01 ≫ c)) = funSpaceVertex C0 C3 f1 := by
+    rw [mapEdge_src]
+    have hc := coherentNerveTetrahedronSide_corner B 1 0
+    change M.δ (n := 0) (1 : Fin 2) (SSet.yonedaEquiv s01) =
+      M.δ (n := 0) (0 : Fin 2) (SSet.yonedaEquiv s10) at hc
+    rw [hc]
+    exact hV v10
+  have h01tgt : (catInfinity.funSpace C0 C3).δ (n := 0) (0 : Fin 2)
+      (SSet.yonedaEquiv (s01 ≫ c)) = funSpaceVertex C0 C3 f3 := by
+    rw [mapEdge_tgt]
+    exact hV v11
+  have h00src : (catInfinity.funSpace C0 C3).δ (n := 0) (1 : Fin 2)
+      (SSet.yonedaEquiv (s00 ≫ c)) = funSpaceVertex C0 C3 f0 := by
+    rw [mapEdge_src]
+    have hc := coherentNerveTetrahedronSide_corner B 0 0
+    change M.δ (n := 0) (1 : Fin 2) (SSet.yonedaEquiv s00) =
+      M.δ (n := 0) (1 : Fin 2) (SSet.yonedaEquiv s10) at hc
+    rw [hc]
+    exact hV v00
+  have h00tgt : (catInfinity.funSpace C0 C3).δ (n := 0) (0 : Fin 2)
+      (SSet.yonedaEquiv (s00 ≫ c)) = funSpaceVertex C0 C3 f2 := by
+    rw [mapEdge_tgt]
+    exact hV v01
+  have h11src : (catInfinity.funSpace C0 C3).δ (n := 0) (1 : Fin 2)
+      (SSet.yonedaEquiv (s11 ≫ c)) = funSpaceVertex C0 C3 f2 := by
+    rw [mapEdge_src]
+    have hc := coherentNerveTetrahedronSide_corner B 0 1
+    change M.δ (n := 0) (0 : Fin 2) (SSet.yonedaEquiv s00) =
+      M.δ (n := 0) (1 : Fin 2) (SSet.yonedaEquiv s11) at hc
+    rw [← hc]
+    exact hV v01
+  have h11tgt : (catInfinity.funSpace C0 C3).δ (n := 0) (0 : Fin 2)
+      (SSet.yonedaEquiv (s11 ≫ c)) = funSpaceVertex C0 C3 f3 := by
+    rw [mapEdge_tgt]
+    have hc := coherentNerveTetrahedronSide_corner B 1 1
+    change M.δ (n := 0) (0 : Fin 2) (SSet.yonedaEquiv s01) =
+      M.δ (n := 0) (0 : Fin 2) (SSet.yonedaEquiv s11) at hc
+    rw [← hc]
+    exact hV v11
+  have hiso (p : (Δ[1] : SSet.{u + 2}) ⟶ M) :
+      IsIso (homMk (Edge.mk' (SSet.yonedaEquiv (p ≫ c)))) := by
+    apply (catInfinity.edge_mem_range_homInclusion_iff C0 C3 _).1
+    refine ⟨SSet.yonedaEquiv p, ?_⟩
+    rfl
+  let e01 : Edge (funSpaceVertex C0 C3 f0) (funSpaceVertex C0 C3 f1) :=
+    (Edge.mk' (SSet.yonedaEquiv (s10 ≫ c))).ofEq h10src h10tgt
+  let e13 : Edge (funSpaceVertex C0 C3 f1) (funSpaceVertex C0 C3 f3) :=
+    (Edge.mk' (SSet.yonedaEquiv (s01 ≫ c))).ofEq h01src h01tgt
+  let e02 : Edge (funSpaceVertex C0 C3 f0) (funSpaceVertex C0 C3 f2) :=
+    (Edge.mk' (SSet.yonedaEquiv (s00 ≫ c))).ofEq h00src h00tgt
+  let e23 : Edge (funSpaceVertex C0 C3 f2) (funSpaceVertex C0 C3 f3) :=
+    (Edge.mk' (SSet.yonedaEquiv (s11 ≫ c))).ofEq h11src h11tgt
+  have he01 : IsIso (homMk e01) := isIso_homMk_ofEq _ _ _ (hiso s10)
+  have he13 : IsIso (homMk e13) := isIso_homMk_ofEq _ _ _ (hiso s01)
+  have he02 : IsIso (homMk e02) := isIso_homMk_ofEq _ _ _ (hiso s00)
+  have he23 : IsIso (homMk e23) := isIso_homMk_ofEq _ _ _ (hiso s11)
+  have hside (p : (Δ[1] : SSet.{u + 2}) ⟶ M)
+      {x' y' : (catInfinity.funSpace C0 C3) _⦋0⦌}
+      (hx : (catInfinity.funSpace C0 C3).δ (n := 0) (1 : Fin 2)
+        (SSet.yonedaEquiv (p ≫ c)) = x')
+      (hy : (catInfinity.funSpace C0 C3).δ (n := 0) (0 : Fin 2)
+        (SSet.yonedaEquiv (p ≫ c)) = y') :
+      p ≫ c = SSet.yonedaEquiv.symm
+        ((Edge.mk' (SSet.yonedaEquiv (p ≫ c))).ofEq hx hy).edge := by
+    change p ≫ c = SSet.yonedaEquiv.symm (SSet.yonedaEquiv (p ≫ c))
+    exact (Equiv.symm_apply_apply _ _).symm
+  letI : (endpointHom B).KanComplex := by
+    rw [tetraEndpointHom]
+    infer_instance
+  have h10 : s10 ≫ c = SSet.yonedaEquiv.symm e01.edge := hside s10 h10src h10tgt
+  have h01 : s01 ≫ c = SSet.yonedaEquiv.symm e13.edge := hside s01 h01src h01tgt
+  have h00 : s00 ≫ c = SSet.yonedaEquiv.symm e02.edge := hside s00 h00src h00tgt
+  have h11 : s11 ≫ c = SSet.yonedaEquiv.symm e23.edge := hside s11 h11src h11tgt
+  have hs0 : CoherentNerveTetrahedronCommutes B :=
+    (exists_nerveTetrahedron_iff_coherentNerveTetrahedronCommutes B).1 ⟨⟨Q, rfl⟩⟩
+  have hs := coherentNerveTetrahedronCommutes_map_homotopyCategory
+    (B := B) hs0 c e01 e13 e02 e23 h10 h01 h00 h11
+  exact ⟨f0, f1, f2, f3, e01, e13, e02, e23,
+    he01, he13, he02, he23, hs, h10, h01, h00, h11⟩
 /-- Precomposition preserves invertibility of functor-space edges in the homotopy category. -/
 theorem funSpacePrecomposeEdge_isIso {C0 C1 D : SmallQuasicategory.{u + 1}}
     (a : C0.1 ⟶ C1.1) {f g : C1.1 ⟶ D.1}

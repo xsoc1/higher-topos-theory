@@ -1528,6 +1528,13 @@ example : List Lean.Name :=
   [``HigherToposTheory.coherentNerveTetrahedronCommutes_of_simplex,
     ``HigherToposTheory.coherentNerveTetrahedronCommutes_map]
 
+-- Tetrahedron to functor-space bridge API
+example : List Lean.Name :=
+  [``HigherToposTheory.coherentNerveTetrahedronCommutes_map_homotopyCategory,
+    ``HigherToposTheory.coherentNerveTetrahedronSide_corner,
+    ``HigherToposTheory.ProperGeometricMorphisms.tetraCat,
+    ``HigherToposTheory.ProperGeometricMorphisms.tetraEndpointHom,
+    ``HigherToposTheory.ProperGeometricMorphisms.exists_funSpaceSquare_of_tetrahedron]
 -- ProperGeometricMorphisms (HTT Definition 7.3.1.4)
 example : List Lean.Name :=
   [``HigherToposTheory.ProperGeometricMorphisms.isLeftAdjointable_of_isEquivalence_vertical,

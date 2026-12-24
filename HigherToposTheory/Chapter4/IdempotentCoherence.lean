@@ -1886,15 +1886,18 @@ private theorem endpointSquareSide_hom_ext {M : SSet.{u}}
     (fun p ↦ h p.1 p.2)
 
 open LeanFormalizations.Quasicategories.SimplicialSquareGluing in
-private theorem square_commutes {M : SSet.{u}}
+private theorem square_commutes_aux {M : SSet.{u}}
     {a b c d : M _⦋0⦌} (f : Edge a b) (g : Edge b d) (h : Edge a c) (k : Edge c d)
     (s : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ M)
     (hf : SSet.ι₀ ≫ s = SSet.yonedaEquiv.symm f.edge)
     (hg : leftCylinderEndpoint 1 Δ[1] ≫ s = SSet.yonedaEquiv.symm g.edge)
     (hh : leftCylinderEndpoint 0 Δ[1] ≫ s = SSet.yonedaEquiv.symm h.edge)
     (hk : SSet.ι₁ ≫ s = SSet.yonedaEquiv.symm k.edge) :
-    FundamentalGroupoid.homMk f ≫ FundamentalGroupoid.homMk g =
-      FundamentalGroupoid.homMk h ≫ FundamentalGroupoid.homMk k := by
+    (FundamentalGroupoid.homMk f ≫ FundamentalGroupoid.homMk g =
+      FundamentalGroupoid.homMk h ≫ FundamentalGroupoid.homMk k) ∧
+    (HomotopyCategory.homMk f ≫ HomotopyCategory.homMk g =
+      HomotopyCategory.homMk h ≫ HomotopyCategory.homMk k)
+:= by
   let t := SSet.yonedaEquiv (triangle10 ≫ s)
   let t' := SSet.yonedaEquiv (triangle01 ≫ s)
   have δ10₂ : stdSimplex.δ 2 ≫ triangle10.{u} = SSet.ι₀ := by
@@ -1929,11 +1932,39 @@ private theorem square_commutes {M : SSet.{u}}
     rw [← stdSimplex.δ_comp_yonedaEquiv_symm, ← stdSimplex.δ_comp_yonedaEquiv_symm,
       Equiv.symm_apply_apply, Equiv.symm_apply_apply, ← Category.assoc, ← Category.assoc,
       δ₁_triangle10, δ₁_triangle01]
-  exact (Edge.CompStruct.mk (e₀₁ := f) (e₁₂ := g) (e₀₂ := e) t h₂ h₀ rfl).homMk_comp.trans
-    (Edge.CompStruct.mk (e₀₁ := h) (e₁₂ := k) (e₀₂ := e) t'
-      (face (by rw [← Category.assoc, δ01₂, hh]))
-      (face (by rw [← Category.assoc, δ01₀, hk])) h₁').homMk_comp.symm
+  constructor
+  · exact (Edge.CompStruct.mk (e₀₁ := f) (e₁₂ := g) (e₀₂ := e) t h₂ h₀ rfl).homMk_comp.trans
+      (Edge.CompStruct.mk (e₀₁ := h) (e₁₂ := k) (e₀₂ := e) t'
+        (face (by rw [← Category.assoc, δ01₂, hh]))
+        (face (by rw [← Category.assoc, δ01₀, hk])) h₁').homMk_comp.symm
+  · exact (HomotopyCategory.homMk_comp_homMk
+      (Edge.CompStruct.mk (e₀₁ := f) (e₁₂ := g) (e₀₂ := e) t h₂ h₀ rfl)).trans
+      (HomotopyCategory.homMk_comp_homMk
+        (Edge.CompStruct.mk (e₀₁ := h) (e₁₂ := k) (e₀₂ := e) t'
+          (face (by rw [← Category.assoc, δ01₂, hh]))
+          (face (by rw [← Category.assoc, δ01₀, hk])) h₁')).symm
 
+private theorem square_commutes {M : SSet.{u}}
+    {a b c d : M _⦋0⦌} (f : Edge a b) (g : Edge b d) (h : Edge a c) (k : Edge c d)
+    (s : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ M)
+    (hf : SSet.ι₀ ≫ s = SSet.yonedaEquiv.symm f.edge)
+    (hg : leftCylinderEndpoint 1 Δ[1] ≫ s = SSet.yonedaEquiv.symm g.edge)
+    (hh : leftCylinderEndpoint 0 Δ[1] ≫ s = SSet.yonedaEquiv.symm h.edge)
+    (hk : SSet.ι₁ ≫ s = SSet.yonedaEquiv.symm k.edge) :
+    FundamentalGroupoid.homMk f ≫ FundamentalGroupoid.homMk g =
+      FundamentalGroupoid.homMk h ≫ FundamentalGroupoid.homMk k :=
+  (square_commutes_aux f g h k s hf hg hh hk).1
+
+private theorem square_commutes_homotopyCategory {M : SSet.{u}}
+    {a b c d : M _⦋0⦌} (f : Edge a b) (g : Edge b d) (h : Edge a c) (k : Edge c d)
+    (s : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ M)
+    (hf : SSet.ι₀ ≫ s = SSet.yonedaEquiv.symm f.edge)
+    (hg : leftCylinderEndpoint 1 Δ[1] ≫ s = SSet.yonedaEquiv.symm g.edge)
+    (hh : leftCylinderEndpoint 0 Δ[1] ≫ s = SSet.yonedaEquiv.symm h.edge)
+    (hk : SSet.ι₁ ≫ s = SSet.yonedaEquiv.symm k.edge) :
+    HomotopyCategory.homMk f ≫ HomotopyCategory.homMk g =
+      HomotopyCategory.homMk h ≫ HomotopyCategory.homMk k :=
+  (square_commutes_aux f g h k s hf hg hh hk).2
 private def trianglePath : (Δ[1] : SSet.{u}) ⟶ nerve (Path (node (0 : Fin 3)) (node 2)) :=
   SSet.yonedaEquiv.symm (ComposableArrows.mk₁
     (fromEndpoint (by decide) (spine (0 : Fin 3) 1 2 (by decide) (by decide))))
@@ -2384,13 +2415,13 @@ private abbrev sideSimplex {D : SmallSimplicialCategory.{u}}
     (B : (∂Δ[3] : SSet.{u}) ⟶ simplicialNerveFunctor.obj D) (i j : Fin 2) :=
   SSet.yonedaEquiv (coherentNerveTetrahedronSide B i j)
 
-private theorem sideCorner {D : SmallSimplicialCategory.{u}}
+theorem coherentNerveTetrahedronSide_corner {D : SmallSimplicialCategory.{u}}
     (B : (∂Δ[3] : SSet.{u}) ⟶ simplicialNerveFunctor.obj D) (i j : Fin 2) :
-    (endpointHom B).δ j.rev (sideSimplex B 0 i) =
-      (endpointHom B).δ i.rev (sideSimplex B 1 j) := by
+    (endpointHom B).δ j.rev (SSet.yonedaEquiv (coherentNerveTetrahedronSide B 0 i)) =
+      (endpointHom B).δ i.rev (SSet.yonedaEquiv (coherentNerveTetrahedronSide B 1 j)) := by
   apply SSet.yonedaEquiv.symm.injective
   rw [← stdSimplex.δ_comp_yonedaEquiv_symm, ← stdSimplex.δ_comp_yonedaEquiv_symm]
-  simp only [sideSimplex, Equiv.symm_apply_apply, coherentNerveTetrahedronSide_eq, ← Category.assoc]
+  simp only [Equiv.symm_apply_apply, coherentNerveTetrahedronSide_eq, ← Category.assoc]
   congr 1
   apply (cancel_mono (simplicialCubeBoundary 2).ι).mp
   rw [Category.assoc, Category.assoc, endpointSquareSide_ι, endpointSquareSide_ι,
@@ -2411,8 +2442,8 @@ with face 1 followed by the whiskering of face 3. -/
   let c := M.δ 1 (sideSimplex B 1 1)
   let d := M.δ 0 (sideSimplex B 1 1)
   let f : Edge a b := Edge.mk (sideSimplex B 1 0) rfl rfl
-  let g : Edge b d := Edge.mk (sideSimplex B 0 1) (sideCorner B 1 0) (sideCorner B 1 1)
-  let h : Edge a c := Edge.mk (sideSimplex B 0 0) (sideCorner B 0 0) (sideCorner B 0 1)
+  let g : Edge b d := Edge.mk (sideSimplex B 0 1) (coherentNerveTetrahedronSide_corner B 1 0) (coherentNerveTetrahedronSide_corner B 1 1)
+  let h : Edge a c := Edge.mk (sideSimplex B 0 0) (coherentNerveTetrahedronSide_corner B 0 0) (coherentNerveTetrahedronSide_corner B 0 1)
   let k : Edge c d := Edge.mk (sideSimplex B 1 1) rfl rfl
   FundamentalGroupoid.homMk f ≫ FundamentalGroupoid.homMk g =
     FundamentalGroupoid.homMk h ≫ FundamentalGroupoid.homMk k
@@ -2672,7 +2703,7 @@ private theorem tetraSide_corner_map {D : SmallSimplicialCategory.{u}}
     {M : SSet.{u}} (c : endpointHom B ⟶ M) (i j : Fin 2) :
     stdSimplex.δ j.rev ≫ (coherentNerveTetrahedronSide B 0 i ≫ c) =
       stdSimplex.δ i.rev ≫ (coherentNerveTetrahedronSide B 1 j ≫ c) := by
-  have h := congrArg SSet.yonedaEquiv.symm (sideCorner B i j)
+  have h := congrArg SSet.yonedaEquiv.symm (coherentNerveTetrahedronSide_corner B i j)
   rw [← stdSimplex.δ_comp_yonedaEquiv_symm, ← stdSimplex.δ_comp_yonedaEquiv_symm,
     Equiv.symm_apply_apply, Equiv.symm_apply_apply] at h
   rw [← Category.assoc, ← Category.assoc, h]
@@ -2716,6 +2747,26 @@ private abbrev triangleClass {D : SmallSimplicialCategory.{u}}
     {B : (∂Δ[2] : SSet.{u}) ⟶ simplicialNerveFunctor.obj D} (t : NerveFillers B) :=
   FundamentalGroupoid.homMk (coherentNerveTriangleEdge B t)
 
+set_option backward.isDefEq.respectTransparency false in
+/-- The endpoint-square commutation relation, mapped directly to the homotopy category of any
+simplicial set. -/
+theorem coherentNerveTetrahedronCommutes_map_homotopyCategory
+    {D : SmallSimplicialCategory.{u}}
+    {B : (∂Δ[3] : SSet.{u}) ⟶ simplicialNerveFunctor.obj D} [(endpointHom B).KanComplex]
+    (hs : CoherentNerveTetrahedronCommutes B) {M : SSet.{u}} (c : endpointHom B ⟶ M)
+    {a b d e : M _⦋0⦌} (f : Edge a b) (g : Edge b e) (h : Edge a d) (k : Edge d e)
+    (hf : coherentNerveTetrahedronSide B 1 0 ≫ c = SSet.yonedaEquiv.symm f.edge)
+    (hg : coherentNerveTetrahedronSide B 0 1 ≫ c = SSet.yonedaEquiv.symm g.edge)
+    (hh : coherentNerveTetrahedronSide B 0 0 ≫ c = SSet.yonedaEquiv.symm h.edge)
+    (hk : coherentNerveTetrahedronSide B 1 1 ≫ c = SSet.yonedaEquiv.symm k.edge) :
+    HomotopyCategory.homMk f ≫ HomotopyCategory.homMk g =
+      HomotopyCategory.homMk h ≫ HomotopyCategory.homMk k := by
+  obtain ⟨s, hside⟩ := (cubeFiller_iff_square B).1
+    ((cubeFiller_iff_coherentNerveTetrahedronCommutes B).2 hs)
+  have side (i j : Fin 2) : squareSide i j ≫ (s ≫ c) = coherentNerveTetrahedronSide B i j ≫ c :=
+    (Category.assoc _ _ _).symm.trans (congrArg (· ≫ c) (hside i j))
+  exact square_commutes_homotopyCategory f g h k (s ≫ c) ((side 1 0).trans hf)
+    ((side 0 1).trans hg) ((side 0 0).trans hh) ((side 1 1).trans hk)
 set_option backward.isDefEq.respectTransparency false in
 private theorem prismFirstTetrahedron_class {D : SmallSimplicialCategory.{u}}
     {A : (∂Δ[3] : SSet.{u}) ⟶ simplicialNerveFunctor.obj D} [(endpointHom A).KanComplex]
