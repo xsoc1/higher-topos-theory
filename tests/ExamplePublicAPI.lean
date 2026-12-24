@@ -1478,6 +1478,12 @@ example : List Lean.Name :=
     ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
     ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
 
+-- Homotopy postcomposition API
+example : List Lean.Name :=
+  [``HigherToposTheory.SSet.Homotopy.postcompose,
+    ``HigherToposTheory.homotopyNatTransOfHomotopy_postcompose_app,
+    ``HigherToposTheory.homotopyNatIsoOfHomotopy_postcompose_app]
+
 -- ProperGeometricMorphisms (HTT Definition 7.3.1.4)
 example : List Lean.Name :=
   [``HigherToposTheory.ProperGeometricMorphisms.isLeftAdjointable_of_isEquivalence_vertical,

@@ -409,6 +409,30 @@ theorem homotopyNatTransOfHomotopy_app {A B : SSet.{u}} [B.Quasicategory] {f g :
       HomotopyCategory.homMk (Edge.ofSimplicialObjectHomotopy H.toSimplicialObjectHomotopy x) := by
   rfl
 
+/-- Postcompose a simplicial homotopy with a map of simplicial sets. -/
+noncomputable def SSet.Homotopy.postcompose {X Y Z : SSet.{u}} {f g : X ⟶ Y}
+    (H : SSet.Homotopy f g) (k : Y ⟶ Z) : SSet.Homotopy (f ≫ k) (g ≫ k) where
+  h := H.h ≫ k
+  h₀ := by
+    change ι₀ ≫ (H.h ≫ k) = f ≫ k
+    rw [← Category.assoc, H.h₀]
+  h₁ := by
+    change ι₁ ≫ (H.h ≫ k) = g ≫ k
+    rw [← Category.assoc, H.h₁]
+  rel := by
+    rw [← Category.assoc, H.rel]
+    simp [Category.assoc]
+
+/-- The natural transformation induced by a homotopy commutes with postcomposition. -/
+theorem homotopyNatTransOfHomotopy_postcompose_app {X Y Z : SSet.{u}} [Y.Quasicategory]
+    [Z.Quasicategory] {f g : X ⟶ Y} (H : SSet.Homotopy f g) (k : Y ⟶ Z)
+    (x : X _⦋0⦌) :
+    (homotopyNatTransOfHomotopy (SSet.Homotopy.postcompose H k)).app
+        (HomotopyCategory.mk x) =
+      (mapHomotopyCategory k).map ((homotopyNatTransOfHomotopy H).app (HomotopyCategory.mk x)) := by
+  apply Arrow.mk_injective
+  rfl
+
 /-- Natural isomorphism on homotopy categories induced by a simplicial homotopy `H` whose
 components at all vertices are equivalences in `B`. -/
 noncomputable def homotopyNatIsoOfHomotopy {A B : SSet.{u}} [B.Quasicategory] {f g : A ⟶ B}
@@ -434,6 +458,24 @@ theorem homotopyNatIsoOfHomotopy_app {A B : SSet.{u}} [B.Quasicategory] {f g : A
     ((homotopyNatIsoOfHomotopy H hH).app (HomotopyCategory.mk x)).hom =
       (homotopyNatTransOfHomotopy H).app (HomotopyCategory.mk x) := by
   rfl
+
+/-- Postcomposition of a homotopy isomorphism acts componentwise on homotopy categories. -/
+theorem homotopyNatIsoOfHomotopy_postcompose_app {X Y Z : SSet.{u}} [Y.Quasicategory]
+    [Z.Quasicategory] {f g : X ⟶ Y} (H : SSet.Homotopy f g)
+    (hH : ∀ x : X _⦋0⦌,
+      IsIso (HomotopyCategory.homMk
+        (Edge.ofSimplicialObjectHomotopy H.toSimplicialObjectHomotopy x)))
+    (k : Y ⟶ Z)
+    (hH' : ∀ x : X _⦋0⦌,
+      IsIso (HomotopyCategory.homMk
+        (Edge.ofSimplicialObjectHomotopy (SSet.Homotopy.postcompose H k).toSimplicialObjectHomotopy x)))
+    (x : X _⦋0⦌) :
+    ((homotopyNatIsoOfHomotopy (SSet.Homotopy.postcompose H k) hH').app
+        (HomotopyCategory.mk x)).hom =
+      (mapHomotopyCategory k).map
+        ((homotopyNatIsoOfHomotopy H hH).app (HomotopyCategory.mk x)).hom := by
+  rw [homotopyNatIsoOfHomotopy_app, homotopyNatIsoOfHomotopy_app,
+    homotopyNatTransOfHomotopy_postcompose_app]
 
 /-- **HTT Definition 7.3.1.2.** A diagram of ∞-categories (quasicategories)
 ```
