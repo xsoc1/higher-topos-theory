@@ -1493,6 +1493,13 @@ example : List Lean.Name :=
     ``HigherToposTheory.ProperGeometricMorphisms.homotopyNatIsoOfHomotopy_funSpace_twoSimplex_app,
     ``HigherToposTheory.ProperGeometricMorphisms.natIsoOfFunSpaceEdge_comp]
 
+-- Coherent-nerve tetrahedron side paths
+example : List Lean.Name :=
+  [``HigherToposTheory.tetraTrianglePath,
+    ``HigherToposTheory.tetraTrianglePath_to_edge,
+    ``HigherToposTheory.coherentNerveTetrahedronSide_one_zero_eq,
+    ``HigherToposTheory.coherentNerveTetrahedronSide_zero_zero_eq]
+
 -- Functor-space square coherence API
 example : List Lean.Name :=
   [``HigherToposTheory.ProperGeometricMorphisms.natIsoOfFunSpaceEdge_square_commutes]

@@ -2453,8 +2453,11 @@ theorem coherentNerveTrianglePrism_tetrahedron_commutes {D : SmallSimplicialCate
   let : (endpointHom B).KanComplex := hKan _ _
   exact (exists_nerveTetrahedron_iff_coherentNerveTetrahedronCommutes B).1 ⟨⟨t, rfl⟩⟩
 
-private abbrev tetraTrianglePath {D : SmallSimplicialCategory.{u}}
-    (B : (∂Δ[3] : SSet.{u}) ⟶ simplicialNerveFunctor.obj D) (i : Fin 4) :=
+@[no_expose] def tetraTrianglePath {D : SmallSimplicialCategory.{u}}
+    (B : (∂Δ[3] : SSet.{u}) ⟶ simplicialNerveFunctor.obj D) (i : Fin 4) :
+    (Δ[1] : SSet.{u}) ⟶
+      (coherentNerveTetrahedronVertex B (i.succAbove 0) ⟶[SSet.{u}]
+        coherentNerveTetrahedronVertex B (i.succAbove 2)) :=
   trianglePath ≫ tetraFaceMap B i 0 2
 
 set_option backward.isDefEq.respectTransparency false in
@@ -2474,11 +2477,11 @@ private theorem tetraTrianglePath_degenerate {D : SmallSimplicialCategory.{u}}
   exact ⟨_, rfl⟩
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem tetraTrianglePath_to_edge {D : SmallSimplicialCategory.{u}}
+theorem tetraTrianglePath_to_edge {D : SmallSimplicialCategory.{u}}
     (B : (∂Δ[3] : SSet.{u}) ⟶ simplicialNerveFunctor.obj D) (i : Fin 4)
     {b : (∂Δ[2] : SSet.{u}) ⟶ simplicialNerveFunctor.obj D}
     (t : NerveFillers b) (ht : boundary.ι i ≫ B = t.val) :
-    ∃ h : (tetraVertex B (i.succAbove 0) ⟶[SSet.{u}] tetraVertex B (i.succAbove 2)) =
+    ∃ h : (coherentNerveTetrahedronVertex B (i.succAbove 0) ⟶[SSet.{u}] coherentNerveTetrahedronVertex B (i.succAbove 2)) =
         endpointHom b,
       tetraTrianglePath B i ≫ eqToHom h =
         SSet.yonedaEquiv.symm (coherentNerveTriangleEdge b t).edge := by
@@ -2799,6 +2802,19 @@ private theorem prismLastTetrahedron_class {D : SmallSimplicialCategory.{u}}
     (coherentNerveTetrahedronCommutes_map hs c (Edge.id _) q p (Edge.id _) hf hg hh hk).symm
 
 set_option backward.isDefEq.respectTransparency false in
+/-- The side coming from face `2` is the long-Hom path of that face. -/
+theorem coherentNerveTetrahedronSide_one_zero_eq {D : SmallSimplicialCategory.{u}}
+    (B : (∂Δ[3] : SSet.{u}) ⟶ simplicialNerveFunctor.obj D) :
+    coherentNerveTetrahedronSide B 1 0 = tetraTrianglePath B 2 := by
+  simp [coherentNerveTetrahedronSide, tetraTrianglePath]
+
+/-- The side coming from face `1` is the long-Hom path of that face. -/
+theorem coherentNerveTetrahedronSide_zero_zero_eq {D : SmallSimplicialCategory.{u}}
+    (B : (∂Δ[3] : SSet.{u}) ⟶ simplicialNerveFunctor.obj D) :
+    coherentNerveTetrahedronSide B 0 0 = tetraTrianglePath B 1 := by
+  simp [coherentNerveTetrahedronSide, tetraTrianglePath]
+  rfl
+
 /-- A prism fixing the entire boundary preserves the class of the oriented
 long-Hom edge in the fundamental groupoid of the same `endpointHom B`. -/
 theorem coherentNerveTriangleClass_eq_of_prism {D : SmallSimplicialCategory.{u}}
