@@ -1533,6 +1533,38 @@ example : List Lean.Name :=
 example : List Lean.Name :=
   [``HigherToposTheory.ProperGeometricMorphisms.homMk_funSpacePrecomposeEdge,
     ``HigherToposTheory.ProperGeometricMorphisms.natIsoOfFunSpaceEdge_square_commutes_precompose]
+-- Square and prism-side coherent comparison API
+example : List Lean.Name :=
+  [``HigherToposTheory.ProperGeometricMorphisms.CoherentTriangleFunctorEdgeData,
+    ``HigherToposTheory.ProperGeometricMorphisms.coherentTriangleFunctorEdgeData,
+    ``HigherToposTheory.ProperGeometricMorphisms.squareCornerCat,
+    ``HigherToposTheory.ProperGeometricMorphisms.squareUpperBoundary,
+    ``HigherToposTheory.ProperGeometricMorphisms.squareUpperFiller,
+    ``HigherToposTheory.ProperGeometricMorphisms.squareUpperCoherentEdge,
+    ``HigherToposTheory.ProperGeometricMorphisms.squareUpperCoherentEdge_isIso,
+    ``HigherToposTheory.ProperGeometricMorphisms.squareUpperComparison_eq,
+    ``HigherToposTheory.ProperGeometricMorphisms.squareLowerBoundary,
+    ``HigherToposTheory.ProperGeometricMorphisms.squareLowerFiller,
+    ``HigherToposTheory.ProperGeometricMorphisms.squareLowerCoherentEdge,
+    ``HigherToposTheory.ProperGeometricMorphisms.squareLowerCoherentEdge_isIso,
+    ``HigherToposTheory.ProperGeometricMorphisms.squareLowerComparison_eq,
+    ``HigherToposTheory.ProperGeometricMorphisms.squareUpperComparison,
+    ``HigherToposTheory.ProperGeometricMorphisms.squareLowerComparison,
+    ``HigherToposTheory.ProperGeometricMorphisms.toposSquareIso_eq_coherent,
+    ``HigherToposTheory.ProperGeometricMorphisms.prismRightSideBoundary,
+    ``HigherToposTheory.ProperGeometricMorphisms.prismRightSideFiller,
+    ``HigherToposTheory.ProperGeometricMorphisms.prismRightSideCoherentEdge,
+    ``HigherToposTheory.ProperGeometricMorphisms.prismRightSideCoherentEdge_isIso,
+    ``HigherToposTheory.ProperGeometricMorphisms.prismRightSideComparison_eq,
+    ``HigherToposTheory.ProperGeometricMorphisms.prismRightSideComparison,
+    ``HigherToposTheory.ProperGeometricMorphisms.prismRightComparison_eq_coherent,
+    ``HigherToposTheory.ProperGeometricMorphisms.prismLeftSideBoundary,
+    ``HigherToposTheory.ProperGeometricMorphisms.prismLeftSideFiller,
+    ``HigherToposTheory.ProperGeometricMorphisms.prismLeftSideCoherentEdge,
+    ``HigherToposTheory.ProperGeometricMorphisms.prismLeftSideCoherentEdge_isIso,
+    ``HigherToposTheory.ProperGeometricMorphisms.prismLeftSideComparison_eq,
+    ``HigherToposTheory.ProperGeometricMorphisms.prismLeftSideComparison,
+    ``HigherToposTheory.ProperGeometricMorphisms.prismLeftComparison_eq_coherent]
 -- Coherent triangle to functor-space edge API
 example : List Lean.Name :=
   [``HigherToposTheory.ProperGeometricMorphisms.coherentNerveTriangleFunctorEdge,

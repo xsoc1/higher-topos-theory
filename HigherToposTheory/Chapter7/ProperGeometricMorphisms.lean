@@ -1265,6 +1265,47 @@ theorem natIsoOfTwoSimplex_eq_natIsoOfFunSpaceEdge_of_coherent
   subst b
   apply natIsoOfTwoSimplex_eq_natIsoOfFunSpaceEdge
   rw [twoSimplexEquiv_map_homInclusion_edge_eq_coherent _ _ _ _ _ hEnd hsrc htgt]
+/-- Endpoint identifications needed to view a coherent-nerve triangle as a functor-space edge. -/
+structure CoherentTriangleFunctorEdgeData {C₀ C₁ C₂ : SmallQuasicategory.{u + 1}}
+    {f : C₀.1 ⟶ C₁.1} {g : C₁.1 ⟶ C₂.1} {h : C₀.1 ⟶ C₂.1}
+    (b : (∂Δ[2] : SSet.{u + 2}) ⟶ largeCatInfinity.{u}) where
+  hEnd : endpointHom b = (C₀ ⟶[SSet.{u + 2}] C₂)
+  hsrc : ((eqToHom hEnd : endpointHom b ⟶ (C₀ ⟶[SSet.{u + 2}] C₂)) ≫
+      catInfinity.homInclusion C₀ C₂).app (op ⦋0⦌)
+      (coherentNerveTriangleEndpoint b 1) = funSpaceVertex C₀ C₂ h
+  htgt : ((eqToHom hEnd : endpointHom b ⟶ (C₀ ⟶[SSet.{u + 2}] C₂)) ≫
+      catInfinity.homInclusion C₀ C₂).app (op ⦋0⦌)
+      (coherentNerveTriangleEndpoint b 0) = funSpaceVertex C₀ C₂ (f ≫ g)
+
+/-- Construct the endpoint identifications of a coherent-nerve triangle from identifications of
+its three boundary objects. -/
+theorem coherentTriangleFunctorEdgeData {C₀ C₁ C₂ : SmallQuasicategory.{u + 1}}
+    {f : C₀.1 ⟶ C₁.1} {g : C₁.1 ⟶ C₂.1} {h : C₀.1 ⟶ C₂.1}
+    (b : (∂Δ[2] : SSet.{u + 2}) ⟶ largeCatInfinity.{u})
+    (hf : boundary.ι 2 ≫ b = ((catInfinity.edgeEquiv.{u + 1} C₀ C₁).symm f).val)
+    (hg : boundary.ι 0 ≫ b = ((catInfinity.edgeEquiv.{u + 1} C₁ C₂).symm g).val)
+    (hh : boundary.ι 1 ≫ b = ((catInfinity.edgeEquiv.{u + 1} C₀ C₂).symm h).val)
+    (t : NerveFillers b)
+    (hx : boundaryObj b 0 = C₀) (_hy : boundaryObj b 1 = C₁) (hz : boundaryObj b 2 = C₂) :
+    CoherentTriangleFunctorEdgeData (C₀ := C₀) (C₁ := C₁) (C₂ := C₂)
+      (f := f) (g := g) (h := h) b := by
+  have hEnd : endpointHom b = (C₀ ⟶[SSet.{u + 2}] C₂) := by
+    rw [← hx, ← hz]
+    rfl
+  have hUnder :
+      ((catInfinity.twoSimplexEquiv b hf hg hh t).map (catInfinity.homInclusion C₀ C₂)).edge =
+        ((coherentNerveTriangleEdge b t).map
+          ((eqToHom hEnd : endpointHom b ⟶ (C₀ ⟶[SSet.{u + 2}] C₂)) ≫
+            catInfinity.homInclusion C₀ C₂)).edge := by
+    simpa only [Subtype.eta] using
+      catInfinity.twoSimplexEquiv_map_homInclusion_edge b hf hg hh hEnd t.val t.property
+  refine ⟨hEnd, ?_, ?_⟩
+  · have hsrcEq := congrArg (fun z => (catInfinity.funSpace C₀ C₂).δ 1 z) hUnder
+    rw [Edge.src_eq, Edge.src_eq] at hsrcEq
+    exact hsrcEq.symm.trans (homInclusion_app_homVertexEquiv h)
+  · have htgtEq := congrArg (fun z => (catInfinity.funSpace C₀ C₂).δ 0 z) hUnder
+    rw [Edge.tgt_eq, Edge.tgt_eq] at htgtEq
+    exact htgtEq.symm.trans (homInclusion_app_homVertexEquiv (f ≫ g))
 set_option linter.style.haveILetI false in
 set_option backward.isDefEq.respectTransparency false in
 /-- The four sides of an actual tetrahedron in `largeCatInfinity`, mapped to one functor space,
@@ -2916,6 +2957,260 @@ def toposSquareIso :
           (squareDiagEdge_src σ) (squareDiagEdge_tgt σ))
   exact isoUpper.symm ≪≫ isoLower
 
+/-- The quasicategory at a corner of a square. -/
+abbrev squareCornerCat (σ : (Δ[1] : SSet.{u + 2}) ⊗ Δ[1] ⟶ rTop.{u}) (i j : Fin 2) :
+    SmallQuasicategory.{u + 1} :=
+  catInfinity.vertexEquiv.{u + 1} (squareCornerVertex σ i j)
+
+/-- The boundary of the upper triangle of a square. -/
+@[expose] def squareUpperBoundary (σ : (Δ[1] : SSet.{u + 2}) ⊗ Δ[1] ⟶ rTop.{u}) :
+    (∂Δ[2] : SSet.{u + 2}) ⟶ largeCatInfinity.{u} :=
+  (boundary 2).ι ≫ squareUpperTriangle ≫ σ ≫ rTop.ι
+
+/-- The upper triangle filler of a square. -/
+@[expose] def squareUpperFiller (σ : (Δ[1] : SSet.{u + 2}) ⊗ Δ[1] ⟶ rTop.{u}) :
+    NerveFillers (squareUpperBoundary σ) :=
+  ⟨squareUpperTriangle ≫ σ ≫ rTop.ι, by simp [squareUpperBoundary]⟩
+
+theorem squareUpperFiller_face_two :
+    stdSimplex.δ (2 : Fin 3) ≫ (squareUpperFiller σ).val =
+      ((catInfinity.edgeEquiv.{u + 1} (squareCornerCat σ 0 0) (squareCornerCat σ 1 0)).symm
+        (squareTop σ)).val := by
+  change stdSimplex.δ (2 : Fin 3) ≫ squareUpperTriangle ≫ σ ≫ rTop.ι = _
+  rw [← Category.assoc, δ_two_squareUpperTriangle, ← Category.assoc]
+  exact coherentEdge_eq_symm (squareTopEdge σ ≫ rTop.ι)
+    (squareTopEdge_src σ) (squareTopEdge_tgt σ)
+
+theorem squareUpperFiller_face_zero :
+    stdSimplex.δ (0 : Fin 3) ≫ (squareUpperFiller σ).val =
+      ((catInfinity.edgeEquiv.{u + 1} (squareCornerCat σ 1 0) (squareCornerCat σ 1 1)).symm
+        (squareRight σ)).val := by
+  change stdSimplex.δ (0 : Fin 3) ≫ squareUpperTriangle ≫ σ ≫ rTop.ι = _
+  rw [← Category.assoc, δ_zero_squareUpperTriangle, ← Category.assoc]
+  exact coherentEdge_eq_symm (squareRightEdge σ ≫ rTop.ι)
+    (squareRightEdge_src σ) (squareRightEdge_tgt σ)
+
+theorem squareUpperFiller_face_one :
+    stdSimplex.δ (1 : Fin 3) ≫ (squareUpperFiller σ).val =
+      ((catInfinity.edgeEquiv.{u + 1} (squareCornerCat σ 0 0) (squareCornerCat σ 1 1)).symm
+        (squareDiagonal σ)).val := by
+  change stdSimplex.δ (1 : Fin 3) ≫ squareUpperTriangle ≫ σ ≫ rTop.ι = _
+  rw [← Category.assoc, δ_one_squareUpperTriangle, ← Category.assoc]
+  exact coherentEdge_eq_symm (squareDiagEdge σ ≫ rTop.ι)
+    (squareDiagEdge_src σ) (squareDiagEdge_tgt σ)
+
+theorem squareUpperBoundary_face_two :
+    boundary.ι 2 ≫ squareUpperBoundary σ =
+      ((catInfinity.edgeEquiv.{u + 1} (squareCornerCat σ 0 0) (squareCornerCat σ 1 0)).symm
+        (squareTop σ)).val := by
+  change boundary.ι 2 ≫ ((boundary 2).ι ≫ squareUpperTriangle ≫ σ ≫ rTop.ι) = _
+  rw [← Category.assoc, boundary.ι_ι]
+  exact squareUpperFiller_face_two σ
+
+theorem squareUpperBoundary_face_zero :
+    boundary.ι 0 ≫ squareUpperBoundary σ =
+      ((catInfinity.edgeEquiv.{u + 1} (squareCornerCat σ 1 0) (squareCornerCat σ 1 1)).symm
+        (squareRight σ)).val := by
+  change boundary.ι 0 ≫ ((boundary 2).ι ≫ squareUpperTriangle ≫ σ ≫ rTop.ι) = _
+  rw [← Category.assoc, boundary.ι_ι]
+  exact squareUpperFiller_face_zero σ
+
+theorem squareUpperBoundary_face_one :
+    boundary.ι 1 ≫ squareUpperBoundary σ =
+      ((catInfinity.edgeEquiv.{u + 1} (squareCornerCat σ 0 0) (squareCornerCat σ 1 1)).symm
+        (squareDiagonal σ)).val := by
+  change boundary.ι 1 ≫ ((boundary 2).ι ≫ squareUpperTriangle ≫ σ ≫ rTop.ι) = _
+  rw [← Category.assoc, boundary.ι_ι]
+  exact squareUpperFiller_face_one σ
+
+/-- Endpoint data for the upper triangle of a square. -/
+theorem squareUpperTriangleData :
+    CoherentTriangleFunctorEdgeData
+      (C₀ := squareCornerCat σ 0 0) (C₁ := squareCornerCat σ 1 0) (C₂ := squareCornerCat σ 1 1)
+      (f := squareTop σ) (g := squareRight σ) (h := squareDiagonal σ)
+      (squareUpperBoundary σ) := by
+  apply coherentTriangleFunctorEdgeData
+  · exact squareUpperBoundary_face_two σ
+  · exact squareUpperBoundary_face_zero σ
+  · exact squareUpperBoundary_face_one σ
+  · exact squareUpperFiller σ
+  · simpa using catInfinity.boundaryObj_eq _ (i := 2) (j := 0) (squareUpperBoundary_face_two σ)
+  · have hidx : Fin.succAbove (2 : Fin 3) (1 : Fin 2) = 1 := by decide
+    have h := catInfinity.boundaryObj_eq _ (i := 2) (j := 1) (squareUpperBoundary_face_two σ)
+    rw [hidx] at h
+    simpa using h
+  · simpa using catInfinity.boundaryObj_eq _ (i := 0) (j := 1) (squareUpperBoundary_face_zero σ)
+
+/-- The coherent functor-space edge of the upper triangle of a square. -/
+@[expose] def squareUpperCoherentEdge :
+    Edge (funSpaceVertex (squareCornerCat σ 0 0) (squareCornerCat σ 1 1) (squareDiagonal σ))
+      (funSpaceVertex (squareCornerCat σ 0 0) (squareCornerCat σ 1 1)
+        (squareTop σ ≫ squareRight σ)) :=
+  coherentNerveTriangleFunctorEdge (squareUpperBoundary σ)
+    (squareUpperBoundary_face_two σ) (squareUpperBoundary_face_zero σ)
+    (squareUpperBoundary_face_one σ) (squareUpperFiller σ) (squareUpperTriangleData σ).hEnd
+    (squareUpperTriangleData σ).hsrc (squareUpperTriangleData σ).htgt
+/-- The upper coherent edge of a square is invertible in the homotopy category. -/
+theorem squareUpperCoherentEdge_isIso : IsIso (homMk (squareUpperCoherentEdge σ)) :=
+  isIso_homMk_coherentNerveTriangleFunctorEdge (squareUpperBoundary σ)
+    (squareUpperBoundary_face_two σ) (squareUpperBoundary_face_zero σ)
+    (squareUpperBoundary_face_one σ) (squareUpperFiller σ) (squareUpperTriangleData σ).hEnd
+    (squareUpperTriangleData σ).hsrc (squareUpperTriangleData σ).htgt
+
+/-- The upper triangle comparison of a square is the comparison of its coherent edge. -/
+theorem squareUpperComparison_eq :
+    natIsoOfTwoSimplex (squareUpperFiller σ).val
+        (by rw [← boundary.ι_ι_assoc, (squareUpperFiller σ).property];
+            exact squareUpperBoundary_face_two σ)
+        (by rw [← boundary.ι_ι_assoc, (squareUpperFiller σ).property];
+            exact squareUpperBoundary_face_zero σ)
+        (by rw [← boundary.ι_ι_assoc, (squareUpperFiller σ).property];
+            exact squareUpperBoundary_face_one σ) =
+      natIsoOfFunSpaceEdge (squareUpperCoherentEdge σ) (squareUpperCoherentEdge_isIso σ) ≪≫
+        eqToIso (congrArg Cat.Hom.toFunctor
+          (SSet.hoFunctor.map_comp (squareTop σ) (squareRight σ))) :=
+  natIsoOfTwoSimplex_eq_natIsoOfFunSpaceEdge_of_coherent (squareUpperBoundary σ)
+    (squareUpperBoundary_face_two σ) (squareUpperBoundary_face_zero σ)
+    (squareUpperBoundary_face_one σ) (squareUpperFiller σ) (squareUpperTriangleData σ).hEnd
+    (squareUpperTriangleData σ).hsrc (squareUpperTriangleData σ).htgt
+/-- The boundary of the lower triangle of a square. -/
+@[expose] def squareLowerBoundary (σ : (Δ[1] : SSet.{u + 2}) ⊗ Δ[1] ⟶ rTop.{u}) :
+    (∂Δ[2] : SSet.{u + 2}) ⟶ largeCatInfinity.{u} :=
+  (boundary 2).ι ≫ squareLowerTriangle ≫ σ ≫ rTop.ι
+
+/-- The lower triangle filler of a square. -/
+@[expose] def squareLowerFiller (σ : (Δ[1] : SSet.{u + 2}) ⊗ Δ[1] ⟶ rTop.{u}) :
+    NerveFillers (squareLowerBoundary σ) :=
+  ⟨squareLowerTriangle ≫ σ ≫ rTop.ι, by simp [squareLowerBoundary]⟩
+
+theorem squareLowerFiller_face_two :
+    stdSimplex.δ (2 : Fin 3) ≫ (squareLowerFiller σ).val =
+      ((catInfinity.edgeEquiv.{u + 1} (squareCornerCat σ 0 0) (squareCornerCat σ 0 1)).symm
+        (squareLeft σ)).val := by
+  change stdSimplex.δ (2 : Fin 3) ≫ squareLowerTriangle ≫ σ ≫ rTop.ι = _
+  rw [← Category.assoc, δ_two_squareLowerTriangle, ← Category.assoc]
+  exact coherentEdge_eq_symm (squareLeftEdge σ ≫ rTop.ι)
+    (squareLeftEdge_src σ) (squareLeftEdge_tgt σ)
+
+theorem squareLowerFiller_face_zero :
+    stdSimplex.δ (0 : Fin 3) ≫ (squareLowerFiller σ).val =
+      ((catInfinity.edgeEquiv.{u + 1} (squareCornerCat σ 0 1) (squareCornerCat σ 1 1)).symm
+        (squareBottom σ)).val := by
+  change stdSimplex.δ (0 : Fin 3) ≫ squareLowerTriangle ≫ σ ≫ rTop.ι = _
+  rw [← Category.assoc, δ_zero_squareLowerTriangle, ← Category.assoc]
+  exact coherentEdge_eq_symm (squareBottomEdge σ ≫ rTop.ι)
+    (squareBottomEdge_src σ) (squareBottomEdge_tgt σ)
+
+theorem squareLowerFiller_face_one :
+    stdSimplex.δ (1 : Fin 3) ≫ (squareLowerFiller σ).val =
+      ((catInfinity.edgeEquiv.{u + 1} (squareCornerCat σ 0 0) (squareCornerCat σ 1 1)).symm
+        (squareDiagonal σ)).val := by
+  change stdSimplex.δ (1 : Fin 3) ≫ squareLowerTriangle ≫ σ ≫ rTop.ι = _
+  rw [← Category.assoc, δ_one_squareLowerTriangle, ← Category.assoc]
+  exact coherentEdge_eq_symm (squareDiagEdge σ ≫ rTop.ι)
+    (squareDiagEdge_src σ) (squareDiagEdge_tgt σ)
+
+theorem squareLowerBoundary_face_two :
+    boundary.ι 2 ≫ squareLowerBoundary σ =
+      ((catInfinity.edgeEquiv.{u + 1} (squareCornerCat σ 0 0) (squareCornerCat σ 0 1)).symm
+        (squareLeft σ)).val := by
+  change boundary.ι 2 ≫ ((boundary 2).ι ≫ squareLowerTriangle ≫ σ ≫ rTop.ι) = _
+  rw [← Category.assoc, boundary.ι_ι]
+  exact squareLowerFiller_face_two σ
+
+theorem squareLowerBoundary_face_zero :
+    boundary.ι 0 ≫ squareLowerBoundary σ =
+      ((catInfinity.edgeEquiv.{u + 1} (squareCornerCat σ 0 1) (squareCornerCat σ 1 1)).symm
+        (squareBottom σ)).val := by
+  change boundary.ι 0 ≫ ((boundary 2).ι ≫ squareLowerTriangle ≫ σ ≫ rTop.ι) = _
+  rw [← Category.assoc, boundary.ι_ι]
+  exact squareLowerFiller_face_zero σ
+
+theorem squareLowerBoundary_face_one :
+    boundary.ι 1 ≫ squareLowerBoundary σ =
+      ((catInfinity.edgeEquiv.{u + 1} (squareCornerCat σ 0 0) (squareCornerCat σ 1 1)).symm
+        (squareDiagonal σ)).val := by
+  change boundary.ι 1 ≫ ((boundary 2).ι ≫ squareLowerTriangle ≫ σ ≫ rTop.ι) = _
+  rw [← Category.assoc, boundary.ι_ι]
+  exact squareLowerFiller_face_one σ
+
+/-- Endpoint data for the lower triangle of a square. -/
+theorem squareLowerTriangleData :
+    CoherentTriangleFunctorEdgeData
+      (C₀ := squareCornerCat σ 0 0) (C₁ := squareCornerCat σ 0 1) (C₂ := squareCornerCat σ 1 1)
+      (f := squareLeft σ) (g := squareBottom σ) (h := squareDiagonal σ)
+      (squareLowerBoundary σ) := by
+  apply coherentTriangleFunctorEdgeData
+  · exact squareLowerBoundary_face_two σ
+  · exact squareLowerBoundary_face_zero σ
+  · exact squareLowerBoundary_face_one σ
+  · exact squareLowerFiller σ
+  · simpa using catInfinity.boundaryObj_eq _ (i := 2) (j := 0) (squareLowerBoundary_face_two σ)
+  · have hidx : Fin.succAbove (2 : Fin 3) (1 : Fin 2) = 1 := by decide
+    have h := catInfinity.boundaryObj_eq _ (i := 2) (j := 1) (squareLowerBoundary_face_two σ)
+    rw [hidx] at h
+    simpa using h
+  · simpa using catInfinity.boundaryObj_eq _ (i := 0) (j := 1) (squareLowerBoundary_face_zero σ)
+
+/-- The coherent functor-space edge of the lower triangle of a square. -/
+@[expose] def squareLowerCoherentEdge :
+    Edge (funSpaceVertex (squareCornerCat σ 0 0) (squareCornerCat σ 1 1) (squareDiagonal σ))
+      (funSpaceVertex (squareCornerCat σ 0 0) (squareCornerCat σ 1 1)
+        (squareLeft σ ≫ squareBottom σ)) :=
+  coherentNerveTriangleFunctorEdge (squareLowerBoundary σ)
+    (squareLowerBoundary_face_two σ) (squareLowerBoundary_face_zero σ)
+    (squareLowerBoundary_face_one σ) (squareLowerFiller σ) (squareLowerTriangleData σ).hEnd
+    (squareLowerTriangleData σ).hsrc (squareLowerTriangleData σ).htgt
+
+/-- The lower coherent edge of a square is invertible in the homotopy category. -/
+theorem squareLowerCoherentEdge_isIso : IsIso (homMk (squareLowerCoherentEdge σ)) :=
+  isIso_homMk_coherentNerveTriangleFunctorEdge (squareLowerBoundary σ)
+    (squareLowerBoundary_face_two σ) (squareLowerBoundary_face_zero σ)
+    (squareLowerBoundary_face_one σ) (squareLowerFiller σ) (squareLowerTriangleData σ).hEnd
+    (squareLowerTriangleData σ).hsrc (squareLowerTriangleData σ).htgt
+
+/-- The lower triangle comparison of a square is the comparison of its coherent edge. -/
+theorem squareLowerComparison_eq :
+    natIsoOfTwoSimplex (squareLowerFiller σ).val
+        (by rw [← boundary.ι_ι_assoc, (squareLowerFiller σ).property];
+            exact squareLowerBoundary_face_two σ)
+        (by rw [← boundary.ι_ι_assoc, (squareLowerFiller σ).property];
+            exact squareLowerBoundary_face_zero σ)
+        (by rw [← boundary.ι_ι_assoc, (squareLowerFiller σ).property];
+            exact squareLowerBoundary_face_one σ) =
+      natIsoOfFunSpaceEdge (squareLowerCoherentEdge σ) (squareLowerCoherentEdge_isIso σ) ≪≫
+        eqToIso (congrArg Cat.Hom.toFunctor
+          (SSet.hoFunctor.map_comp (squareLeft σ) (squareBottom σ))) :=
+  natIsoOfTwoSimplex_eq_natIsoOfFunSpaceEdge_of_coherent (squareLowerBoundary σ)
+    (squareLowerBoundary_face_two σ) (squareLowerBoundary_face_zero σ)
+    (squareLowerBoundary_face_one σ) (squareLowerFiller σ) (squareLowerTriangleData σ).hEnd
+    (squareLowerTriangleData σ).hsrc (squareLowerTriangleData σ).htgt
+/-- The comparison isomorphism attached to the upper coherent edge of a square. -/
+@[expose] def squareUpperComparison :
+    mapHomotopyCategory (squareDiagonal σ) ≅
+      mapHomotopyCategory (squareTop σ ≫ squareRight σ) :=
+  natIsoOfFunSpaceEdge (squareUpperCoherentEdge σ) (squareUpperCoherentEdge_isIso σ)
+
+/-- The comparison isomorphism attached to the lower coherent edge of a square. -/
+@[expose] def squareLowerComparison :
+    mapHomotopyCategory (squareDiagonal σ) ≅
+      mapHomotopyCategory (squareLeft σ ≫ squareBottom σ) :=
+  natIsoOfFunSpaceEdge (squareLowerCoherentEdge σ) (squareLowerCoherentEdge_isIso σ)
+
+/-- The square comparison isomorphism, normalized using its two coherent functor-space edges. -/
+theorem toposSquareIso_eq_coherent :
+    toposSquareIso σ =
+      (eqToIso (congrArg Cat.Hom.toFunctor
+        (SSet.hoFunctor.map_comp (squareTop σ) (squareRight σ)))).symm ≪≫
+      (squareUpperComparison σ).symm ≪≫ squareLowerComparison σ ≪≫
+        eqToIso (congrArg Cat.Hom.toFunctor
+          (SSet.hoFunctor.map_comp (squareLeft σ) (squareBottom σ))) := by
+  dsimp only [toposSquareIso]
+  change (natIsoOfTwoSimplex (squareUpperFiller σ).val _ _ _).symm ≪≫
+    (natIsoOfTwoSimplex (squareLowerFiller σ).val _ _ _) = _
+  rw [squareUpperComparison_eq, squareLowerComparison_eq]
+  simp only [Iso.trans_symm, Iso.trans_assoc]
+  rfl
 /-- **HTT Definition 7.3.1.2 applied to a square in `rTop`.** A square `σ : Δ[1] ⊗ Δ[1] ⟶ rTop.{u}`
 of geometric morphisms of ∞-topoi is *left adjointable* if its induced homotopy-commutative square
 of ∞-categories is left adjointable (`IsLeftAdjointableSquare (toposSquareIso σ)`). -/

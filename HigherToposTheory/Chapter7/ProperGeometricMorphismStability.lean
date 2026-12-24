@@ -71,6 +71,8 @@ public section
 
 open CategoryTheory MonoidalCategory Opposite SSet CartesianMonoidalCategory
 open LeanFormalizations.Quasicategories
+open HigherToposTheory.CoherentNerveBoundaryFillers
+open SSet.HomotopyCategory (homMk)
 open scoped Simplicial
 
 namespace HigherToposTheory
@@ -488,6 +490,148 @@ def prismRightComparison :
       hsrc (squareRightEdge_tgt (prismOuterSquare P))
     rw [h]
     congr 1
+/-- The boundary of the right triangular side of a prism. -/
+@[expose] def prismRightSideBoundary :
+    (∂Δ[2] : SSet.{u + 2}) ⟶ largeCatInfinity.{u} :=
+  (boundary 2).ι ≫ prismSideSimplex P 1 ≫ rTop.ι
+
+/-- The right triangular side filler of a prism. -/
+@[expose] def prismRightSideFiller : NerveFillers (prismRightSideBoundary P) :=
+  ⟨prismSideSimplex P 1 ≫ rTop.ι, by simp [prismRightSideBoundary]⟩
+
+theorem prismRightSideFiller_face_two :
+    stdSimplex.δ (2 : Fin 3) ≫ (prismRightSideFiller P).val =
+      ((catInfinity.edgeEquiv.{u + 1} (squareCornerCat (prismTopSquare P) 1 0)
+        (squareCornerCat (prismTopSquare P) 1 1)).symm (squareRight (prismTopSquare P))).val := by
+  change stdSimplex.δ (2 : Fin 3) ≫ prismSideSimplex P 1 ≫ rTop.ι = _
+  rw [← Category.assoc, δ_two_prismSideSimplex_right]
+  exact coherentEdge_eq_symm (squareRightEdge (prismTopSquare P) ≫ rTop.ι)
+    (squareRightEdge_src (prismTopSquare P)) (squareRightEdge_tgt (prismTopSquare P))
+
+theorem prismRightSideFiller_face_zero :
+    stdSimplex.δ (0 : Fin 3) ≫ (prismRightSideFiller P).val =
+      ((catInfinity.edgeEquiv.{u + 1} (squareCornerCat (prismTopSquare P) 1 1)
+        (squareCornerCat (prismOuterSquare P) 1 1)).symm (prismRightBottomFunctor P)).val := by
+  change stdSimplex.δ (0 : Fin 3) ≫ prismSideSimplex P 1 ≫ rTop.ι = _
+  rw [← Category.assoc, δ_zero_prismSideSimplex_right]
+  have hsrc := (squareRightEdge_src (prismBottomSquare P)).trans
+    (congrArg catInfinity.vertexEquiv (squareCornerVertex_prismTopSquare_one P 1))
+  have htgt := (squareRightEdge_tgt (prismBottomSquare P)).trans
+    (congrArg catInfinity.vertexEquiv (squareCornerVertex_prismBottomSquare_one P 1))
+  have h := coherentEdge_eq_symm (squareRightEdge (prismBottomSquare P) ≫ rTop.ι) hsrc htgt
+  rw [h]
+  congr 1
+
+theorem prismRightSideFiller_face_one :
+    stdSimplex.δ (1 : Fin 3) ≫ (prismRightSideFiller P).val =
+      ((catInfinity.edgeEquiv.{u + 1} (squareCornerCat (prismTopSquare P) 1 0)
+        (squareCornerCat (prismOuterSquare P) 1 1)).symm (prismRightOuterFunctor P)).val := by
+  change stdSimplex.δ (1 : Fin 3) ≫ prismSideSimplex P 1 ≫ rTop.ι = _
+  rw [← Category.assoc, δ_one_prismSideSimplex_right]
+  have hsrc := (squareRightEdge_src (prismOuterSquare P)).trans
+    (congrArg catInfinity.vertexEquiv (squareCornerVertex_prismOuterSquare_zero P 1))
+  have h := coherentEdge_eq_symm (squareRightEdge (prismOuterSquare P) ≫ rTop.ι)
+    hsrc (squareRightEdge_tgt (prismOuterSquare P))
+  rw [h]
+  congr 1
+
+theorem prismRightSideBoundary_face_two :
+    boundary.ι 2 ≫ prismRightSideBoundary P =
+      ((catInfinity.edgeEquiv.{u + 1} (squareCornerCat (prismTopSquare P) 1 0)
+        (squareCornerCat (prismTopSquare P) 1 1)).symm (squareRight (prismTopSquare P))).val := by
+  change boundary.ι 2 ≫ ((boundary 2).ι ≫ prismSideSimplex P 1 ≫ rTop.ι) = _
+  rw [← Category.assoc, boundary.ι_ι]
+  exact prismRightSideFiller_face_two P
+
+theorem prismRightSideBoundary_face_zero :
+    boundary.ι 0 ≫ prismRightSideBoundary P =
+      ((catInfinity.edgeEquiv.{u + 1} (squareCornerCat (prismTopSquare P) 1 1)
+        (squareCornerCat (prismOuterSquare P) 1 1)).symm (prismRightBottomFunctor P)).val := by
+  change boundary.ι 0 ≫ ((boundary 2).ι ≫ prismSideSimplex P 1 ≫ rTop.ι) = _
+  rw [← Category.assoc, boundary.ι_ι]
+  exact prismRightSideFiller_face_zero P
+
+theorem prismRightSideBoundary_face_one :
+    boundary.ι 1 ≫ prismRightSideBoundary P =
+      ((catInfinity.edgeEquiv.{u + 1} (squareCornerCat (prismTopSquare P) 1 0)
+        (squareCornerCat (prismOuterSquare P) 1 1)).symm (prismRightOuterFunctor P)).val := by
+  change boundary.ι 1 ≫ ((boundary 2).ι ≫ prismSideSimplex P 1 ≫ rTop.ι) = _
+  rw [← Category.assoc, boundary.ι_ι]
+  exact prismRightSideFiller_face_one P
+
+/-- Endpoint data for the right triangular side of a prism. -/
+theorem prismRightSideData :
+    CoherentTriangleFunctorEdgeData
+      (C₀ := squareCornerCat (prismTopSquare P) 1 0)
+      (C₁ := squareCornerCat (prismTopSquare P) 1 1)
+      (C₂ := squareCornerCat (prismOuterSquare P) 1 1)
+      (f := squareRight (prismTopSquare P)) (g := prismRightBottomFunctor P)
+      (h := prismRightOuterFunctor P) (prismRightSideBoundary P) := by
+  apply coherentTriangleFunctorEdgeData
+  · exact prismRightSideBoundary_face_two P
+  · exact prismRightSideBoundary_face_zero P
+  · exact prismRightSideBoundary_face_one P
+  · exact prismRightSideFiller P
+  · simpa using catInfinity.boundaryObj_eq _ (i := 2) (j := 0)
+      (prismRightSideBoundary_face_two P)
+  · have hidx : Fin.succAbove (2 : Fin 3) (1 : Fin 2) = 1 := by decide
+    have h := catInfinity.boundaryObj_eq _ (i := 2) (j := 1)
+      (prismRightSideBoundary_face_two P)
+    rw [hidx] at h
+    simpa using h
+  · simpa using catInfinity.boundaryObj_eq _ (i := 1) (j := 1)
+      (prismRightSideBoundary_face_one P)
+
+/-- The coherent functor-space edge of the right triangular side of a prism. -/
+@[expose] def prismRightSideCoherentEdge :
+    Edge (funSpaceVertex (squareCornerCat (prismTopSquare P) 1 0)
+        (squareCornerCat (prismOuterSquare P) 1 1) (prismRightOuterFunctor P))
+      (funSpaceVertex (squareCornerCat (prismTopSquare P) 1 0)
+        (squareCornerCat (prismOuterSquare P) 1 1)
+        (squareRight (prismTopSquare P) ≫ prismRightBottomFunctor P)) :=
+  coherentNerveTriangleFunctorEdge (prismRightSideBoundary P)
+    (prismRightSideBoundary_face_two P) (prismRightSideBoundary_face_zero P)
+    (prismRightSideBoundary_face_one P) (prismRightSideFiller P) (prismRightSideData P).hEnd
+    (prismRightSideData P).hsrc (prismRightSideData P).htgt
+
+/-- The right side coherent edge is invertible in the homotopy category. -/
+theorem prismRightSideCoherentEdge_isIso :
+    IsIso (homMk (prismRightSideCoherentEdge P)) :=
+  isIso_homMk_coherentNerveTriangleFunctorEdge (prismRightSideBoundary P)
+    (prismRightSideBoundary_face_two P) (prismRightSideBoundary_face_zero P)
+    (prismRightSideBoundary_face_one P) (prismRightSideFiller P) (prismRightSideData P).hEnd
+    (prismRightSideData P).hsrc (prismRightSideData P).htgt
+
+set_option maxHeartbeats 800000 in
+/-- The right side triangle comparison is the comparison of its coherent edge. -/
+theorem prismRightSideComparison_eq :
+    natIsoOfTwoSimplex (prismRightSideFiller P).val
+        (by rw [← boundary.ι_ι_assoc, (prismRightSideFiller P).property];
+            exact prismRightSideBoundary_face_two P)
+        (by rw [← boundary.ι_ι_assoc, (prismRightSideFiller P).property];
+            exact prismRightSideBoundary_face_zero P)
+        (by rw [← boundary.ι_ι_assoc, (prismRightSideFiller P).property];
+            exact prismRightSideBoundary_face_one P) =
+      natIsoOfFunSpaceEdge (prismRightSideCoherentEdge P)
+          (prismRightSideCoherentEdge_isIso P) ≪≫
+        eqToIso (congrArg Cat.Hom.toFunctor
+          (SSet.hoFunctor.map_comp (squareRight (prismTopSquare P)) (prismRightBottomFunctor P))) :=
+  natIsoOfTwoSimplex_eq_natIsoOfFunSpaceEdge_of_coherent (prismRightSideBoundary P)
+    (prismRightSideBoundary_face_two P) (prismRightSideBoundary_face_zero P)
+    (prismRightSideBoundary_face_one P) (prismRightSideFiller P) (prismRightSideData P).hEnd
+    (prismRightSideData P).hsrc (prismRightSideData P).htgt
+/-- The comparison isomorphism attached to the right side coherent edge of a prism. -/
+@[expose] def prismRightSideComparison :
+    mapHomotopyCategory (prismRightOuterFunctor P) ≅
+      mapHomotopyCategory (squareRight (prismTopSquare P) ≫ prismRightBottomFunctor P) :=
+  natIsoOfFunSpaceEdge (prismRightSideCoherentEdge P) (prismRightSideCoherentEdge_isIso P)
+
+/-- The right vertical comparison of a prism, normalized by its coherent side edge. -/
+theorem prismRightComparison_eq_coherent :
+    prismRightComparison P = prismRightSideComparison P ≪≫
+      eqToIso (congrArg Cat.Hom.toFunctor
+        (SSet.hoFunctor.map_comp (squareRight (prismTopSquare P)) (prismRightBottomFunctor P))) :=
+  prismRightSideComparison_eq P
 /-- The left vertical functor of the lower square, transported to the target of the upper
 square's left vertical functor. -/
 @[expose] def prismLeftBottomFunctor :
@@ -530,6 +674,148 @@ def prismLeftComparison :
       hsrc (squareLeftEdge_tgt (prismOuterSquare P))
     rw [h]
     congr 1
+/-- The boundary of the left triangular side of a prism. -/
+@[expose] def prismLeftSideBoundary :
+    (∂Δ[2] : SSet.{u + 2}) ⟶ largeCatInfinity.{u} :=
+  (boundary 2).ι ≫ prismSideSimplex P 0 ≫ rTop.ι
+
+/-- The left triangular side filler of a prism. -/
+@[expose] def prismLeftSideFiller : NerveFillers (prismLeftSideBoundary P) :=
+  ⟨prismSideSimplex P 0 ≫ rTop.ι, by simp [prismLeftSideBoundary]⟩
+
+theorem prismLeftSideFiller_face_two :
+    stdSimplex.δ (2 : Fin 3) ≫ (prismLeftSideFiller P).val =
+      ((catInfinity.edgeEquiv.{u + 1} (squareCornerCat (prismTopSquare P) 0 0)
+        (squareCornerCat (prismTopSquare P) 0 1)).symm (squareLeft (prismTopSquare P))).val := by
+  change stdSimplex.δ (2 : Fin 3) ≫ prismSideSimplex P 0 ≫ rTop.ι = _
+  rw [← Category.assoc, δ_two_prismSideSimplex_left]
+  exact coherentEdge_eq_symm (squareLeftEdge (prismTopSquare P) ≫ rTop.ι)
+    (squareLeftEdge_src (prismTopSquare P)) (squareLeftEdge_tgt (prismTopSquare P))
+
+theorem prismLeftSideFiller_face_zero :
+    stdSimplex.δ (0 : Fin 3) ≫ (prismLeftSideFiller P).val =
+      ((catInfinity.edgeEquiv.{u + 1} (squareCornerCat (prismTopSquare P) 0 1)
+        (squareCornerCat (prismOuterSquare P) 0 1)).symm (prismLeftBottomFunctor P)).val := by
+  change stdSimplex.δ (0 : Fin 3) ≫ prismSideSimplex P 0 ≫ rTop.ι = _
+  rw [← Category.assoc, δ_zero_prismSideSimplex_left]
+  have hsrc := (squareLeftEdge_src (prismBottomSquare P)).trans
+    (congrArg catInfinity.vertexEquiv (squareCornerVertex_prismTopSquare_one P 0))
+  have htgt := (squareLeftEdge_tgt (prismBottomSquare P)).trans
+    (congrArg catInfinity.vertexEquiv (squareCornerVertex_prismBottomSquare_one P 0))
+  have h := coherentEdge_eq_symm (squareLeftEdge (prismBottomSquare P) ≫ rTop.ι) hsrc htgt
+  rw [h]
+  congr 1
+
+theorem prismLeftSideFiller_face_one :
+    stdSimplex.δ (1 : Fin 3) ≫ (prismLeftSideFiller P).val =
+      ((catInfinity.edgeEquiv.{u + 1} (squareCornerCat (prismTopSquare P) 0 0)
+        (squareCornerCat (prismOuterSquare P) 0 1)).symm (prismLeftOuterFunctor P)).val := by
+  change stdSimplex.δ (1 : Fin 3) ≫ prismSideSimplex P 0 ≫ rTop.ι = _
+  rw [← Category.assoc, δ_one_prismSideSimplex_left]
+  have hsrc := (squareLeftEdge_src (prismOuterSquare P)).trans
+    (congrArg catInfinity.vertexEquiv (squareCornerVertex_prismOuterSquare_zero P 0))
+  have h := coherentEdge_eq_symm (squareLeftEdge (prismOuterSquare P) ≫ rTop.ι)
+    hsrc (squareLeftEdge_tgt (prismOuterSquare P))
+  rw [h]
+  congr 1
+
+theorem prismLeftSideBoundary_face_two :
+    boundary.ι 2 ≫ prismLeftSideBoundary P =
+      ((catInfinity.edgeEquiv.{u + 1} (squareCornerCat (prismTopSquare P) 0 0)
+        (squareCornerCat (prismTopSquare P) 0 1)).symm (squareLeft (prismTopSquare P))).val := by
+  change boundary.ι 2 ≫ ((boundary 2).ι ≫ prismSideSimplex P 0 ≫ rTop.ι) = _
+  rw [← Category.assoc, boundary.ι_ι]
+  exact prismLeftSideFiller_face_two P
+
+theorem prismLeftSideBoundary_face_zero :
+    boundary.ι 0 ≫ prismLeftSideBoundary P =
+      ((catInfinity.edgeEquiv.{u + 1} (squareCornerCat (prismTopSquare P) 0 1)
+        (squareCornerCat (prismOuterSquare P) 0 1)).symm (prismLeftBottomFunctor P)).val := by
+  change boundary.ι 0 ≫ ((boundary 2).ι ≫ prismSideSimplex P 0 ≫ rTop.ι) = _
+  rw [← Category.assoc, boundary.ι_ι]
+  exact prismLeftSideFiller_face_zero P
+
+theorem prismLeftSideBoundary_face_one :
+    boundary.ι 1 ≫ prismLeftSideBoundary P =
+      ((catInfinity.edgeEquiv.{u + 1} (squareCornerCat (prismTopSquare P) 0 0)
+        (squareCornerCat (prismOuterSquare P) 0 1)).symm (prismLeftOuterFunctor P)).val := by
+  change boundary.ι 1 ≫ ((boundary 2).ι ≫ prismSideSimplex P 0 ≫ rTop.ι) = _
+  rw [← Category.assoc, boundary.ι_ι]
+  exact prismLeftSideFiller_face_one P
+
+/-- Endpoint data for the left triangular side of a prism. -/
+theorem prismLeftSideData :
+    CoherentTriangleFunctorEdgeData
+      (C₀ := squareCornerCat (prismTopSquare P) 0 0)
+      (C₁ := squareCornerCat (prismTopSquare P) 0 1)
+      (C₂ := squareCornerCat (prismOuterSquare P) 0 1)
+      (f := squareLeft (prismTopSquare P)) (g := prismLeftBottomFunctor P)
+      (h := prismLeftOuterFunctor P) (prismLeftSideBoundary P) := by
+  apply coherentTriangleFunctorEdgeData
+  · exact prismLeftSideBoundary_face_two P
+  · exact prismLeftSideBoundary_face_zero P
+  · exact prismLeftSideBoundary_face_one P
+  · exact prismLeftSideFiller P
+  · simpa using catInfinity.boundaryObj_eq _ (i := 2) (j := 0)
+      (prismLeftSideBoundary_face_two P)
+  · have hidx : Fin.succAbove (2 : Fin 3) (1 : Fin 2) = 1 := by decide
+    have h := catInfinity.boundaryObj_eq _ (i := 2) (j := 1)
+      (prismLeftSideBoundary_face_two P)
+    rw [hidx] at h
+    simpa using h
+  · simpa using catInfinity.boundaryObj_eq _ (i := 1) (j := 1)
+      (prismLeftSideBoundary_face_one P)
+
+/-- The coherent functor-space edge of the left triangular side of a prism. -/
+@[expose] def prismLeftSideCoherentEdge :
+    Edge (funSpaceVertex (squareCornerCat (prismTopSquare P) 0 0)
+        (squareCornerCat (prismOuterSquare P) 0 1) (prismLeftOuterFunctor P))
+      (funSpaceVertex (squareCornerCat (prismTopSquare P) 0 0)
+        (squareCornerCat (prismOuterSquare P) 0 1)
+        (squareLeft (prismTopSquare P) ≫ prismLeftBottomFunctor P)) :=
+  coherentNerveTriangleFunctorEdge (prismLeftSideBoundary P)
+    (prismLeftSideBoundary_face_two P) (prismLeftSideBoundary_face_zero P)
+    (prismLeftSideBoundary_face_one P) (prismLeftSideFiller P) (prismLeftSideData P).hEnd
+    (prismLeftSideData P).hsrc (prismLeftSideData P).htgt
+
+/-- The left side coherent edge is invertible in the homotopy category. -/
+theorem prismLeftSideCoherentEdge_isIso :
+    IsIso (homMk (prismLeftSideCoherentEdge P)) :=
+  isIso_homMk_coherentNerveTriangleFunctorEdge (prismLeftSideBoundary P)
+    (prismLeftSideBoundary_face_two P) (prismLeftSideBoundary_face_zero P)
+    (prismLeftSideBoundary_face_one P) (prismLeftSideFiller P) (prismLeftSideData P).hEnd
+    (prismLeftSideData P).hsrc (prismLeftSideData P).htgt
+
+set_option maxHeartbeats 800000 in
+/-- The left side triangle comparison is the comparison of its coherent edge. -/
+theorem prismLeftSideComparison_eq :
+    natIsoOfTwoSimplex (prismLeftSideFiller P).val
+        (by rw [← boundary.ι_ι_assoc, (prismLeftSideFiller P).property];
+            exact prismLeftSideBoundary_face_two P)
+        (by rw [← boundary.ι_ι_assoc, (prismLeftSideFiller P).property];
+            exact prismLeftSideBoundary_face_zero P)
+        (by rw [← boundary.ι_ι_assoc, (prismLeftSideFiller P).property];
+            exact prismLeftSideBoundary_face_one P) =
+      natIsoOfFunSpaceEdge (prismLeftSideCoherentEdge P)
+          (prismLeftSideCoherentEdge_isIso P) ≪≫
+        eqToIso (congrArg Cat.Hom.toFunctor
+          (SSet.hoFunctor.map_comp (squareLeft (prismTopSquare P)) (prismLeftBottomFunctor P))) :=
+  natIsoOfTwoSimplex_eq_natIsoOfFunSpaceEdge_of_coherent (prismLeftSideBoundary P)
+    (prismLeftSideBoundary_face_two P) (prismLeftSideBoundary_face_zero P)
+    (prismLeftSideBoundary_face_one P) (prismLeftSideFiller P) (prismLeftSideData P).hEnd
+    (prismLeftSideData P).hsrc (prismLeftSideData P).htgt
+/-- The comparison isomorphism attached to the left side coherent edge of a prism. -/
+@[expose] def prismLeftSideComparison :
+    mapHomotopyCategory (prismLeftOuterFunctor P) ≅
+      mapHomotopyCategory (squareLeft (prismTopSquare P) ≫ prismLeftBottomFunctor P) :=
+  natIsoOfFunSpaceEdge (prismLeftSideCoherentEdge P) (prismLeftSideCoherentEdge_isIso P)
+
+/-- The left vertical comparison of a prism, normalized by its coherent side edge. -/
+theorem prismLeftComparison_eq_coherent :
+    prismLeftComparison P = prismLeftSideComparison P ≪≫
+      eqToIso (congrArg Cat.Hom.toFunctor
+        (SSet.hoFunctor.map_comp (squareLeft (prismTopSquare P)) (prismLeftBottomFunctor P))) :=
+  prismLeftSideComparison_eq P
 end PrismFaces
 
 section Transport
