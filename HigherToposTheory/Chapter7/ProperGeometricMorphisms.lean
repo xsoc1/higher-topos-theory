@@ -543,6 +543,57 @@ abbrev funSpaceVertex (C D : SmallQuasicategory.{u + 1}) (f : C.1 ⟶ D.1) :
   SSet.unitHomEquiv (catInfinity.funSpace C D)
     (curry' ((SSet.uliftFunctor.{u + 2, u + 1}).map f))
 
+/-- Precomposition with a functor induces a map of functor spaces. -/
+def funSpacePrecompose {C0 C1 D : SmallQuasicategory.{u + 1}} (a : C0.1 ⟶ C1.1) :
+    catInfinity.funSpace C1 D ⟶ catInfinity.funSpace C0 D :=
+  (pre ((SSet.uliftFunctor.{u + 2, u + 1}).map a)).app (catInfinity.lift D)
+
+/-- Precomposition sends the vertex of a functor to the vertex of its composite. -/
+theorem funSpacePrecompose_vertex {C0 C1 D : SmallQuasicategory.{u + 1}}
+    (a : C0.1 ⟶ C1.1) (f : C1.1 ⟶ D.1) :
+    (funSpacePrecompose (D := D) a).app (op ⦋0⦌) (funSpaceVertex C1 D f) = funSpaceVertex C0 D (a ≫ f) := by
+  rfl
+
+/-- Evaluation after precomposition is evaluation at the lifted image point. -/
+theorem funSpacePrecompose_comp_eval {C0 C1 D : SmallQuasicategory.{u + 1}}
+    (a : C0.1 ⟶ C1.1) (x : (catInfinity.lift C0) _⦋0⦌) :
+    funSpacePrecompose (D := D) a ≫ evalAtVertex x (catInfinity.lift D) =
+      evalAtVertex (((SSet.uliftFunctor.{u + 2, u + 1}).map a).app (op ⦋0⦌) x)
+        (catInfinity.lift D) := by
+  have h := comp_evalAtVertex
+    (((SSet.uliftFunctor.{u + 2, u + 1}).map a).app (op ⦋0⦌) x)
+    (𝟙 ((ihom (catInfinity.lift C1)).obj (catInfinity.lift D)))
+  rw [Category.id_comp, uncurry_id_eq_ev] at h
+  unfold funSpacePrecompose
+  rw [comp_evalAtVertex, uncurry_pre, h, ← Category.assoc, lift_whiskerRight, SSet.const_comp]
+
+/-- Precompose an edge of a functor space, with the induced endpoint identifications. -/
+def funSpacePrecomposeEdge {C0 C1 D : SmallQuasicategory.{u + 1}} (a : C0.1 ⟶ C1.1)
+    {f g : C1.1 ⟶ D.1} (e : Edge (funSpaceVertex C1 D f) (funSpaceVertex C1 D g)) :
+    Edge (funSpaceVertex C0 D (a ≫ f)) (funSpaceVertex C0 D (a ≫ g)) :=
+  (e.map (funSpacePrecompose (D := D) a)).ofEq
+    (funSpacePrecompose_vertex a f) (funSpacePrecompose_vertex a g)
+
+/-- The homotopy component of a precomposed functor-space edge is the original component at
+the lifted image point. -/
+theorem funSpaceEdgeHomotopy_precompose_component
+    {C0 C1 D : SmallQuasicategory.{u + 1}} (a : C0.1 ⟶ C1.1)
+    {f g : C1.1 ⟶ D.1} (e : Edge (funSpaceVertex C1 D f) (funSpaceVertex C1 D g))
+    (x : (catInfinity.lift C0) _⦋0⦌) :
+    (Edge.ofSimplicialObjectHomotopy
+      (funSpaceEdgeHomotopy (funSpacePrecomposeEdge a e)).toSimplicialObjectHomotopy x).edge =
+    (Edge.ofSimplicialObjectHomotopy
+      (funSpaceEdgeHomotopy e).toSimplicialObjectHomotopy
+        (((SSet.uliftFunctor.{u + 2, u + 1}).map a).app (op ⦋0⦌) x)).edge := by
+  rw [funSpaceEdgeHomotopy_component, funSpaceEdgeHomotopy_component]
+  change ((e.map (funSpacePrecompose (D := D) a)).map
+    (evalAtVertex x (catInfinity.lift D))).edge =
+      (e.map (evalAtVertex
+        (((SSet.uliftFunctor.{u + 2, u + 1}).map a).app (op ⦋0⦌) x)
+        (catInfinity.lift D))).edge
+  rw [Edge.map_edge, Edge.map_edge, Edge.map_edge]
+  exact congrArg (fun k => k.app (op ⦋1⦌) e.edge) (funSpacePrecompose_comp_eval a x)
+
 /-- The three homotopy components supplied by a `2`-simplex of the functor space compose in the
 homotopy category. This is the composition compatibility needed for tetrahedral coherence. -/
 theorem homotopyNatTransOfHomotopy_funSpace_twoSimplex_app
@@ -576,6 +627,49 @@ theorem homotopyNatTransOfHomotopy_funSpace_twoSimplex_app
   · rw [funSpaceEdgeHomotopy_component]
     dsimp only [s, E]
     rw [← SSet.δ_naturality_apply, ← stdSimplex.yonedaEquiv_δ_comp, h1, Equiv.apply_symm_apply]
+    exact (Edge.map_edge e1 E).symm
+
+/-- Precomposition preserves the composition law for the three homotopy components supplied
+by a functor-space `2`-simplex. -/
+theorem homotopyNatTransOfHomotopy_funSpace_twoSimplex_precompose_app
+    {C0 C1 D : SmallQuasicategory.{u + 1}} (a : C0.1 ⟶ C1.1)
+    {f0 f1 f2 : C1.1 ⟶ D.1}
+    (e2 : Edge (funSpaceVertex C1 D f0) (funSpaceVertex C1 D f1))
+    (e0 : Edge (funSpaceVertex C1 D f1) (funSpaceVertex C1 D f2))
+    (e1 : Edge (funSpaceVertex C1 D f0) (funSpaceVertex C1 D f2))
+    (tau : (Δ[2] : SSet.{u + 2}) ⟶ catInfinity.funSpace C1 D)
+    (h2 : stdSimplex.δ (2 : Fin 3) ≫ tau = SSet.yonedaEquiv.symm e2.edge)
+    (h0 : stdSimplex.δ (0 : Fin 3) ≫ tau = SSet.yonedaEquiv.symm e0.edge)
+    (h1 : stdSimplex.δ (1 : Fin 3) ≫ tau = SSet.yonedaEquiv.symm e1.edge)
+    (x : (catInfinity.lift C0) _⦋0⦌) :
+    (homotopyNatTransOfHomotopy
+      (funSpaceEdgeHomotopy (funSpacePrecomposeEdge a e1))).app (HomotopyCategory.mk x) =
+      (homotopyNatTransOfHomotopy
+        (funSpaceEdgeHomotopy (funSpacePrecomposeEdge a e2))).app (HomotopyCategory.mk x) ≫
+      (homotopyNatTransOfHomotopy
+        (funSpaceEdgeHomotopy (funSpacePrecomposeEdge a e0))).app (HomotopyCategory.mk x) := by
+  let ax := ((SSet.uliftFunctor.{u + 2, u + 1}).map a).app (op ⦋0⦌) x
+  let E := evalAtVertex ax (catInfinity.lift D)
+  let s := E.app (op ⦋2⦌) (SSet.yonedaEquiv tau)
+  rw [homotopyNatTransOfHomotopy_app, homotopyNatTransOfHomotopy_app,
+    homotopyNatTransOfHomotopy_app]
+  symm
+  apply HomotopyCategory.homMk_comp_homMk
+  refine Edge.CompStruct.mk s ?_ ?_ ?_
+  · rw [funSpaceEdgeHomotopy_precompose_component, funSpaceEdgeHomotopy_component]
+    dsimp only [s, E, ax]
+    rw [← SSet.δ_naturality_apply, ← stdSimplex.yonedaEquiv_δ_comp, h2,
+      Equiv.apply_symm_apply]
+    exact (Edge.map_edge e2 E).symm
+  · rw [funSpaceEdgeHomotopy_precompose_component, funSpaceEdgeHomotopy_component]
+    dsimp only [s, E, ax]
+    rw [← SSet.δ_naturality_apply, ← stdSimplex.yonedaEquiv_δ_comp, h0,
+      Equiv.apply_symm_apply]
+    exact (Edge.map_edge e0 E).symm
+  · rw [funSpaceEdgeHomotopy_precompose_component, funSpaceEdgeHomotopy_component]
+    dsimp only [s, E, ax]
+    rw [← SSet.δ_naturality_apply, ← stdSimplex.yonedaEquiv_δ_comp, h1,
+      Equiv.apply_symm_apply]
     exact (Edge.map_edge e1 E).symm
 
 /-- Every invertible functor-space edge gives invertible homotopy components. -/
@@ -979,6 +1073,81 @@ def natIsoOfTwoSimplex {C₀ C₁ C₂ : SmallQuasicategory.{u + 1}}
     (catInfinity.edge_mem_range_homInclusion_iff C₀ C₂ e).1 ⟨e'.edge, rfl⟩
   exact natIsoOfFunSpaceEdge e he ≪≫
     eqToIso (congrArg Cat.Hom.toFunctor (SSet.hoFunctor.map_comp f g))
+
+/-- Precomposition preserves invertibility of functor-space edges in the homotopy category. -/
+theorem funSpacePrecomposeEdge_isIso {C0 C1 D : SmallQuasicategory.{u + 1}}
+    (a : C0.1 ⟶ C1.1) {f g : C1.1 ⟶ D.1}
+    (e : Edge (funSpaceVertex C1 D f) (funSpaceVertex C1 D g))
+    (he : IsIso (homMk e)) : IsIso (homMk (funSpacePrecomposeEdge a e)) := by
+  have hmap : IsIso (homMk (e.map (funSpacePrecompose (D := D) a))) := by
+    rw [← mapHomotopyCategory_map_homMk]
+    exact Functor.map_isIso _ _
+  unfold funSpacePrecomposeEdge
+  rw [homMk_ofEq]
+  infer_instance
+
+/-- Isomorphism-valued precomposition compatibility for a functor-space `2`-simplex. -/
+theorem homotopyNatIsoOfHomotopy_funSpace_twoSimplex_precompose_app
+    {C0 C1 D : SmallQuasicategory.{u + 1}} (a : C0.1 ⟶ C1.1)
+    {f0 f1 f2 : C1.1 ⟶ D.1}
+    (e2 : Edge (funSpaceVertex C1 D f0) (funSpaceVertex C1 D f1))
+    (e0 : Edge (funSpaceVertex C1 D f1) (funSpaceVertex C1 D f2))
+    (e1 : Edge (funSpaceVertex C1 D f0) (funSpaceVertex C1 D f2))
+    (h2 : IsIso (homMk e2)) (h0 : IsIso (homMk e0)) (h1 : IsIso (homMk e1))
+    (tau : (Δ[2] : SSet.{u + 2}) ⟶ catInfinity.funSpace C1 D)
+    (hf2 : stdSimplex.δ (2 : Fin 3) ≫ tau = SSet.yonedaEquiv.symm e2.edge)
+    (hf0 : stdSimplex.δ (0 : Fin 3) ≫ tau = SSet.yonedaEquiv.symm e0.edge)
+    (hf1 : stdSimplex.δ (1 : Fin 3) ≫ tau = SSet.yonedaEquiv.symm e1.edge)
+    (x : (catInfinity.lift C0) _⦋0⦌) :
+    ((homotopyNatIsoOfHomotopy (funSpaceEdgeHomotopy (funSpacePrecomposeEdge a e1))
+      (funSpaceEdgeHomotopy_isIso _ (funSpacePrecomposeEdge_isIso a e1 h1))).app
+        (HomotopyCategory.mk x)).hom =
+      ((homotopyNatIsoOfHomotopy (funSpaceEdgeHomotopy (funSpacePrecomposeEdge a e2))
+        (funSpaceEdgeHomotopy_isIso _ (funSpacePrecomposeEdge_isIso a e2 h2))).app
+          (HomotopyCategory.mk x)).hom ≫
+      ((homotopyNatIsoOfHomotopy (funSpaceEdgeHomotopy (funSpacePrecomposeEdge a e0))
+        (funSpaceEdgeHomotopy_isIso _ (funSpacePrecomposeEdge_isIso a e0 h0))).app
+          (HomotopyCategory.mk x)).hom := by
+  simp only [homotopyNatIsoOfHomotopy_app]
+  exact homotopyNatTransOfHomotopy_funSpace_twoSimplex_precompose_app a e2 e0 e1 tau hf2 hf0 hf1 x
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Precomposition sends the comparison isomorphism of a composite functor-space edge to the
+composite of the comparison isomorphisms of its factors. -/
+theorem natIsoOfFunSpaceEdge_precompose_comp
+    {C0 C1 D : SmallQuasicategory.{u + 1}} (a : C0.1 ⟶ C1.1)
+    {f0 f1 f2 : C1.1 ⟶ D.1}
+    (e2 : Edge (funSpaceVertex C1 D f0) (funSpaceVertex C1 D f1))
+    (e0 : Edge (funSpaceVertex C1 D f1) (funSpaceVertex C1 D f2))
+    (e1 : Edge (funSpaceVertex C1 D f0) (funSpaceVertex C1 D f2))
+    (h2 : IsIso (homMk e2)) (h0 : IsIso (homMk e0)) (h1 : IsIso (homMk e1))
+    (tau : (Δ[2] : SSet.{u + 2}) ⟶ catInfinity.funSpace C1 D)
+    (hf2 : stdSimplex.δ (2 : Fin 3) ≫ tau = SSet.yonedaEquiv.symm e2.edge)
+    (hf0 : stdSimplex.δ (0 : Fin 3) ≫ tau = SSet.yonedaEquiv.symm e0.edge)
+    (hf1 : stdSimplex.δ (1 : Fin 3) ≫ tau = SSet.yonedaEquiv.symm e1.edge) :
+    natIsoOfFunSpaceEdge (funSpacePrecomposeEdge a e1) (funSpacePrecomposeEdge_isIso a e1 h1) =
+      natIsoOfFunSpaceEdge (funSpacePrecomposeEdge a e2) (funSpacePrecomposeEdge_isIso a e2 h2) ≪≫
+      natIsoOfFunSpaceEdge (funSpacePrecomposeEdge a e0) (funSpacePrecomposeEdge_isIso a e0 h0) := by
+  apply Iso.ext
+  apply NatTrans.ext
+  funext x
+  induction x using HomotopyCategory.rec with
+  | mk x =>
+    change (homotopyCategoryULiftDown.{u + 2} D.1).map
+        ((homotopyNatIsoOfHomotopy (funSpaceEdgeHomotopy (funSpacePrecomposeEdge a e1))
+          (funSpaceEdgeHomotopy_isIso _ (funSpacePrecomposeEdge_isIso a e1 h1))).app
+            (HomotopyCategory.mk (ULift.up x))).hom =
+      (homotopyCategoryULiftDown.{u + 2} D.1).map
+        ((homotopyNatIsoOfHomotopy (funSpaceEdgeHomotopy (funSpacePrecomposeEdge a e2))
+          (funSpaceEdgeHomotopy_isIso _ (funSpacePrecomposeEdge_isIso a e2 h2))).app
+            (HomotopyCategory.mk (ULift.up x))).hom ≫
+      (homotopyCategoryULiftDown.{u + 2} D.1).map
+        ((homotopyNatIsoOfHomotopy (funSpaceEdgeHomotopy (funSpacePrecomposeEdge a e0))
+          (funSpaceEdgeHomotopy_isIso _ (funSpacePrecomposeEdge_isIso a e0 h0))).app
+            (HomotopyCategory.mk (ULift.up x))).hom
+    rw [← Functor.map_comp]
+    congr 1
+    exact homotopyNatIsoOfHomotopy_funSpace_twoSimplex_precompose_app a e2 e0 e1 h2 h0 h1 tau hf2 hf0 hf1 (ULift.up x)
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem natIsoOfTwoSimplex_eq_of_edge_homMk_eq {C₀ C₁ C₂ : SmallQuasicategory.{u + 1}}

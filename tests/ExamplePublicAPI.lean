@@ -1493,6 +1493,18 @@ example : List Lean.Name :=
     ``HigherToposTheory.ProperGeometricMorphisms.homotopyNatIsoOfHomotopy_funSpace_twoSimplex_app,
     ``HigherToposTheory.ProperGeometricMorphisms.natIsoOfFunSpaceEdge_comp]
 
+-- Functor-space precomposition comparison API
+example : List Lean.Name :=
+  [``HigherToposTheory.ProperGeometricMorphisms.funSpacePrecompose,
+    ``HigherToposTheory.ProperGeometricMorphisms.funSpacePrecompose_vertex,
+    ``HigherToposTheory.ProperGeometricMorphisms.funSpacePrecompose_comp_eval,
+    ``HigherToposTheory.ProperGeometricMorphisms.funSpacePrecomposeEdge,
+    ``HigherToposTheory.ProperGeometricMorphisms.funSpaceEdgeHomotopy_precompose_component,
+    ``HigherToposTheory.ProperGeometricMorphisms.homotopyNatTransOfHomotopy_funSpace_twoSimplex_precompose_app,
+    ``HigherToposTheory.ProperGeometricMorphisms.funSpacePrecomposeEdge_isIso,
+    ``HigherToposTheory.ProperGeometricMorphisms.homotopyNatIsoOfHomotopy_funSpace_twoSimplex_precompose_app,
+    ``HigherToposTheory.ProperGeometricMorphisms.natIsoOfFunSpaceEdge_precompose_comp]
+
 -- Coherent nerve tetrahedron API
 example : List Lean.Name :=
   [``HigherToposTheory.coherentNerveTetrahedronCommutes_of_simplex,
