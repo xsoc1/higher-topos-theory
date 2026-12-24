@@ -1500,6 +1500,13 @@ example : List Lean.Name :=
     ``HigherToposTheory.coherentNerveTetrahedronSide_one_zero_eq,
     ``HigherToposTheory.coherentNerveTetrahedronSide_zero_zero_eq]
 
+-- Coherent-nerve tetrahedron whiskering paths
+example : List Lean.Name :=
+  [``HigherToposTheory.tetraSidePrecomposePath,
+    ``HigherToposTheory.tetraSidePostcomposePath,
+    ``HigherToposTheory.coherentNerveTetrahedronSide_zero_one_eq,
+    ``HigherToposTheory.coherentNerveTetrahedronSide_one_one_eq]
+
 -- Functor-space square coherence API
 example : List Lean.Name :=
   [``HigherToposTheory.ProperGeometricMorphisms.natIsoOfFunSpaceEdge_square_commutes]

@@ -2460,6 +2460,18 @@ theorem coherentNerveTrianglePrism_tetrahedron_commutes {D : SmallSimplicialCate
         coherentNerveTetrahedronVertex B (i.succAbove 2)) :=
   trianglePath ≫ tetraFaceMap B i 0 2
 
+@[no_expose] def tetraSidePrecomposePath {D : SmallSimplicialCategory.{u}}
+    (B : (∂Δ[3] : SSet.{u}) ⟶ simplicialNerveFunctor.obj D) :
+    (Δ[1] : SSet.{u}) ⟶ endpointHom B :=
+  lift (edgePath 0 1 (by decide) ≫ tetraFaceMap B 3 0 1) (tetraTrianglePath B 0) ≫
+    eComp SSet.{u} (tetraVertex B 0) (tetraVertex B 1) (tetraVertex B 3)
+
+@[no_expose] def tetraSidePostcomposePath {D : SmallSimplicialCategory.{u}}
+    (B : (∂Δ[3] : SSet.{u}) ⟶ simplicialNerveFunctor.obj D) :
+    (Δ[1] : SSet.{u}) ⟶ endpointHom B :=
+  lift (tetraTrianglePath B 3) (edgePath 1 2 (by decide) ≫ tetraFaceMap B 0 1 2) ≫
+    eComp SSet.{u} (tetraVertex B 0) (tetraVertex B 2) (tetraVertex B 3)
+
 set_option backward.isDefEq.respectTransparency false in
 private theorem tetraTrianglePath_degenerate {D : SmallSimplicialCategory.{u}}
     (B : (∂Δ[3] : SSet.{u}) ⟶ simplicialNerveFunctor.obj D) (i : Fin 4)
@@ -2814,6 +2826,18 @@ theorem coherentNerveTetrahedronSide_zero_zero_eq {D : SmallSimplicialCategory.{
     coherentNerveTetrahedronSide B 0 0 = tetraTrianglePath B 1 := by
   simp [coherentNerveTetrahedronSide, tetraTrianglePath]
   rfl
+
+/-- The side coming from face `0` is the precomposition whiskering of faces `3` and `0`. -/
+theorem coherentNerveTetrahedronSide_zero_one_eq {D : SmallSimplicialCategory.{u}}
+    (B : (∂Δ[3] : SSet.{u}) ⟶ simplicialNerveFunctor.obj D) :
+    coherentNerveTetrahedronSide B 0 1 = tetraSidePrecomposePath B := by
+  simp [coherentNerveTetrahedronSide, tetraSidePrecomposePath, tetraTrianglePath]
+
+/-- The side coming from face `3` is the postcomposition whiskering of faces `3` and `0`. -/
+theorem coherentNerveTetrahedronSide_one_one_eq {D : SmallSimplicialCategory.{u}}
+    (B : (∂Δ[3] : SSet.{u}) ⟶ simplicialNerveFunctor.obj D) :
+    coherentNerveTetrahedronSide B 1 1 = tetraSidePostcomposePath B := by
+  simp [coherentNerveTetrahedronSide, tetraSidePostcomposePath, tetraTrianglePath]
 
 /-- A prism fixing the entire boundary preserves the class of the oriented
 long-Hom edge in the fundamental groupoid of the same `endpointHom B`. -/
