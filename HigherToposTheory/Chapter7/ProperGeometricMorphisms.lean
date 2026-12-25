@@ -1869,6 +1869,76 @@ theorem exists_funSpaceSquare_of_tetrahedron
     (B := B) hs0 c e01 e13 e02 e23 h10 h01 h00 h11
   exact ⟨f0, f1, f2, f3, e01, e13, e02, e23,
     he01, he13, he02, he23, hs, h10, h01, h00, h11⟩
+/-- The four functor-space edges of a tetrahedron, with their comparison-square data. -/
+structure TetrahedronFunctorSpaceSquare
+    (B : (∂Δ[3] : SSet.{u + 2}) ⟶ largeCatInfinity.{u}) where
+  f₀ : (tetraCat B 0).1 ⟶ (tetraCat B 3).1
+  f₁ : (tetraCat B 0).1 ⟶ (tetraCat B 3).1
+  f₂ : (tetraCat B 0).1 ⟶ (tetraCat B 3).1
+  f₃ : (tetraCat B 0).1 ⟶ (tetraCat B 3).1
+  e₀₁ : Edge (funSpaceVertex (tetraCat B 0) (tetraCat B 3) f₀)
+    (funSpaceVertex (tetraCat B 0) (tetraCat B 3) f₁)
+  e₁₃ : Edge (funSpaceVertex (tetraCat B 0) (tetraCat B 3) f₁)
+    (funSpaceVertex (tetraCat B 0) (tetraCat B 3) f₃)
+  e₀₂ : Edge (funSpaceVertex (tetraCat B 0) (tetraCat B 3) f₀)
+    (funSpaceVertex (tetraCat B 0) (tetraCat B 3) f₂)
+  e₂₃ : Edge (funSpaceVertex (tetraCat B 0) (tetraCat B 3) f₂)
+    (funSpaceVertex (tetraCat B 0) (tetraCat B 3) f₃)
+  iso₀₁ : IsIso (homMk e₀₁)
+  iso₁₃ : IsIso (homMk e₁₃)
+  iso₀₂ : IsIso (homMk e₀₂)
+  iso₂₃ : IsIso (homMk e₂₃)
+  comm : homMk e₀₁ ≫ homMk e₁₃ = homMk e₀₂ ≫ homMk e₂₃
+  side₁₀ : coherentNerveTetrahedronSide B 1 0 ≫
+      catInfinity.homInclusion (tetraCat B 0) (tetraCat B 3) = SSet.yonedaEquiv.symm e₀₁.edge
+  side₀₁ : coherentNerveTetrahedronSide B 0 1 ≫
+      catInfinity.homInclusion (tetraCat B 0) (tetraCat B 3) = SSet.yonedaEquiv.symm e₁₃.edge
+  side₀₀ : coherentNerveTetrahedronSide B 0 0 ≫
+      catInfinity.homInclusion (tetraCat B 0) (tetraCat B 3) = SSet.yonedaEquiv.symm e₀₂.edge
+  side₁₁ : coherentNerveTetrahedronSide B 1 1 ≫
+      catInfinity.homInclusion (tetraCat B 0) (tetraCat B 3) = SSet.yonedaEquiv.symm e₂₃.edge
+
+namespace TetrahedronFunctorSpaceSquare
+
+/-- Package the existential square supplied by an actual tetrahedron. -/
+noncomputable def ofTetrahedron
+    (Q : (Δ[3] : SSet.{u + 2}) ⟶ largeCatInfinity.{u}) :
+    TetrahedronFunctorSpaceSquare ((boundary 3).ι ≫ Q) := by
+  have h : Nonempty (TetrahedronFunctorSpaceSquare ((boundary 3).ι ≫ Q)) := by
+    obtain ⟨f₀, f₁, f₂, f₃, e₀₁, e₁₃, e₀₂, e₂₃, hi₀₁, hi₁₃, hi₀₂, hi₂₃, hs,
+      h₁₀, h₀₁, h₀₀, h₁₁⟩ := exists_funSpaceSquare_of_tetrahedron Q
+    exact ⟨⟨f₀, f₁, f₂, f₃, e₀₁, e₁₃, e₀₂, e₂₃, hi₀₁, hi₁₃, hi₀₂, hi₂₃, hs,
+      h₁₀, h₀₁, h₀₀, h₁₁⟩⟩
+  exact Classical.choice h
+
+/-- The comparison isomorphism of the first edge. -/
+def comparison₀₁ (S : TetrahedronFunctorSpaceSquare B) :
+    mapHomotopyCategory S.f₀ ≅ mapHomotopyCategory S.f₁ :=
+  natIsoOfFunSpaceEdge S.e₀₁ S.iso₀₁
+
+/-- The comparison isomorphism of the second edge. -/
+def comparison₁₃ (S : TetrahedronFunctorSpaceSquare B) :
+    mapHomotopyCategory S.f₁ ≅ mapHomotopyCategory S.f₃ :=
+  natIsoOfFunSpaceEdge S.e₁₃ S.iso₁₃
+
+/-- The comparison isomorphism of the third edge. -/
+def comparison₀₂ (S : TetrahedronFunctorSpaceSquare B) :
+    mapHomotopyCategory S.f₀ ≅ mapHomotopyCategory S.f₂ :=
+  natIsoOfFunSpaceEdge S.e₀₂ S.iso₀₂
+
+/-- The comparison isomorphism of the fourth edge. -/
+def comparison₂₃ (S : TetrahedronFunctorSpaceSquare B) :
+    mapHomotopyCategory S.f₂ ≅ mapHomotopyCategory S.f₃ :=
+  natIsoOfFunSpaceEdge S.e₂₃ S.iso₂₃
+
+/-- The comparison isomorphisms of a tetrahedron form a commuting square. -/
+theorem comparison_square (S : TetrahedronFunctorSpaceSquare B) :
+    S.comparison₀₁ ≪≫ S.comparison₁₃ = S.comparison₀₂ ≪≫ S.comparison₂₃ :=
+  natIsoOfFunSpaceEdge_square_commutes S.e₀₁ S.e₁₃ S.e₀₂ S.e₂₃
+    S.iso₀₁ S.iso₁₃ S.iso₀₂ S.iso₂₃ S.comm
+
+end TetrahedronFunctorSpaceSquare
+
 /-- If four composable natural isomorphisms have the same components as the comparison
 isomorphisms of a commuting functor-space square, then their composites agree. -/
 theorem natIso_comp_eq_of_funSpaceEdge_components
