@@ -269,6 +269,50 @@ theorem coherentEdge_eq_symm {A B : SmallQuasicategory.{u + 1}}
       (Equiv.symm_apply_apply _ _)
   exact (congrArg Subtype.val ((catInfinity.edgeEquiv.{u + 1} A B).symm_apply_eq.2 hce.symm)).symm
 
+set_option backward.isDefEq.respectTransparency false in
+/-- The point represented by the coherent-nerve edge of a functor is its hom-object vertex. -/
+theorem coherentNerveEdgePoint_edgeEquiv {C D : SmallQuasicategory.{u + 1}}
+    (f : C.1 ⟶ D.1)
+    (h₀ : (SSet.yonedaEquiv ((catInfinity.edgeEquiv.{u + 1} C D).symm f).val).obj
+      ⟨ULift.up 0⟩ = C)
+    (h₁ : (SSet.yonedaEquiv ((catInfinity.edgeEquiv.{u + 1} C D).symm f).val).obj
+      ⟨ULift.up 1⟩ = D) :
+    coherentNerveEdgePoint (SSet.yonedaEquiv ((catInfinity.edgeEquiv.{u + 1} C D).symm f).val)
+        h₀ h₁ = (catInfinity.homVertexEquiv C D).symm f := by
+  let ce := (catInfinity.edgeEquiv.{u + 1} C D).symm f
+  have h := coherentNerveEdgePoint_eq_coherentNerveEdgeEquiv
+    (D := catInfinitySimplicial.{u + 1}) (SSet.yonedaEquiv ce.val) h₀ h₁
+  have hce : (⟨SSet.yonedaEquiv.symm (SSet.yonedaEquiv ce.val),
+      (coherentNerveEdge_source (SSet.yonedaEquiv.symm (SSet.yonedaEquiv ce.val))).trans h₀,
+      (coherentNerveEdge_target (SSet.yonedaEquiv.symm (SSet.yonedaEquiv ce.val))).trans h₁⟩ :
+      CoherentNerveEdge (show catInfinitySimplicial.{u + 1} from C) D) = ce := by
+    apply Subtype.ext
+    exact Equiv.symm_apply_apply _ _
+  rw [hce] at h
+  apply (catInfinity.homVertexEquiv C D).injective
+  rw [h, Equiv.apply_symm_apply]
+  exact (catInfinity.edgeEquiv C D).apply_symm_apply f
+
+/-- The source object of the coherent-nerve edge representing a functor. -/
+theorem coherentNerveEdge_edgeEquiv_src {C D : SmallQuasicategory.{u + 1}}
+    (f : C.1 ⟶ D.1) :
+    (SSet.yonedaEquiv ((catInfinity.edgeEquiv.{u + 1} C D).symm f).val).obj
+      ⟨ULift.up 0⟩ = C := by
+  let ce := (catInfinity.edgeEquiv.{u + 1} C D).symm f
+  have h := ce.property.1
+  have hs := coherentNerveEdge_source ce.val
+  exact hs.symm.trans h
+
+/-- The target object of the coherent-nerve edge representing a functor. -/
+theorem coherentNerveEdge_edgeEquiv_tgt {C D : SmallQuasicategory.{u + 1}}
+    (f : C.1 ⟶ D.1) :
+    (SSet.yonedaEquiv ((catInfinity.edgeEquiv.{u + 1} C D).symm f).val).obj
+      ⟨ULift.up 1⟩ = D := by
+  let ce := (catInfinity.edgeEquiv.{u + 1} C D).symm f
+  have h := ce.property.2
+  have ht := coherentNerveEdge_target ce.val
+  exact ht.symm.trans h
+
 private theorem coherentEdgeOfSimplex_symm {C D : SmallQuasicategory.{u + 1}} (f : C.1 ⟶ D.1) :
     ∃ h₁ : catInfinity.vertexEquiv.{u + 1} ((largeCatInfinity.{u}).δ 1
         (SSet.yonedaEquiv ((catInfinity.edgeEquiv.{u + 1} C D).symm f).val)) = C,
@@ -568,11 +612,187 @@ theorem funSpacePrecompose_comp_eval {C0 C1 D : SmallQuasicategory.{u + 1}}
   rw [comp_evalAtVertex, uncurry_pre, h, ← Category.assoc, lift_whiskerRight, SSet.const_comp]
 
 /-- Precompose an edge of a functor space, with the induced endpoint identifications. -/
-def funSpacePrecomposeEdge {C0 C1 D : SmallQuasicategory.{u + 1}} (a : C0.1 ⟶ C1.1)
+@[expose] def funSpacePrecomposeEdge {C0 C1 D : SmallQuasicategory.{u + 1}} (a : C0.1 ⟶ C1.1)
     {f g : C1.1 ⟶ D.1} (e : Edge (funSpaceVertex C1 D f) (funSpaceVertex C1 D g)) :
     Edge (funSpaceVertex C0 D (a ≫ f)) (funSpaceVertex C0 D (a ≫ g)) :=
   (e.map (funSpacePrecompose (D := D) a)).ofEq
     (funSpacePrecompose_vertex a f) (funSpacePrecompose_vertex a g)
+
+/-- The underlying simplex of a precomposed functor-space edge. -/
+theorem funSpacePrecomposeEdge_edge {C₀ C₁ D : SmallQuasicategory.{u + 1}}
+    (a : C₀.1 ⟶ C₁.1) {f g : C₁.1 ⟶ D.1}
+    (e : Edge (funSpaceVertex C₁ D f) (funSpaceVertex C₁ D g)) :
+    (funSpacePrecomposeEdge a e).edge = (e.map (funSpacePrecompose (D := D) a)).edge :=
+  rfl
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Mapping an identity-whiskering enriched composition through `homInclusion` is precomposition
+in the functor space. -/
+theorem enrichedCompositionEdge_id_map_homInclusion
+    {C D E : SmallQuasicategory.{u + 1}} (a : C.1 ⟶ D.1)
+    {b b' : (D ⟶[SSet.{u + 2}] E) _⦋0⦌} (g : Edge b b') :
+    (enrichedCompositionEdge (Edge.id ((catInfinity.homVertexEquiv C D).symm a)) g).map
+        (catInfinity.homInclusion C E) =
+      (funSpacePrecomposeEdge a ((g.map (catInfinity.homInclusion D E)).ofEq
+        (catInfinity.homInclusion_app_vertex b) (catInfinity.homInclusion_app_vertex b'))).ofEq
+        (by
+          symm
+          calc
+            (catInfinity.homInclusion C E).app (op ⦋0⦌)
+                (enrichedCompositionVertex ((catInfinity.homVertexEquiv C D).symm a) b)
+            _ = (catInfinity.homInclusion C E).app (op ⦋0⦌)
+                  ((eComp SSet.{u + 2} C D E).app (op ⦋0⦌)
+                    ((catInfinity.homVertexEquiv C D).symm a,
+                      (catInfinity.homVertexEquiv D E).symm ((catInfinity.homVertexEquiv D E) b))) := by
+                        unfold enrichedCompositionVertex
+                        rw [Equiv.symm_apply_apply]
+            _ = funSpaceVertex C E (a ≫ (catInfinity.homVertexEquiv D E) b) := by
+              rw [catInfinity.homVertexEquiv_symm_comp, catInfinity.homInclusion_app_vertex,
+                Equiv.apply_symm_apply])
+        (by
+          symm
+          calc
+            (catInfinity.homInclusion C E).app (op ⦋0⦌)
+                (enrichedCompositionVertex ((catInfinity.homVertexEquiv C D).symm a) b')
+            _ = (catInfinity.homInclusion C E).app (op ⦋0⦌)
+                  ((eComp SSet.{u + 2} C D E).app (op ⦋0⦌)
+                    ((catInfinity.homVertexEquiv C D).symm a,
+                      (catInfinity.homVertexEquiv D E).symm ((catInfinity.homVertexEquiv D E) b'))) := by
+                        unfold enrichedCompositionVertex
+                        rw [Equiv.symm_apply_apply]
+            _ = funSpaceVertex C E (a ≫ (catInfinity.homVertexEquiv D E) b') := by
+              rw [catInfinity.homVertexEquiv_symm_comp, catInfinity.homInclusion_app_vertex,
+                Equiv.apply_symm_apply]) := by
+  apply Edge.ext
+  let f := (SSet.uliftFunctor.{u + 2, u + 1}).map a
+  let gF := (g.map (catInfinity.homInclusion D E)).ofEq
+    (catInfinity.homInclusion_app_vertex b) (catInfinity.homInclusion_app_vertex b')
+  let eUG : Edge (X := 𝟙_ SSet.{u + 2} ⊗ catInfinity.funSpace D E)
+      (PUnit.unit, funSpaceVertex D E (catInfinity.homVertexEquiv D E b))
+      (PUnit.unit, funSpaceVertex D E (catInfinity.homVertexEquiv D E b')) :=
+    Edge.ofTruncated ((Edge.id (X := 𝟙_ SSet.{u + 2}) PUnit.unit).toTruncated.tensor gF.toTruncated)
+  have hcomp := MonoidalClosed.curry'_whiskerRight_comp
+    (X := catInfinity.lift C) (Y := catInfinity.lift D) (Z := catInfinity.lift E) f
+  have h := congrArg (fun k : (𝟙_ SSet.{u + 2} ⊗ catInfinity.funSpace D E ⟶
+      catInfinity.funSpace C E) => (eUG.map k).edge) hcomp
+  simp only [Edge.map_edge, funSpacePrecomposeEdge, Edge.ofEq]
+  change ((eComp SSet.{u + 2} C D E ≫ catInfinity.homInclusion C E).app (op ⦋1⦌)) _ = _
+  rw [catInfinity.eComp_homInclusion]
+  convert h using 1
+  · apply congrArg (fun z => (MonoidalClosed.comp (catInfinity.lift C)
+      (catInfinity.lift D) (catInfinity.lift E)).app (op ⦋1⦌) z)
+    apply Prod.ext
+    · change ((Edge.id ((catInfinity.homVertexEquiv C D).symm a)).map
+        (catInfinity.homInclusion C D)).edge =
+      ((Edge.id PUnit.unit).map (MonoidalClosed.curry' f)).edge
+      rw [Edge.map_id, Edge.map_id, catInfinity.homInclusion_app_vertex,
+        Equiv.apply_symm_apply]
+      rfl
+    · rfl
+  · rfl
+
+/-- Postcomposition with a functor induces a map of functor spaces. -/
+@[expose] def funSpacePostcompose {C D E : SmallQuasicategory.{u + 1}}
+    (b : D.1 ⟶ E.1) : catInfinity.funSpace C D ⟶ catInfinity.funSpace C E :=
+  (ihom (catInfinity.lift C)).map ((SSet.uliftFunctor.{u + 2, u + 1}).map b)
+
+/-- Postcomposition sends the vertex of a functor to the vertex of its composite. -/
+theorem funSpacePostcompose_vertex {C D E : SmallQuasicategory.{u + 1}}
+    (b : D.1 ⟶ E.1) (f : C.1 ⟶ D.1) :
+    (funSpacePostcompose (C := C) b).app (op ⦋0⦌) (funSpaceVertex C D f) =
+      funSpaceVertex C E (f ≫ b) :=
+  rfl
+
+/-- Postcompose an edge of a functor space, with the induced endpoint identifications. -/
+@[expose] def funSpacePostcomposeEdge {C D E : SmallQuasicategory.{u + 1}}
+    (b : D.1 ⟶ E.1) {f g : C.1 ⟶ D.1}
+    (e : Edge (funSpaceVertex C D f) (funSpaceVertex C D g)) :
+    Edge (funSpaceVertex C E (f ≫ b)) (funSpaceVertex C E (g ≫ b)) :=
+  (e.map (funSpacePostcompose (C := C) b)).ofEq
+    (funSpacePostcompose_vertex b f) (funSpacePostcompose_vertex b g)
+
+/-- The underlying simplex of a postcomposed functor-space edge. -/
+theorem funSpacePostcomposeEdge_edge {C D E : SmallQuasicategory.{u + 1}}
+    (b : D.1 ⟶ E.1) {f g : C.1 ⟶ D.1}
+    (e : Edge (funSpaceVertex C D f) (funSpaceVertex C D g)) :
+    (funSpacePostcomposeEdge b e).edge = (e.map (funSpacePostcompose (C := C) b)).edge :=
+  rfl
+
+set_option maxHeartbeats 800000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- Mapping an identity-whiskering enriched composition through `homInclusion` is postcomposition
+in the functor space. -/
+theorem enrichedCompositionEdge_map_homInclusion_id
+    {C D E : SmallQuasicategory.{u + 1}} (b : D.1 ⟶ E.1)
+    {a a' : (C ⟶[SSet.{u + 2}] D) _⦋0⦌} (g : Edge a a') :
+    (enrichedCompositionEdge g (Edge.id ((catInfinity.homVertexEquiv D E).symm b))).map
+        (catInfinity.homInclusion C E) =
+      (funSpacePostcomposeEdge b ((g.map (catInfinity.homInclusion C D)).ofEq
+        (catInfinity.homInclusion_app_vertex a) (catInfinity.homInclusion_app_vertex a'))).ofEq
+        (by
+          symm
+          calc
+            (catInfinity.homInclusion C E).app (op ⦋0⦌)
+                (enrichedCompositionVertex a ((catInfinity.homVertexEquiv D E).symm b))
+            _ = (catInfinity.homInclusion C E).app (op ⦋0⦌)
+                  ((eComp SSet.{u + 2} C D E).app (op ⦋0⦌)
+                    (a, (catInfinity.homVertexEquiv D E).symm b)) := by
+                        unfold enrichedCompositionVertex
+                        rfl
+            _ = (catInfinity.homInclusion C E).app (op ⦋0⦌)
+                  ((eComp SSet.{u + 2} C D E).app (op ⦋0⦌)
+                    ((catInfinity.homVertexEquiv C D).symm ((catInfinity.homVertexEquiv C D) a),
+                      (catInfinity.homVertexEquiv D E).symm b)) := by
+                        rw [Equiv.symm_apply_apply]
+            _ = funSpaceVertex C E ((catInfinity.homVertexEquiv C D) a ≫ b) := by
+              rw [catInfinity.homVertexEquiv_symm_comp, catInfinity.homInclusion_app_vertex,
+                Equiv.apply_symm_apply])
+        (by
+          symm
+          calc
+            (catInfinity.homInclusion C E).app (op ⦋0⦌)
+                (enrichedCompositionVertex a' ((catInfinity.homVertexEquiv D E).symm b))
+            _ = (catInfinity.homInclusion C E).app (op ⦋0⦌)
+                  ((eComp SSet.{u + 2} C D E).app (op ⦋0⦌)
+                    (a', (catInfinity.homVertexEquiv D E).symm b)) := by
+                        unfold enrichedCompositionVertex
+                        rfl
+            _ = (catInfinity.homInclusion C E).app (op ⦋0⦌)
+                  ((eComp SSet.{u + 2} C D E).app (op ⦋0⦌)
+                    ((catInfinity.homVertexEquiv C D).symm ((catInfinity.homVertexEquiv C D) a'),
+                      (catInfinity.homVertexEquiv D E).symm b)) := by
+                        rw [Equiv.symm_apply_apply]
+            _ = funSpaceVertex C E ((catInfinity.homVertexEquiv C D) a' ≫ b) := by
+              rw [catInfinity.homVertexEquiv_symm_comp, catInfinity.homInclusion_app_vertex,
+                Equiv.apply_symm_apply]) := by
+  apply Edge.ext
+  let f := (SSet.uliftFunctor.{u + 2, u + 1}).map b
+  let gF := (g.map (catInfinity.homInclusion C D)).ofEq
+    (catInfinity.homInclusion_app_vertex a) (catInfinity.homInclusion_app_vertex a')
+  let eUG : Edge (X := catInfinity.funSpace C D ⊗ 𝟙_ SSet.{u + 2})
+      (funSpaceVertex C D (catInfinity.homVertexEquiv C D a), PUnit.unit)
+      (funSpaceVertex C D (catInfinity.homVertexEquiv C D a'), PUnit.unit) :=
+    Edge.ofTruncated (gF.toTruncated.tensor
+      (Edge.id (X := 𝟙_ SSet.{u + 2}) PUnit.unit).toTruncated)
+  have hcomp := MonoidalClosed.whiskerLeft_curry'_comp
+    (X := catInfinity.lift C) (Y := catInfinity.lift D) (Z := catInfinity.lift E) f
+  have h := congrArg (fun k : (catInfinity.funSpace C D ⊗ 𝟙_ SSet.{u + 2} ⟶
+      catInfinity.funSpace C E) => (eUG.map k).edge) hcomp
+  simp only [Edge.map_edge, funSpacePostcomposeEdge, Edge.ofEq]
+  change ((eComp SSet.{u + 2} C D E ≫ catInfinity.homInclusion C E).app (op ⦋1⦌)) _ = _
+  rw [catInfinity.eComp_homInclusion]
+  convert h using 1
+  · apply congrArg (fun z => (MonoidalClosed.comp (catInfinity.lift C)
+      (catInfinity.lift D) (catInfinity.lift E)).app (op ⦋1⦌) z)
+    apply Prod.ext
+    · rfl
+    · change ((Edge.id ((catInfinity.homVertexEquiv D E).symm b)).map
+        (catInfinity.homInclusion D E)).edge =
+      ((Edge.id PUnit.unit).map (MonoidalClosed.curry' f)).edge
+      rw [Edge.map_id, Edge.map_id, catInfinity.homInclusion_app_vertex,
+        Equiv.apply_symm_apply]
+      rfl
+  · rfl
 
 /-- The homotopy component of a precomposed functor-space edge is the original component at
 the lifted image point. -/
@@ -1346,6 +1566,117 @@ theorem coherentNerveTriangleFunctorEdge_eq_edgeMapAt
         (homInclusion_app_homVertexEquiv (f ≫ g)) := by
   apply Edge.ext
   rfl
+set_option maxHeartbeats 800000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- A tetrahedral precomposition side is the precomposition of the coherent functor-space edge
+of its triangular face. -/
+theorem tetraSidePrecomposePath_to_funSpacePrecomposeEdge
+    {C₀ C₁ C₂ CM : SmallQuasicategory.{u + 1}}
+    {f : C₁.1 ⟶ CM.1} {g : CM.1 ⟶ C₂.1} {h : C₁.1 ⟶ C₂.1}
+    (B : (∂Δ[3] : SSet.{u + 2}) ⟶ largeCatInfinity.{u})
+    (b : (∂Δ[2] : SSet.{u + 2}) ⟶ largeCatInfinity.{u})
+    (t : NerveFillers b) (ht : boundary.ι 0 ≫ B = t.val)
+    (hx : tetraVertex B 0 = C₀) (hy : tetraVertex B 1 = C₁) (hz : tetraVertex B 3 = C₂)
+    (data : @CoherentTriangleFunctorEdgeData C₁ CM C₂ f g h b)
+    (hf : boundary.ι 2 ≫ b = ((catInfinity.edgeEquiv.{u + 1} C₁ CM).symm f).val)
+    (hg : boundary.ι 0 ≫ b = ((catInfinity.edgeEquiv.{u + 1} CM C₂).symm g).val)
+    (hh : boundary.ι 1 ≫ b = ((catInfinity.edgeEquiv.{u + 1} C₁ C₂).symm h).val)
+    (a : C₀.1 ⟶ C₁.1)
+    (he : stdSimplex.δ (2 : Fin 3) ≫ boundary.ι 3 ≫ B =
+      SSet.yonedaEquiv.symm (SSet.yonedaEquiv ((catInfinity.edgeEquiv.{u + 1} C₀ C₁).symm a).val)) :
+    (tetraSidePrecomposePath B ≫
+        eqToHom (congrArg₂ (fun v w : catInfinitySimplicial.{u + 1} ↦ v ⟶[SSet.{u + 2}] w) hx hz)) ≫
+      catInfinity.homInclusion C₀ C₂ =
+    SSet.yonedaEquiv.symm (funSpacePrecomposeEdge a
+      (coherentNerveTriangleFunctorEdge b hf hg hh t data.hEnd data.hsrc data.htgt)).edge := by
+  let ha := (coherentNerveTriangleEndpoint_data b data).1
+  let hc := (coherentNerveTriangleEndpoint_data b data).2
+  let ce := (catInfinity.edgeEquiv.{u + 1} C₀ C₁).symm a
+  have hpath := tetraSidePrecomposePath_to_edge_at B t ht hx hy hz data.hEnd ha hc
+    (SSet.yonedaEquiv ce.val) he
+    (coherentNerveEdge_edgeEquiv_src a) (coherentNerveEdge_edgeEquiv_tgt a)
+  rw [coherentNerveEdgePoint_edgeEquiv] at hpath
+  change (tetraSidePrecomposePath B ≫
+      eqToHom (congrArg₂ (fun v w : catInfinitySimplicial.{u + 1} ↦ v ⟶[SSet.{u + 2}] w) hx hz)) ≫
+      catInfinity.homInclusion C₀ C₂ = _
+  rw [hpath, SSet.yonedaEquiv_symm_comp]
+  have hmap := enrichedCompositionEdge_id_map_homInclusion a
+    (edgeMapAt (coherentNerveTriangleEdge b t) (eqToHom data.hEnd) ha hc)
+  change SSet.yonedaEquiv.symm
+    ((enrichedCompositionEdge (Edge.id ((catInfinity.homVertexEquiv C₀ C₁).symm a))
+      (edgeMapAt (coherentNerveTriangleEdge b t) (eqToHom data.hEnd) ha hc)).map
+      (catInfinity.homInclusion C₀ C₂)).edge = _
+  rw [hmap]
+  apply SSet.yonedaEquiv.injective
+  simp only [Equiv.apply_symm_apply]
+  rw [coherentNerveTriangleFunctorEdge_eq_edgeMapAt b hf hg hh t data]
+  change (funSpacePrecomposeEdge a
+      (((edgeMapAt (coherentNerveTriangleEdge b t) (eqToHom data.hEnd) ha hc).map
+        (catInfinity.homInclusion C₁ C₂)).ofEq _ _)).edge =
+    (funSpacePrecomposeEdge a
+      (((edgeMapAt (coherentNerveTriangleEdge b t) (eqToHom data.hEnd)
+        (coherentNerveTriangleEndpoint_data b data).1
+        (coherentNerveTriangleEndpoint_data b data).2).map
+          (catInfinity.homInclusion C₁ C₂)).ofEq _ _)).edge
+  rw [funSpacePrecomposeEdge_edge]
+  rfl
+
+set_option maxHeartbeats 800000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- A tetrahedral postcomposition side is the postcomposition of the coherent functor-space edge
+of its triangular face. -/
+theorem tetraSidePostcomposePath_to_funSpacePostcomposeEdge
+    {C₀ C₁ C₂ CM : SmallQuasicategory.{u + 1}}
+    {f : C₀.1 ⟶ CM.1} {g : CM.1 ⟶ C₁.1} {h : C₀.1 ⟶ C₁.1}
+    (B : (∂Δ[3] : SSet.{u + 2}) ⟶ largeCatInfinity.{u})
+    (b : (∂Δ[2] : SSet.{u + 2}) ⟶ largeCatInfinity.{u})
+    (t : NerveFillers b) (ht : boundary.ι 3 ≫ B = t.val)
+    (hx : tetraVertex B 0 = C₀) (hy : tetraVertex B 2 = C₁) (hz : tetraVertex B 3 = C₂)
+    (data : @CoherentTriangleFunctorEdgeData C₀ CM C₁ f g h b)
+    (hf : boundary.ι 2 ≫ b = ((catInfinity.edgeEquiv.{u + 1} C₀ CM).symm f).val)
+    (hg : boundary.ι 0 ≫ b = ((catInfinity.edgeEquiv.{u + 1} CM C₁).symm g).val)
+    (hh : boundary.ι 1 ≫ b = ((catInfinity.edgeEquiv.{u + 1} C₀ C₁).symm h).val)
+    (a : C₁.1 ⟶ C₂.1)
+    (he : stdSimplex.δ (0 : Fin 3) ≫ boundary.ι 0 ≫ B =
+      SSet.yonedaEquiv.symm (SSet.yonedaEquiv ((catInfinity.edgeEquiv.{u + 1} C₁ C₂).symm a).val)) :
+    (tetraSidePostcomposePath B ≫
+        eqToHom (congrArg₂ (fun v w : catInfinitySimplicial.{u + 1} ↦ v ⟶[SSet.{u + 2}] w) hx hz)) ≫
+      catInfinity.homInclusion C₀ C₂ =
+    SSet.yonedaEquiv.symm (funSpacePostcomposeEdge a
+      (coherentNerveTriangleFunctorEdge b hf hg hh t data.hEnd data.hsrc data.htgt)).edge := by
+  let ha := (coherentNerveTriangleEndpoint_data b data).1
+  let hc := (coherentNerveTriangleEndpoint_data b data).2
+  let ce := (catInfinity.edgeEquiv.{u + 1} C₁ C₂).symm a
+  have hpath := tetraSidePostcomposePath_to_edge_at B t ht hx hy hz data.hEnd ha hc
+    (SSet.yonedaEquiv ce.val) he
+    (coherentNerveEdge_edgeEquiv_src a) (coherentNerveEdge_edgeEquiv_tgt a)
+  rw [coherentNerveEdgePoint_edgeEquiv] at hpath
+  change (tetraSidePostcomposePath B ≫
+      eqToHom (congrArg₂ (fun v w : catInfinitySimplicial.{u + 1} ↦ v ⟶[SSet.{u + 2}] w) hx hz)) ≫
+      catInfinity.homInclusion C₀ C₂ = _
+  rw [hpath, SSet.yonedaEquiv_symm_comp]
+  have hmap := enrichedCompositionEdge_map_homInclusion_id a
+    (edgeMapAt (coherentNerveTriangleEdge b t) (eqToHom data.hEnd) ha hc)
+  change SSet.yonedaEquiv.symm
+    ((enrichedCompositionEdge
+      (edgeMapAt (coherentNerveTriangleEdge b t) (eqToHom data.hEnd) ha hc)
+      (Edge.id ((catInfinity.homVertexEquiv C₁ C₂).symm a))).map
+      (catInfinity.homInclusion C₀ C₂)).edge = _
+  rw [hmap]
+  apply SSet.yonedaEquiv.injective
+  simp only [Equiv.apply_symm_apply]
+  rw [coherentNerveTriangleFunctorEdge_eq_edgeMapAt b hf hg hh t data]
+  change (funSpacePostcomposeEdge a
+      (((edgeMapAt (coherentNerveTriangleEdge b t) (eqToHom data.hEnd) ha hc).map
+        (catInfinity.homInclusion C₀ C₁)).ofEq _ _)).edge =
+    (funSpacePostcomposeEdge a
+      (((edgeMapAt (coherentNerveTriangleEdge b t) (eqToHom data.hEnd)
+        (coherentNerveTriangleEndpoint_data b data).1
+        (coherentNerveTriangleEndpoint_data b data).2).map
+          (catInfinity.homInclusion C₀ C₁)).ofEq _ _)).edge
+  rw [funSpacePostcomposeEdge_edge]
+  rfl
+
 set_option linter.style.haveILetI false in
 set_option backward.isDefEq.respectTransparency false in
 /-- The four sides of an actual tetrahedron in `largeCatInfinity`, mapped to one functor space,

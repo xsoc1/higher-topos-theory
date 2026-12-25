@@ -1540,6 +1540,26 @@ example : List Lean.Name :=
     ``HigherToposTheory.ProperGeometricMorphisms.coherentNerveTriangleFunctorEdge_eq_edgeMapAt,
     ``HigherToposTheory.ProperGeometricMorphisms.prismTetrahedron_zero_side_one_zero,
     ``HigherToposTheory.ProperGeometricMorphisms.prismTetrahedron_two_side_zero_zero]
+-- Tetrahedron whiskering transfer and functor-space composition API
+example : List Lean.Name :=
+  [``HigherToposTheory.coherentNerveEdgePoint,
+    ``HigherToposTheory.coherentNerveEdgePoint_eq_coherentNerveEdgeEquiv,
+    ``HigherToposTheory.tetraSidePrecomposePath_to_edge_at,
+    ``HigherToposTheory.tetraSidePostcomposePath_to_edge_at,
+    ``HigherToposTheory.ProperGeometricMorphisms.coherentNerveEdgePoint_edgeEquiv,
+    ``HigherToposTheory.ProperGeometricMorphisms.coherentNerveEdge_edgeEquiv_src,
+    ``HigherToposTheory.ProperGeometricMorphisms.coherentNerveEdge_edgeEquiv_tgt,
+    ``HigherToposTheory.ProperGeometricMorphisms.funSpacePrecomposeEdge_edge,
+    ``HigherToposTheory.ProperGeometricMorphisms.funSpacePostcompose,
+    ``HigherToposTheory.ProperGeometricMorphisms.funSpacePostcompose_vertex,
+    ``HigherToposTheory.ProperGeometricMorphisms.funSpacePostcomposeEdge,
+    ``HigherToposTheory.ProperGeometricMorphisms.funSpacePostcomposeEdge_edge,
+    ``HigherToposTheory.ProperGeometricMorphisms.enrichedCompositionEdge_id_map_homInclusion,
+    ``HigherToposTheory.ProperGeometricMorphisms.enrichedCompositionEdge_map_homInclusion_id,
+    ``HigherToposTheory.ProperGeometricMorphisms.tetraSidePrecomposePath_to_funSpacePrecomposeEdge,
+    ``HigherToposTheory.ProperGeometricMorphisms.tetraSidePostcomposePath_to_funSpacePostcomposeEdge,
+    ``HigherToposTheory.ProperGeometricMorphisms.prismTetrahedron_zero_side_zero_one]
+
 -- Prism tetrahedron face API
 example : List Lean.Name :=
   [``HigherToposTheory.tetraVertex,

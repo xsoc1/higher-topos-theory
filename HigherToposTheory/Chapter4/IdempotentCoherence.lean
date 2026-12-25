@@ -3,6 +3,7 @@ module
 public import HigherToposTheory.Chapter1.FullSubcategory
 public import HigherToposTheory.Chapter1.FundamentalGroupoidComparison
 public import HigherToposTheory.Chapter1.SimplicialNerve
+public import HigherToposTheory.Chapter2.CoherentNerveEdge
 public import HigherToposTheory.Chapter4.RetractInnerAnodyne
 public import HigherToposTheory.Chapter4.CoherentNerveUnitEquivalence
 public import HigherToposTheory.Chapter4.InfinityColimitComparison
@@ -2503,6 +2504,14 @@ theorem coherentNerveTrianglePrism_tetrahedron_commutes {D : SmallSimplicialCate
   lift (tetraTrianglePath B 3) (edgePath 1 2 (by decide) ≫ tetraFaceMap B 0 1 2) ≫
     eComp SSet.{u} (tetraVertex B 0) (tetraVertex B 2) (tetraVertex B 3)
 
+/-- The edge of a tetrahedral face, regarded as a path in the corresponding Hom object. -/
+private def tetraFaceEdgePath {D : SmallSimplicialCategory.{u}}
+    (B : (∂Δ[3] : SSet.{u}) ⟶ simplicialNerveFunctor.obj D) (i : Fin 4)
+    (j k : Fin 3) (hjk : j ≤ k) :
+    (Δ[1] : SSet.{u}) ⟶
+      (tetraVertex B (i.succAbove j) ⟶[SSet.{u}] tetraVertex B (i.succAbove k)) :=
+  edgePath j k hjk ≫ tetraFaceMap B i j k
+
 set_option backward.isDefEq.respectTransparency false in
 private theorem tetraTrianglePath_degenerate {D : SmallSimplicialCategory.{u}}
     (B : (∂Δ[3] : SSet.{u}) ⟶ simplicialNerveFunctor.obj D) (i : Fin 4)
@@ -3365,6 +3374,61 @@ private def coherentNerveMorphismPoint {D : SmallSimplicialCategory.{u}} {x y : 
     (congrArg₂ (fun v w : D ↦ v ⟶[SSet.{u}] w) h₀ h₁)).app (op ⦋0⦌)
     (nerveEquiv.symm (endpoint (0 : Fin 2) 1 (by decide)))
 
+/-- The mapping-space point represented by a coherent-nerve edge with prescribed endpoints. -/
+@[no_expose] def coherentNerveEdgePoint {D : SmallSimplicialCategory.{u}} {x y : D}
+    (e : (simplicialNerveFunctor.obj D) _⦋1⦌)
+    (h₀ : e.obj ⟨ULift.up 0⟩ = x) (h₁ : e.obj ⟨ULift.up 1⟩ = y) :
+    (x ⟶[SSet.{u}] y) _⦋0⦌ :=
+  (e.map ⟨ULift.up 0⟩ ⟨ULift.up 1⟩ ≫ eqToHom
+    (congrArg₂ (fun v w : D ↦ v ⟶[SSet.{u}] w) h₀ h₁)).app (op ⦋0⦌)
+    (nerveEquiv.symm (thickeningEndpointPath _ _ (by decide)))
+
+private theorem coherentNerveEdgePoint_eq {D : SmallSimplicialCategory.{u}} {x y : D}
+    (e : (simplicialNerveFunctor.obj D) _⦋1⦌)
+    (h₀ : e.obj (node 0) = x) (h₁ : e.obj (node 1) = y) :
+    coherentNerveEdgePoint e h₀ h₁ = coherentNerveMorphismPoint e h₀ h₁ := by
+  unfold coherentNerveEdgePoint coherentNerveMorphismPoint
+  congr 2
+
+set_option linter.style.haveILetI false in
+/-- The public edge point agrees with the standard coherent-nerve edge equivalence. -/
+theorem coherentNerveEdgePoint_eq_coherentNerveEdgeEquiv
+    {D : SmallSimplicialCategory.{u}} {x y : D}
+    (e : (simplicialNerveFunctor.obj D) _⦋1⦌)
+    (h₀ : e.obj ⟨ULift.up 0⟩ = x) (h₁ : e.obj ⟨ULift.up 1⟩ = y) :
+    coherentNerveEdgePoint e h₀ h₁ =
+      coherentNerveEdgeEquiv x y ⟨SSet.yonedaEquiv.symm e,
+        (coherentNerveEdge_source (SSet.yonedaEquiv.symm e)).trans h₀,
+        (coherentNerveEdge_target (SSet.yonedaEquiv.symm e)).trans h₁⟩ := by
+  let ce : CoherentNerveEdge x y := ⟨SSet.yonedaEquiv.symm e,
+    (coherentNerveEdge_source (SSet.yonedaEquiv.symm e)).trans h₀,
+    (coherentNerveEdge_target (SSet.yonedaEquiv.symm e)).trans h₁⟩
+  let F : (coherentIntervalSource ⟶[SSet.{u}] coherentIntervalTarget) ⟶
+      (x ⟶[SSet.{u}] y) := RightMappingComparison.homMap e h₀ h₁
+  let q : 𝟙_ SSet.{u} ⟶ (coherentIntervalSource ⟶[SSet.{u}] coherentIntervalTarget) :=
+    coherentIntervalPathIso.hom
+  have h : coherentNerveEdgeEquiv x y ce = SSet.unitHomEquiv _ (q ≫ F) := by
+    rw [coherentNerveEdgeEquiv_apply]
+    dsimp [q, F, ce]
+    simp only [SSet.yonedaEquiv.apply_symm_apply]
+  change coherentNerveEdgePoint e h₀ h₁ = coherentNerveEdgeEquiv x y ce
+  rw [h]
+  change F.app (op ⦋0⦌) (nerveEquiv.symm (thickeningEndpointPath _ _ (by decide))) =
+    SSet.unitHomEquiv _ (q ≫ F)
+  change F.app (op ⦋0⦌) (nerveEquiv.symm (thickeningEndpointPath _ _ (by decide))) =
+    (q ≫ F).app (op ⦋0⦌) PUnit.unit
+  rw [NatTrans.comp_app]
+  letI : Subsingleton (SimplicialThickening.Path coherentIntervalSource.as coherentIntervalTarget.as) :=
+    SimplicialThickening.Path.subsingleton_of_forall_not_lt fun ⟨i⟩ h₀ h₁ ↦ by
+      exact (show ∀ i : Fin 2, 0 < i → ¬ i < 1 by decide) i h₀ h₁
+  have hq : (SSet.unitHomEquiv _).symm
+      (nerveEquiv.symm (thickeningEndpointPath _ _ (by decide))) = q :=
+    SimplicialThickening.hom_ext_of_subsingleton _ _
+  change F.app (op ⦋0⦌) (nerveEquiv.symm (thickeningEndpointPath _ _ (by decide))) =
+    F.app (op ⦋0⦌) (q.app (op ⦋0⦌) PUnit.unit)
+  rw [← hq]
+  rfl
+
 set_option backward.isDefEq.respectTransparency false in
 private theorem triangleBoundaryEdgePoint_eq {D : SmallSimplicialCategory.{u}}
     (b : (∂Δ[2] : SSet.{u}) ⟶ simplicialNerveFunctor.obj D) (i : Fin 3) :
@@ -3897,6 +3961,80 @@ private theorem transport_lift_eComp {D : SmallSimplicialCategory.{u}} {K : SSet
         eComp SSet.{u} x' y' z' := by
   subst x' y' z'
   simp only [eqToHom_refl, Category.comp_id]
+
+set_option maxHeartbeats 800000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- Transport the precomposition whiskering side of a tetrahedron to the enriched composition
+of a prescribed face edge and the coherent edge of a triangular face. -/
+theorem tetraSidePrecomposePath_to_edge_at {D : SmallSimplicialCategory.{u}}
+    (B : (∂Δ[3] : SSet.{u}) ⟶ simplicialNerveFunctor.obj D)
+    {b : (∂Δ[2] : SSet.{u}) ⟶ simplicialNerveFunctor.obj D}
+    (t : NerveFillers b) (ht : boundary.ι 0 ≫ B = t.val)
+    {x y z : D} (hx : tetraVertex B 0 = x) (hy : tetraVertex B 1 = y)
+    (hz : tetraVertex B 3 = z) (hm : endpointHom b = (y ⟶[SSet.{u}] z))
+    {a c : (y ⟶[SSet.{u}] z) _⦋0⦌}
+    (ha : (eqToHom hm).app (op ⦋0⦌) (coherentNerveTriangleEndpoint b 1) = a)
+    (hc : (eqToHom hm).app (op ⦋0⦌) (coherentNerveTriangleEndpoint b 0) = c)
+    (e : (simplicialNerveFunctor.obj D) _⦋1⦌)
+    (he : stdSimplex.δ (2 : Fin 3) ≫ boundary.ι 3 ≫ B = SSet.yonedaEquiv.symm e)
+    (h₀ : e.obj ⟨ULift.up 0⟩ = x) (h₁ : e.obj ⟨ULift.up 1⟩ = y) :
+    tetraSidePrecomposePath B ≫
+        eqToHom (congrArg₂ (fun v w : D ↦ v ⟶[SSet.{u}] w) hx hz) =
+      SSet.yonedaEquiv.symm (enrichedCompositionEdge
+        (Edge.id (coherentNerveEdgePoint e h₀ h₁))
+        (edgeMapAt (coherentNerveTriangleEdge b t) (eqToHom hm) ha hc)).edge := by
+  have hp : SSet.yonedaEquiv (stdSimplex.δ 2 ≫ boundary.ι 3 ≫ B) = e := by
+    rw [he]
+    exact SSet.yonedaEquiv.apply_symm_apply e
+  have he' : (tetraFaceEdgePath B 3 0 1 (by decide)) ≫
+        eqToHom (congrArg₂ (fun v w : D ↦ v ⟶[SSet.{u}] w) hx hy) =
+      SSet.yonedaEquiv.symm (Edge.id (coherentNerveEdgePoint e h₀ h₁)).edge := by
+    rw [coherentNerveEdgePoint_eq]
+    exact tetraFaceEdge_const_at B 3 2 hx hy e hp h₀ h₁
+  change (lift (tetraFaceEdgePath B 3 0 1 (by decide)) (tetraTrianglePath B 0) ≫
+      eComp SSet.{u} (tetraVertex B 0) (tetraVertex B 1) (tetraVertex B 3)) ≫
+      eqToHom (congrArg₂ (fun v w : D ↦ v ⟶[SSet.{u}] w) hx hz) = _
+  rw [transport_lift_eComp hx hy hz, he']
+  have hpath := tetraTrianglePath_to_edge_at B 0 t ht hy hz hm ha hc
+  rw [hpath]
+  exact lift_enrichedCompositionEdge (Edge.id (coherentNerveEdgePoint e h₀ h₁)) _
+
+set_option maxHeartbeats 800000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- Transport the postcomposition whiskering side of a tetrahedron to the enriched composition
+of the coherent edge of a triangular face and a prescribed face edge. -/
+theorem tetraSidePostcomposePath_to_edge_at {D : SmallSimplicialCategory.{u}}
+    (B : (∂Δ[3] : SSet.{u}) ⟶ simplicialNerveFunctor.obj D)
+    {b : (∂Δ[2] : SSet.{u}) ⟶ simplicialNerveFunctor.obj D}
+    (t : NerveFillers b) (ht : boundary.ι 3 ≫ B = t.val)
+    {x y z : D} (hx : tetraVertex B 0 = x) (hy : tetraVertex B 2 = y)
+    (hz : tetraVertex B 3 = z) (hm : endpointHom b = (x ⟶[SSet.{u}] y))
+    {a c : (x ⟶[SSet.{u}] y) _⦋0⦌}
+    (ha : (eqToHom hm).app (op ⦋0⦌) (coherentNerveTriangleEndpoint b 1) = a)
+    (hc : (eqToHom hm).app (op ⦋0⦌) (coherentNerveTriangleEndpoint b 0) = c)
+    (e : (simplicialNerveFunctor.obj D) _⦋1⦌)
+    (he : stdSimplex.δ (0 : Fin 3) ≫ boundary.ι 0 ≫ B = SSet.yonedaEquiv.symm e)
+    (h₀ : e.obj ⟨ULift.up 0⟩ = y) (h₁ : e.obj ⟨ULift.up 1⟩ = z) :
+    tetraSidePostcomposePath B ≫
+        eqToHom (congrArg₂ (fun v w : D ↦ v ⟶[SSet.{u}] w) hx hz) =
+      SSet.yonedaEquiv.symm (enrichedCompositionEdge
+        (edgeMapAt (coherentNerveTriangleEdge b t) (eqToHom hm) ha hc)
+        (Edge.id (coherentNerveEdgePoint e h₀ h₁))).edge := by
+  have hp : SSet.yonedaEquiv (stdSimplex.δ 0 ≫ boundary.ι 0 ≫ B) = e := by
+    rw [he]
+    exact SSet.yonedaEquiv.apply_symm_apply e
+  have he' : (tetraFaceEdgePath B 0 1 2 (by decide)) ≫
+        eqToHom (congrArg₂ (fun v w : D ↦ v ⟶[SSet.{u}] w) hy hz) =
+      SSet.yonedaEquiv.symm (Edge.id (coherentNerveEdgePoint e h₀ h₁)).edge := by
+    rw [coherentNerveEdgePoint_eq]
+    exact tetraFaceEdge_const_at B 0 0 hy hz e hp h₀ h₁
+  change (lift (tetraTrianglePath B 3) (tetraFaceEdgePath B 0 1 2 (by decide)) ≫
+      eComp SSet.{u} (tetraVertex B 0) (tetraVertex B 2) (tetraVertex B 3)) ≫
+      eqToHom (congrArg₂ (fun v w : D ↦ v ⟶[SSet.{u}] w) hx hz) = _
+  rw [transport_lift_eComp hx hy hz, he']
+  have hpath := tetraTrianglePath_to_edge_at B 3 t ht hx hy hm ha hc
+  rw [hpath]
+  exact lift_enrichedCompositionEdge _ (Edge.id (coherentNerveEdgePoint e h₀ h₁))
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem exists_tetrahedron_iff_prescribed_triangle_classes
