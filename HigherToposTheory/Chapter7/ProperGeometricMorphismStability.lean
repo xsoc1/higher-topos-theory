@@ -2091,6 +2091,35 @@ theorem prismTetrahedron_zero_canonicalComparison_one_zero :
   exact S.canonicalComparison₀₁_transport_eq_of_side₁₀ hx hz
     (squareUpperCoherentEdge (prismOuterSquare P))
     (squareUpperCoherentEdge_isIso (prismOuterSquare P)) hf₀ hf₁ htransfer
+set_option maxHeartbeats 800000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The third canonical comparison of the last prism tetrahedron, transported to the outer
+square's endpoints, is the outer lower comparison. -/
+theorem prismTetrahedron_two_canonicalComparison_zero_zero :
+    let B := (boundary 3).ι ≫ prismTetrahedronLarge P 2
+    let S := TetrahedronFunctorSpaceSquare.ofTetrahedron (prismTetrahedronLarge P 2)
+    ∀ (hx : tetraCat B 0 = squareCornerCat (prismOuterSquare P) 0 0)
+      (hz : tetraCat B 3 = squareCornerCat (prismOuterSquare P) 1 1)
+      (hf₀ : TetrahedronFunctorSpaceSquare.transportFunctor hx hz (tetraSquareFunctor₀ B) =
+        squareDiagonal (prismOuterSquare P))
+      (hf₂ : TetrahedronFunctorSpaceSquare.transportFunctor hx hz (tetraSquareFunctor₂ B) =
+        squareLeft (prismOuterSquare P) ≫ squareBottom (prismOuterSquare P)),
+    TetrahedronFunctorSpaceSquare.transportHomotopyCategoryIsoOfEq hf₀ hf₂
+      (TetrahedronFunctorSpaceSquare.transportHomotopyCategoryIso hx hz
+        S.canonicalComparison₀₂) = squareLowerComparison (prismOuterSquare P) := by
+  dsimp only
+  intro hx hz hf₀ hf₂
+  let B := (boundary 3).ι ≫ prismTetrahedronLarge P 2
+  let S := TetrahedronFunctorSpaceSquare.ofTetrahedron (prismTetrahedronLarge P 2)
+  have htransfer := prismTetrahedron_two_side_zero_zero P
+  change (coherentNerveTetrahedronSide B 0 0 ≫
+      eqToHom (congrArg₂
+        (fun v w : catInfinitySimplicial.{u + 1} ↦ v ⟶[SSet.{u + 2}] w) hx hz)) ≫
+      catInfinity.homInclusion (squareCornerCat (prismOuterSquare P) 0 0)
+        (squareCornerCat (prismOuterSquare P) 1 1) = _ at htransfer
+  exact S.canonicalComparison₀₂_transport_eq_of_side₀₀ hx hz
+    (squareLowerCoherentEdge (prismOuterSquare P))
+    (squareLowerCoherentEdge_isIso (prismOuterSquare P)) hf₀ hf₂ htransfer
 end PrismFaces
 
 section Transport
