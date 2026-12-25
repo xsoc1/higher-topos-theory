@@ -1677,6 +1677,62 @@ theorem tetraSidePostcomposePath_to_funSpacePostcomposeEdge
   rw [funSpacePostcomposeEdge_edge]
   rfl
 
+/-- The canonical functor-space edge attached to an actual coherent-nerve triangle. -/
+@[expose] def coherentNerveTriangleFunctorSpaceEdge
+    (τ : (Δ[2] : SSet.{u + 2}) ⟶ largeCatInfinity.{u}) :
+    Edge (funSpaceVertex (boundaryObj ((boundary 2).ι ≫ τ) 0)
+        (boundaryObj ((boundary 2).ι ≫ τ) 2)
+        (catInfinity.homVertexEquiv (boundaryObj ((boundary 2).ι ≫ τ) 0)
+          (boundaryObj ((boundary 2).ι ≫ τ) 2)
+          (coherentNerveTriangleEndpoint ((boundary 2).ι ≫ τ) 1)))
+      (funSpaceVertex (boundaryObj ((boundary 2).ι ≫ τ) 0)
+        (boundaryObj ((boundary 2).ι ≫ τ) 2)
+        (catInfinity.homVertexEquiv (boundaryObj ((boundary 2).ι ≫ τ) 0)
+          (boundaryObj ((boundary 2).ι ≫ τ) 2)
+          (coherentNerveTriangleEndpoint ((boundary 2).ι ≫ τ) 0))) := by
+  let b := (boundary 2).ι ≫ τ
+  let t : NerveFillers b := ⟨τ, rfl⟩
+  let C₀ := boundaryObj b 0
+  let C₂ := boundaryObj b 2
+  let e := coherentNerveTriangleEdge b t
+  have hEnd : endpointHom b = (C₀ ⟶[SSet.{u + 2}] C₂) := rfl
+  exact (e.map ((eqToHom hEnd) ≫ catInfinity.homInclusion C₀ C₂)).ofEq
+    (catInfinity.homInclusion_app_vertex (coherentNerveTriangleEndpoint b 1))
+    (catInfinity.homInclusion_app_vertex (coherentNerveTriangleEndpoint b 0))
+
+/-- The canonical functor-space edge of a coherent-nerve triangle is invertible. -/
+theorem coherentNerveTriangleFunctorSpaceEdge_isIso
+    (τ : (Δ[2] : SSet.{u + 2}) ⟶ largeCatInfinity.{u}) :
+    IsIso (homMk (coherentNerveTriangleFunctorSpaceEdge τ)) := by
+  let b := (boundary 2).ι ≫ τ
+  let t : NerveFillers b := ⟨τ, rfl⟩
+  let C₀ := boundaryObj b 0
+  let C₂ := boundaryObj b 2
+  let e := coherentNerveTriangleEdge b t
+  apply (catInfinity.edge_mem_range_homInclusion_iff C₀ C₂
+    (coherentNerveTriangleFunctorSpaceEdge τ)).1
+  refine ⟨e.edge, ?_⟩
+  rfl
+
+/-- The canonical comparison isomorphism attached to an actual coherent-nerve triangle. -/
+@[expose] def coherentNerveTriangleComparison
+    (τ : (Δ[2] : SSet.{u + 2}) ⟶ largeCatInfinity.{u}) :
+    mapHomotopyCategory (catInfinity.homVertexEquiv
+      (boundaryObj ((boundary 2).ι ≫ τ) 0) (boundaryObj ((boundary 2).ι ≫ τ) 2)
+      (coherentNerveTriangleEndpoint ((boundary 2).ι ≫ τ) 1)) ≅
+    mapHomotopyCategory (catInfinity.homVertexEquiv
+      (boundaryObj ((boundary 2).ι ≫ τ) 0) (boundaryObj ((boundary 2).ι ≫ τ) 2)
+      (coherentNerveTriangleEndpoint ((boundary 2).ι ≫ τ) 0)) :=
+  natIsoOfFunSpaceEdge (coherentNerveTriangleFunctorSpaceEdge τ)
+    (coherentNerveTriangleFunctorSpaceEdge_isIso τ)
+
+/-- The canonical triangle comparison depends only on the underlying 2-simplex. -/
+theorem coherentNerveTriangleComparison_eq_of_eq
+    {τ τ' : (Δ[2] : SSet.{u + 2}) ⟶ largeCatInfinity.{u}} (h : τ = τ') :
+    h ▸ coherentNerveTriangleComparison τ = coherentNerveTriangleComparison τ' := by
+  cases h
+  rfl
+
 set_option linter.style.haveILetI false in
 set_option backward.isDefEq.respectTransparency false in
 /-- The four sides of an actual tetrahedron in `largeCatInfinity`, mapped to one functor space,

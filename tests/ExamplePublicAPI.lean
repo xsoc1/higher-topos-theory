@@ -1567,7 +1567,11 @@ example : List Lean.Name :=
     ``HigherToposTheory.ProperGeometricMorphisms.δ_one_prismTetrahedronSimplex_zero_eq_one,
     ``HigherToposTheory.ProperGeometricMorphisms.δ_two_prismTetrahedronSimplex_one_eq_two,
     ``HigherToposTheory.ProperGeometricMorphisms.δ_one_prismTetrahedronLarge_zero_eq_one,
-    ``HigherToposTheory.ProperGeometricMorphisms.δ_two_prismTetrahedronLarge_one_eq_two]
+    ``HigherToposTheory.ProperGeometricMorphisms.δ_two_prismTetrahedronLarge_one_eq_two,
+    ``HigherToposTheory.ProperGeometricMorphisms.coherentNerveTriangleFunctorSpaceEdge,
+    ``HigherToposTheory.ProperGeometricMorphisms.coherentNerveTriangleFunctorSpaceEdge_isIso,
+    ``HigherToposTheory.ProperGeometricMorphisms.coherentNerveTriangleComparison,
+    ``HigherToposTheory.ProperGeometricMorphisms.coherentNerveTriangleComparison_eq_of_eq]
 
 -- Prism tetrahedron face API
 example : List Lean.Name :=
