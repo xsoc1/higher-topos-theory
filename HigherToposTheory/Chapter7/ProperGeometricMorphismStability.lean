@@ -2120,6 +2120,102 @@ theorem prismTetrahedron_two_canonicalComparison_zero_zero :
   exact S.canonicalComparison₀₂_transport_eq_of_side₀₀ hx hz
     (squareLowerCoherentEdge (prismOuterSquare P))
     (squareLowerCoherentEdge_isIso (prismOuterSquare P)) hf₀ hf₂ htransfer
+set_option backward.isDefEq.respectTransparency false in
+/-- Vertex 0 of prism tetrahedron 0, identified with its shared square corner. -/
+theorem prismTetrahedron_zero_vertex_zero :
+    tetraCat ((boundary 3).ι ≫ prismTetrahedronLarge P 0) 0 = squareCornerCat (prismTopSquare P) 0 0 := by
+  let B := (boundary 3).ι ≫ prismTetrahedronLarge P 0
+  have h := tetraVertex_eq_of_boundaryObj_face
+    (C := squareCornerCat (prismTopSquare P) 0 0) B 3 0 (by
+      have hb : (boundary 2).ι ≫ boundary.ι 3 ≫ B = squareUpperBoundary (prismTopSquare P) := by
+        dsimp only [B]
+        rw [← Category.assoc (boundary.ι 3) (boundary 3).ι
+          (prismTetrahedronLarge P 0), boundary.ι_ι]
+        rw [δ_three_prismTetrahedronLarge_zero P]
+        rfl
+      rw [hb]
+      exact catInfinity.boundaryObj_eq _ (i := 2) (j := 0) (squareUpperBoundary_face_two (prismTopSquare P)))
+  simpa using h
+set_option backward.isDefEq.respectTransparency false in
+/-- Vertex 3 of prism tetrahedron 0, identified with its shared square corner. -/
+theorem prismTetrahedron_zero_vertex_three :
+    tetraCat ((boundary 3).ι ≫ prismTetrahedronLarge P 0) 3 = squareCornerCat (prismOuterSquare P) 1 1 := by
+  let B := (boundary 3).ι ≫ prismTetrahedronLarge P 0
+  have h := tetraVertex_eq_of_boundaryObj_face
+    (C := squareCornerCat (prismOuterSquare P) 1 1) B 0 2 (by
+      have hb : (boundary 2).ι ≫ boundary.ι 0 ≫ B = prismRightSideBoundary P := by
+        dsimp only [B]
+        rw [← Category.assoc (boundary.ι 0) (boundary 3).ι
+          (prismTetrahedronLarge P 0), boundary.ι_ι]
+        rw [δ_zero_prismTetrahedronLarge_zero P]
+        rfl
+      rw [hb]
+      exact catInfinity.boundaryObj_eq _ (i := 1) (j := 1) (prismRightSideBoundary_face_one P))
+  simpa using h
+set_option backward.isDefEq.respectTransparency false in
+/-- Vertex 0 of prism tetrahedron 1, identified with its shared square corner. -/
+theorem prismTetrahedron_one_vertex_zero :
+    tetraCat ((boundary 3).ι ≫ prismTetrahedronLarge P 1) 0 = squareCornerCat (prismTopSquare P) 0 0 := by
+  let B := (boundary 3).ι ≫ prismTetrahedronLarge P 1
+  have h := tetraVertex_eq_of_boundaryObj_face
+    (C := squareCornerCat (prismTopSquare P) 0 0) B 3 0 (by
+      have hb : (boundary 2).ι ≫ boundary.ι 3 ≫ B = squareLowerBoundary (prismTopSquare P) := by
+        dsimp only [B]
+        rw [← Category.assoc (boundary.ι 3) (boundary 3).ι
+          (prismTetrahedronLarge P 1), boundary.ι_ι]
+        rw [δ_three_prismTetrahedronLarge_one P]
+        rfl
+      rw [hb]
+      exact catInfinity.boundaryObj_eq _ (i := 2) (j := 0) (squareLowerBoundary_face_two (prismTopSquare P)))
+  simpa using h
+set_option backward.isDefEq.respectTransparency false in
+/-- Vertex 3 of prism tetrahedron 1, identified with its shared square corner. -/
+theorem prismTetrahedron_one_vertex_three :
+    tetraCat ((boundary 3).ι ≫ prismTetrahedronLarge P 1) 3 = squareCornerCat (prismBottomSquare P) 1 1 := by
+  let B := (boundary 3).ι ≫ prismTetrahedronLarge P 1
+  have h := tetraVertex_eq_of_boundaryObj_face
+    (C := squareCornerCat (prismBottomSquare P) 1 1) B 0 2 (by
+      have hb : (boundary 2).ι ≫ boundary.ι 0 ≫ B = squareUpperBoundary (prismBottomSquare P) := by
+        dsimp only [B]
+        rw [← Category.assoc (boundary.ι 0) (boundary 3).ι
+          (prismTetrahedronLarge P 1), boundary.ι_ι]
+        rw [δ_zero_prismTetrahedronLarge_one P]
+        rfl
+      rw [hb]
+      exact catInfinity.boundaryObj_eq _ (i := 0) (j := 1) (squareUpperBoundary_face_zero (prismBottomSquare P)))
+  simpa using h
+set_option backward.isDefEq.respectTransparency false in
+/-- Vertex 0 of prism tetrahedron 2, identified with its shared square corner. -/
+theorem prismTetrahedron_two_vertex_zero :
+    tetraCat ((boundary 3).ι ≫ prismTetrahedronLarge P 2) 0 = squareCornerCat (prismTopSquare P) 0 0 := by
+  let B := (boundary 3).ι ≫ prismTetrahedronLarge P 2
+  have h := tetraVertex_eq_of_boundaryObj_face
+    (C := squareCornerCat (prismTopSquare P) 0 0) B 3 0 (by
+      have hb : (boundary 2).ι ≫ boundary.ι 3 ≫ B = prismLeftSideBoundary P := by
+        dsimp only [B]
+        rw [← Category.assoc (boundary.ι 3) (boundary 3).ι
+          (prismTetrahedronLarge P 2), boundary.ι_ι]
+        rw [δ_three_prismTetrahedronLarge_two P]
+        rfl
+      rw [hb]
+      exact catInfinity.boundaryObj_eq _ (i := 2) (j := 0) (prismLeftSideBoundary_face_two P))
+  simpa using h
+set_option backward.isDefEq.respectTransparency false in
+/-- Vertex 3 of prism tetrahedron 2, identified with its shared square corner. -/
+theorem prismTetrahedron_two_vertex_three :
+    tetraCat ((boundary 3).ι ≫ prismTetrahedronLarge P 2) 3 = squareCornerCat (prismBottomSquare P) 1 1 := by
+  let B := (boundary 3).ι ≫ prismTetrahedronLarge P 2
+  have h := tetraVertex_eq_of_boundaryObj_face
+    (C := squareCornerCat (prismBottomSquare P) 1 1) B 0 2 (by
+      have hb : (boundary 2).ι ≫ boundary.ι 0 ≫ B = squareLowerBoundary (prismBottomSquare P) := by
+        dsimp only [B]
+        rw [← Category.assoc (boundary.ι 0) (boundary 3).ι
+          (prismTetrahedronLarge P 2), boundary.ι_ι]
+        rw [δ_zero_prismTetrahedronLarge_two P]
+        rfl
+      rw [hb]
+      exact catInfinity.boundaryObj_eq _ (i := 0) (j := 1) (squareLowerBoundary_face_zero (prismBottomSquare P)))
+  simpa using h
 set_option maxHeartbeats 800000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- A whiskering side of prism tetrahedron 0 identifies its canonical comparison. -/
