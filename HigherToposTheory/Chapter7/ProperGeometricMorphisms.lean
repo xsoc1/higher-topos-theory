@@ -1002,7 +1002,8 @@ private theorem funSpaceEdgeHomotopy_component_tgt {C D : SmallQuasicategory.{u 
   simpa only [Edge.tgt_eq] using h
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem homMk_eq_of_edge_eq {X : SSet.{u}} {x y x' y' : X _⦋0⦌}
+/-- Transporting the endpoints of an edge transports its homotopy-category morphism. -/
+theorem homMk_eq_of_edge_eq {X : SSet.{u}} {x y x' y' : X _⦋0⦌}
     (hx : x = x') (hy : y = y') (e : Edge x y) (e' : Edge x' y') (h : e.edge = e'.edge) :
     homMk e = eqToHom (congrArg HomotopyCategory.mk hx) ≫ homMk e' ≫
       eqToHom (congrArg HomotopyCategory.mk hy.symm) := by

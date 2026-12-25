@@ -1572,7 +1572,8 @@ example : List Lean.Name :=
     ``HigherToposTheory.ProperGeometricMorphisms.coherentNerveTriangleFunctorSpaceEdge,
     ``HigherToposTheory.ProperGeometricMorphisms.coherentNerveTriangleFunctorSpaceEdge_isIso,
     ``HigherToposTheory.ProperGeometricMorphisms.coherentNerveTriangleComparison,
-    ``HigherToposTheory.ProperGeometricMorphisms.coherentNerveTriangleComparison_eq_of_eq]
+    ``HigherToposTheory.ProperGeometricMorphisms.coherentNerveTriangleComparison_eq_of_eq,
+    `HigherToposTheory.ProperGeometricMorphisms.homMk_eq_of_edge_eq]
 
 -- Prism tetrahedron face API
 example : List Lean.Name :=
