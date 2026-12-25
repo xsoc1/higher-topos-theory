@@ -1695,7 +1695,22 @@ example : List Lean.Name :=
     ``HigherToposTheory.ProperGeometricMorphisms.TetrahedronFunctorSpaceSquare.canonicalComparison₀₂_transport_eq_of_side₀₀,
     ``HigherToposTheory.ProperGeometricMorphisms.TetrahedronFunctorSpaceSquare.canonicalComparison₂₃_transport_eq_of_side₁₁,
     ``HigherToposTheory.ProperGeometricMorphisms.prismTetrahedron_zero_canonicalComparison_one_zero,
-    ``HigherToposTheory.ProperGeometricMorphisms.prismTetrahedron_two_canonicalComparison_zero_zero]
+    ``HigherToposTheory.ProperGeometricMorphisms.prismTetrahedron_two_canonicalComparison_zero_zero,
+    ``HigherToposTheory.ProperGeometricMorphisms.funSpacePostcomposeEdge_isIso,
+    ``HigherToposTheory.ProperGeometricMorphisms.TetrahedronFunctorSpaceSquare.tetraSquareFunctor₀_transport_eq_of_side₀₀,
+    ``HigherToposTheory.ProperGeometricMorphisms.TetrahedronFunctorSpaceSquare.tetraSquareFunctor₁_transport_eq_of_side₀₁,
+    ``HigherToposTheory.ProperGeometricMorphisms.TetrahedronFunctorSpaceSquare.tetraSquareFunctor₂_transport_eq_of_side₁₁,
+    ``HigherToposTheory.ProperGeometricMorphisms.TetrahedronFunctorSpaceSquare.tetraSquareFunctor₃_transport_eq_of_side₁₁,
+    ``HigherToposTheory.ProperGeometricMorphisms.TetrahedronFunctorSpaceSquare.exists_canonicalComparison₀₁_transport_eq_of_side₁₀,
+    ``HigherToposTheory.ProperGeometricMorphisms.TetrahedronFunctorSpaceSquare.exists_canonicalComparison₁₃_transport_eq_of_side₀₁,
+    ``HigherToposTheory.ProperGeometricMorphisms.TetrahedronFunctorSpaceSquare.exists_canonicalComparison₀₂_transport_eq_of_side₀₀,
+    ``HigherToposTheory.ProperGeometricMorphisms.TetrahedronFunctorSpaceSquare.exists_canonicalComparison₂₃_transport_eq_of_side₁₁,
+    ``HigherToposTheory.ProperGeometricMorphisms.prismTetrahedron_zero_exists_comparison_zero_one,
+    ``HigherToposTheory.ProperGeometricMorphisms.prismTetrahedron_zero_exists_comparison_one_one,
+    ``HigherToposTheory.ProperGeometricMorphisms.prismTetrahedron_one_exists_comparison_zero_one,
+    ``HigherToposTheory.ProperGeometricMorphisms.prismTetrahedron_one_exists_comparison_one_one,
+    ``HigherToposTheory.ProperGeometricMorphisms.prismTetrahedron_two_exists_comparison_zero_one,
+    ``HigherToposTheory.ProperGeometricMorphisms.prismTetrahedron_two_exists_comparison_one_one]
 -- Prism corner transport and vertical comparison API
 example : List Lean.Name :=
   [``HigherToposTheory.ProperGeometricMorphisms.homotopyCategoryEqToHomIso,
