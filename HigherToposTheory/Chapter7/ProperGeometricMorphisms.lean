@@ -2636,6 +2636,118 @@ def transportHomotopyCategoryIsoOfEq {C D : SmallQuasicategory.{u + 1}}
     (I : mapHomotopyCategory f ≅ mapHomotopyCategory g) :
     mapHomotopyCategory f' ≅ mapHomotopyCategory g' :=
   hf ▸ hg ▸ I
+set_option maxHeartbeats 800000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- A face-`2` representative identifies the first canonical comparison after endpoint transport. -/
+theorem canonicalComparison₀₁_transport_eq_of_side₁₀
+    (S : TetrahedronFunctorSpaceSquare B)
+    {C₀ C₃ : SmallQuasicategory.{u + 1}}
+    (hx : tetraCat B 0 = C₀) (hz : tetraCat B 3 = C₃)
+    {f g : C₀.1 ⟶ C₃.1}
+    (e' : Edge (funSpaceVertex C₀ C₃ f) (funSpaceVertex C₀ C₃ g))
+    (he' : IsIso (homMk e'))
+    (hf₀ : transportFunctor hx hz (tetraSquareFunctor₀ B) = f)
+    (hf₁ : transportFunctor hx hz (tetraSquareFunctor₁ B) = g)
+    (h : (coherentNerveTetrahedronSide B 1 0 ≫ eqToHom (congrArg₂
+        (fun v w : catInfinitySimplicial.{u + 1} ↦ v ⟶[SSet.{u + 2}] w) hx hz)) ≫
+        catInfinity.homInclusion C₀ C₃ = SSet.yonedaEquiv.symm e'.edge) :
+    transportHomotopyCategoryIsoOfEq hf₀ hf₁
+      (transportHomotopyCategoryIso hx hz S.canonicalComparison₀₁) =
+      natIsoOfFunSpaceEdge e' he' := by
+  dsimp only [transportHomotopyCategoryIsoOfEq, transportHomotopyCategoryIso, transportFunctor]
+  cases hx
+  cases hz
+  have h' : coherentNerveTetrahedronSide B 1 0 ≫
+      catInfinity.homInclusion (tetraCat B 0) (tetraCat B 3) =
+      SSet.yonedaEquiv.symm e'.edge := by
+    simpa only [eqToHom_refl, Category.comp_id] using h
+  cases hf₀
+  cases hf₁
+  exact S.canonicalComparison₀₁_eq_of_side₁₀ e' he' h'
+set_option maxHeartbeats 800000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- A face-`0` representative identifies the second canonical comparison after endpoint transport. -/
+theorem canonicalComparison₁₃_transport_eq_of_side₀₁
+    (S : TetrahedronFunctorSpaceSquare B)
+    {C₀ C₃ : SmallQuasicategory.{u + 1}}
+    (hx : tetraCat B 0 = C₀) (hz : tetraCat B 3 = C₃)
+    {f g : C₀.1 ⟶ C₃.1}
+    (e' : Edge (funSpaceVertex C₀ C₃ f) (funSpaceVertex C₀ C₃ g))
+    (he' : IsIso (homMk e'))
+    (hf₀ : transportFunctor hx hz (tetraSquareFunctor₁ B) = f)
+    (hf₁ : transportFunctor hx hz (tetraSquareFunctor₃ B) = g)
+    (h : (coherentNerveTetrahedronSide B 0 1 ≫ eqToHom (congrArg₂
+        (fun v w : catInfinitySimplicial.{u + 1} ↦ v ⟶[SSet.{u + 2}] w) hx hz)) ≫
+        catInfinity.homInclusion C₀ C₃ = SSet.yonedaEquiv.symm e'.edge) :
+    transportHomotopyCategoryIsoOfEq hf₀ hf₁
+      (transportHomotopyCategoryIso hx hz S.canonicalComparison₁₃) =
+      natIsoOfFunSpaceEdge e' he' := by
+  dsimp only [transportHomotopyCategoryIsoOfEq, transportHomotopyCategoryIso, transportFunctor]
+  cases hx
+  cases hz
+  have h' : coherentNerveTetrahedronSide B 0 1 ≫
+      catInfinity.homInclusion (tetraCat B 0) (tetraCat B 3) =
+      SSet.yonedaEquiv.symm e'.edge := by
+    simpa only [eqToHom_refl, Category.comp_id] using h
+  cases hf₀
+  cases hf₁
+  exact S.canonicalComparison₁₃_eq_of_side₀₁ e' he' h'
+set_option maxHeartbeats 800000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- A face-`1` representative identifies the third canonical comparison after endpoint transport. -/
+theorem canonicalComparison₀₂_transport_eq_of_side₀₀
+    (S : TetrahedronFunctorSpaceSquare B)
+    {C₀ C₃ : SmallQuasicategory.{u + 1}}
+    (hx : tetraCat B 0 = C₀) (hz : tetraCat B 3 = C₃)
+    {f g : C₀.1 ⟶ C₃.1}
+    (e' : Edge (funSpaceVertex C₀ C₃ f) (funSpaceVertex C₀ C₃ g))
+    (he' : IsIso (homMk e'))
+    (hf₀ : transportFunctor hx hz (tetraSquareFunctor₀ B) = f)
+    (hf₁ : transportFunctor hx hz (tetraSquareFunctor₂ B) = g)
+    (h : (coherentNerveTetrahedronSide B 0 0 ≫ eqToHom (congrArg₂
+        (fun v w : catInfinitySimplicial.{u + 1} ↦ v ⟶[SSet.{u + 2}] w) hx hz)) ≫
+        catInfinity.homInclusion C₀ C₃ = SSet.yonedaEquiv.symm e'.edge) :
+    transportHomotopyCategoryIsoOfEq hf₀ hf₁
+      (transportHomotopyCategoryIso hx hz S.canonicalComparison₀₂) =
+      natIsoOfFunSpaceEdge e' he' := by
+  dsimp only [transportHomotopyCategoryIsoOfEq, transportHomotopyCategoryIso, transportFunctor]
+  cases hx
+  cases hz
+  have h' : coherentNerveTetrahedronSide B 0 0 ≫
+      catInfinity.homInclusion (tetraCat B 0) (tetraCat B 3) =
+      SSet.yonedaEquiv.symm e'.edge := by
+    simpa only [eqToHom_refl, Category.comp_id] using h
+  cases hf₀
+  cases hf₁
+  exact S.canonicalComparison₀₂_eq_of_side₀₀ e' he' h'
+set_option maxHeartbeats 800000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- A face-`3` representative identifies the fourth canonical comparison after endpoint transport. -/
+theorem canonicalComparison₂₃_transport_eq_of_side₁₁
+    (S : TetrahedronFunctorSpaceSquare B)
+    {C₀ C₃ : SmallQuasicategory.{u + 1}}
+    (hx : tetraCat B 0 = C₀) (hz : tetraCat B 3 = C₃)
+    {f g : C₀.1 ⟶ C₃.1}
+    (e' : Edge (funSpaceVertex C₀ C₃ f) (funSpaceVertex C₀ C₃ g))
+    (he' : IsIso (homMk e'))
+    (hf₀ : transportFunctor hx hz (tetraSquareFunctor₂ B) = f)
+    (hf₁ : transportFunctor hx hz (tetraSquareFunctor₃ B) = g)
+    (h : (coherentNerveTetrahedronSide B 1 1 ≫ eqToHom (congrArg₂
+        (fun v w : catInfinitySimplicial.{u + 1} ↦ v ⟶[SSet.{u + 2}] w) hx hz)) ≫
+        catInfinity.homInclusion C₀ C₃ = SSet.yonedaEquiv.symm e'.edge) :
+    transportHomotopyCategoryIsoOfEq hf₀ hf₁
+      (transportHomotopyCategoryIso hx hz S.canonicalComparison₂₃) =
+      natIsoOfFunSpaceEdge e' he' := by
+  dsimp only [transportHomotopyCategoryIsoOfEq, transportHomotopyCategoryIso, transportFunctor]
+  cases hx
+  cases hz
+  have h' : coherentNerveTetrahedronSide B 1 1 ≫
+      catInfinity.homInclusion (tetraCat B 0) (tetraCat B 3) =
+      SSet.yonedaEquiv.symm e'.edge := by
+    simpa only [eqToHom_refl, Category.comp_id] using h
+  cases hf₀
+  cases hf₁
+  exact S.canonicalComparison₂₃_eq_of_side₁₁ e' he' h'
 end TetrahedronFunctorSpaceSquare
 
 /-- If four composable natural isomorphisms have the same components as the comparison

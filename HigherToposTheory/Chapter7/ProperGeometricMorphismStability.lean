@@ -2062,6 +2062,35 @@ theorem prismTetrahedron_two_side_one_one :
     (prismLeftSideBoundary_face_two P) (prismLeftSideBoundary_face_zero P)
     (prismLeftSideBoundary_face_one P) (squareBottom (prismBottomSquare P)) he
 
+set_option maxHeartbeats 800000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The first canonical comparison of the first prism tetrahedron, transported to the outer
+square's endpoints, is the outer upper comparison. -/
+theorem prismTetrahedron_zero_canonicalComparison_one_zero :
+    let B := (boundary 3).ι ≫ prismTetrahedronLarge P 0
+    let S := TetrahedronFunctorSpaceSquare.ofTetrahedron (prismTetrahedronLarge P 0)
+    ∀ (hx : tetraCat B 0 = squareCornerCat (prismOuterSquare P) 0 0)
+      (hz : tetraCat B 3 = squareCornerCat (prismOuterSquare P) 1 1)
+      (hf₀ : TetrahedronFunctorSpaceSquare.transportFunctor hx hz (tetraSquareFunctor₀ B) =
+        squareDiagonal (prismOuterSquare P))
+      (hf₁ : TetrahedronFunctorSpaceSquare.transportFunctor hx hz (tetraSquareFunctor₁ B) =
+        squareTop (prismOuterSquare P) ≫ squareRight (prismOuterSquare P)),
+    TetrahedronFunctorSpaceSquare.transportHomotopyCategoryIsoOfEq hf₀ hf₁
+      (TetrahedronFunctorSpaceSquare.transportHomotopyCategoryIso hx hz
+        S.canonicalComparison₀₁) = squareUpperComparison (prismOuterSquare P) := by
+  dsimp only
+  intro hx hz hf₀ hf₁
+  let B := (boundary 3).ι ≫ prismTetrahedronLarge P 0
+  let S := TetrahedronFunctorSpaceSquare.ofTetrahedron (prismTetrahedronLarge P 0)
+  have htransfer := prismTetrahedron_zero_side_one_zero P
+  change (coherentNerveTetrahedronSide B 1 0 ≫
+      eqToHom (congrArg₂
+        (fun v w : catInfinitySimplicial.{u + 1} ↦ v ⟶[SSet.{u + 2}] w) hx hz)) ≫
+      catInfinity.homInclusion (squareCornerCat (prismOuterSquare P) 0 0)
+        (squareCornerCat (prismOuterSquare P) 1 1) = _ at htransfer
+  exact S.canonicalComparison₀₁_transport_eq_of_side₁₀ hx hz
+    (squareUpperCoherentEdge (prismOuterSquare P))
+    (squareUpperCoherentEdge_isIso (prismOuterSquare P)) hf₀ hf₁ htransfer
 end PrismFaces
 
 section Transport
