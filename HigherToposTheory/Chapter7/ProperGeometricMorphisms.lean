@@ -587,6 +587,14 @@ abbrev funSpaceVertex (C D : SmallQuasicategory.{u + 1}) (f : C.1 ⟶ D.1) :
   SSet.unitHomEquiv (catInfinity.funSpace C D)
     (curry' ((SSet.uliftFunctor.{u + 2, u + 1}).map f))
 
+/-- The vertex representing a functor in a functor space determines the functor. -/
+theorem funSpaceVertex_injective {C D : SmallQuasicategory.{u + 1}} {f g : C.1 ⟶ D.1}
+    (h : funSpaceVertex C D f = funSpaceVertex C D g) : f = g := by
+  apply (catInfinity.homVertexEquiv C D).symm.injective
+  apply (mono_iff_injective _).1 ((NatTrans.mono_iff_mono_app _).1
+    (inferInstance : Mono (catInfinity.homInclusion C D)) (op ⦋0⦌))
+  rw [catInfinity.homInclusion_app_vertex, catInfinity.homInclusion_app_vertex]
+  simpa only [Equiv.apply_symm_apply] using h
 /-- Precomposition with a functor induces a map of functor spaces. -/
 @[expose] def funSpacePrecompose {C0 C1 D : SmallQuasicategory.{u + 1}} (a : C0.1 ⟶ C1.1) :
     catInfinity.funSpace C1 D ⟶ catInfinity.funSpace C0 D :=
@@ -1348,6 +1356,33 @@ theorem tetraEndpointHom (B : (∂Δ[3] : SSet.{u + 2}) ⟶ largeCatInfinity.{u}
     endpointHom B = (tetraCat B 0 ⟶[SSet.{u + 2}] tetraCat B 3) := by
   rfl
 
+/-- The first corner functor of a tetrahedron, read from its face `2` source. -/
+def tetraSquareFunctor₀ (B : (∂Δ[3] : SSet.{u + 2}) ⟶ largeCatInfinity.{u}) :
+    (tetraCat B 0).1 ⟶ (tetraCat B 3).1 :=
+  catInfinity.homVertexEquiv (tetraCat B 0) (tetraCat B 3)
+    ((endpointHom B).δ (n := 0) (1 : Fin 2)
+      (SSet.yonedaEquiv (coherentNerveTetrahedronSide B 1 0)))
+
+/-- The second corner functor of a tetrahedron, read from its face `2` target. -/
+def tetraSquareFunctor₁ (B : (∂Δ[3] : SSet.{u + 2}) ⟶ largeCatInfinity.{u}) :
+    (tetraCat B 0).1 ⟶ (tetraCat B 3).1 :=
+  catInfinity.homVertexEquiv (tetraCat B 0) (tetraCat B 3)
+    ((endpointHom B).δ (n := 0) (0 : Fin 2)
+      (SSet.yonedaEquiv (coherentNerveTetrahedronSide B 1 0)))
+
+/-- The third corner functor of a tetrahedron, read from its face `1` target. -/
+def tetraSquareFunctor₂ (B : (∂Δ[3] : SSet.{u + 2}) ⟶ largeCatInfinity.{u}) :
+    (tetraCat B 0).1 ⟶ (tetraCat B 3).1 :=
+  catInfinity.homVertexEquiv (tetraCat B 0) (tetraCat B 3)
+    ((endpointHom B).δ (n := 0) (0 : Fin 2)
+      (SSet.yonedaEquiv (coherentNerveTetrahedronSide B 0 0)))
+
+/-- The fourth corner functor of a tetrahedron, read from its face `0` target. -/
+def tetraSquareFunctor₃ (B : (∂Δ[3] : SSet.{u + 2}) ⟶ largeCatInfinity.{u}) :
+    (tetraCat B 0).1 ⟶ (tetraCat B 3).1 :=
+  catInfinity.homVertexEquiv (tetraCat B 0) (tetraCat B 3)
+    ((endpointHom B).δ (n := 0) (0 : Fin 2)
+      (SSet.yonedaEquiv (coherentNerveTetrahedronSide B 0 1)))
 private theorem mapEdge_src {M F : SSet.{u}} (p : (Δ[1] : SSet.{u}) ⟶ M) (c : M ⟶ F) :
     F.δ (n := 0) (1 : Fin 2) (SSet.yonedaEquiv (p ≫ c)) =
       c.app (op ⦋0⦌) (M.δ (n := 0) (1 : Fin 2) (SSet.yonedaEquiv p)) := by
@@ -1869,6 +1904,23 @@ theorem exists_funSpaceSquare_of_tetrahedron
     (B := B) hs0 c e01 e13 e02 e23 h10 h01 h00 h11
   exact ⟨f0, f1, f2, f3, e01, e13, e02, e23,
     he01, he13, he02, he23, hs, h10, h01, h00, h11⟩
+/-- Equal images of one coherent-nerve side determine the same functor-space edge. -/
+theorem edge_eq_of_side_eq {X : SSet.{u}} {x y : X _⦋0⦌}
+    (p : (Δ[1] : SSet.{u}) ⟶ X) {e e' : Edge x y}
+    (he : p = SSet.yonedaEquiv.symm e.edge) (he' : p = SSet.yonedaEquiv.symm e'.edge) :
+    e = e' := by
+  apply Edge.ext
+  have h := congrArg SSet.yonedaEquiv (he.symm.trans he')
+  simpa only [Equiv.apply_symm_apply] using h
+
+/-- Comparison isomorphisms depend only on the underlying functor-space edge. -/
+theorem natIsoOfFunSpaceEdge_eq_of_edge_eq {C D : SmallQuasicategory.{u + 1}}
+    {h k : C.1 ⟶ D.1}
+    (e e' : Edge (funSpaceVertex C D h) (funSpaceVertex C D k))
+    (he : IsIso (homMk e)) (he' : IsIso (homMk e')) (hE : e = e') :
+    natIsoOfFunSpaceEdge e he = natIsoOfFunSpaceEdge e' he' := by
+  cases hE
+  rfl
 /-- The four functor-space edges of a tetrahedron, with their comparison-square data. -/
 structure TetrahedronFunctorSpaceSquare
     (B : (∂Δ[3] : SSet.{u + 2}) ⟶ largeCatInfinity.{u}) where
@@ -1937,6 +1989,356 @@ theorem comparison_square (S : TetrahedronFunctorSpaceSquare B) :
   natIsoOfFunSpaceEdge_square_commutes S.e₀₁ S.e₁₃ S.e₀₂ S.e₂₃
     S.iso₀₁ S.iso₁₃ S.iso₀₂ S.iso₂₃ S.comm
 
+set_option backward.isDefEq.respectTransparency false in
+/-- The first functor in a tetrahedron square is its canonical face-`2` source. -/
+theorem f₀_eq (S : TetrahedronFunctorSpaceSquare B) :
+    S.f₀ = tetraSquareFunctor₀ B := by
+  apply funSpaceVertex_injective
+  let C := tetraCat B 0
+  let D := tetraCat B 3
+  let s := coherentNerveTetrahedronSide B 1 0
+  let c := catInfinity.homInclusion C D
+  have h := congrArg
+    (fun z => (catInfinity.funSpace C D).δ (n := 0) (1 : Fin 2) (SSet.yonedaEquiv z))
+    S.side₁₀
+  change (catInfinity.funSpace C D).δ (n := 0) (1 : Fin 2)
+      (SSet.yonedaEquiv (s ≫ c)) =
+    (catInfinity.funSpace C D).δ (n := 0) (1 : Fin 2)
+      (SSet.yonedaEquiv (SSet.yonedaEquiv.symm S.e₀₁.edge)) at h
+  rw [mapEdge_src] at h
+  simp only [Equiv.apply_symm_apply, Edge.src_eq] at h
+  dsimp only [c, C, D] at h
+  have hv := catInfinity.homInclusion_app_vertex
+    (C := tetraCat B 0) (D := tetraCat B 3)
+    ((endpointHom B).δ (n := 0) (1 : Fin 2)
+      (SSet.yonedaEquiv (coherentNerveTetrahedronSide B 1 0)))
+  exact h.symm.trans hv
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The second functor in a tetrahedron square is its canonical face-`2` target. -/
+theorem f₁_eq (S : TetrahedronFunctorSpaceSquare B) :
+    S.f₁ = tetraSquareFunctor₁ B := by
+  apply funSpaceVertex_injective
+  let C := tetraCat B 0
+  let D := tetraCat B 3
+  let s := coherentNerveTetrahedronSide B 1 0
+  let c := catInfinity.homInclusion C D
+  have h := congrArg
+    (fun z => (catInfinity.funSpace C D).δ (n := 0) (0 : Fin 2) (SSet.yonedaEquiv z))
+    S.side₁₀
+  change (catInfinity.funSpace C D).δ (n := 0) (0 : Fin 2)
+      (SSet.yonedaEquiv (s ≫ c)) =
+    (catInfinity.funSpace C D).δ (n := 0) (0 : Fin 2)
+      (SSet.yonedaEquiv (SSet.yonedaEquiv.symm S.e₀₁.edge)) at h
+  rw [mapEdge_tgt] at h
+  simp only [Equiv.apply_symm_apply, Edge.tgt_eq] at h
+  dsimp only [c, C, D] at h
+  have hv := catInfinity.homInclusion_app_vertex
+    (C := tetraCat B 0) (D := tetraCat B 3)
+    ((endpointHom B).δ (n := 0) (0 : Fin 2)
+      (SSet.yonedaEquiv (coherentNerveTetrahedronSide B 1 0)))
+  exact h.symm.trans hv
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The third functor in a tetrahedron square is its canonical face-`1` target. -/
+theorem f₂_eq (S : TetrahedronFunctorSpaceSquare B) :
+    S.f₂ = tetraSquareFunctor₂ B := by
+  apply funSpaceVertex_injective
+  let C := tetraCat B 0
+  let D := tetraCat B 3
+  let s := coherentNerveTetrahedronSide B 0 0
+  let c := catInfinity.homInclusion C D
+  have h := congrArg
+    (fun z => (catInfinity.funSpace C D).δ (n := 0) (0 : Fin 2) (SSet.yonedaEquiv z))
+    S.side₀₀
+  change (catInfinity.funSpace C D).δ (n := 0) (0 : Fin 2)
+      (SSet.yonedaEquiv (s ≫ c)) =
+    (catInfinity.funSpace C D).δ (n := 0) (0 : Fin 2)
+      (SSet.yonedaEquiv (SSet.yonedaEquiv.symm S.e₀₂.edge)) at h
+  rw [mapEdge_tgt] at h
+  simp only [Equiv.apply_symm_apply, Edge.tgt_eq] at h
+  dsimp only [c, C, D] at h
+  have hv := catInfinity.homInclusion_app_vertex
+    (C := tetraCat B 0) (D := tetraCat B 3)
+    ((endpointHom B).δ (n := 0) (0 : Fin 2)
+      (SSet.yonedaEquiv (coherentNerveTetrahedronSide B 0 0)))
+  exact h.symm.trans hv
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The fourth functor in a tetrahedron square is its canonical face-`0` target. -/
+theorem f₃_eq (S : TetrahedronFunctorSpaceSquare B) :
+    S.f₃ = tetraSquareFunctor₃ B := by
+  apply funSpaceVertex_injective
+  let C := tetraCat B 0
+  let D := tetraCat B 3
+  let s := coherentNerveTetrahedronSide B 0 1
+  let c := catInfinity.homInclusion C D
+  have h := congrArg
+    (fun z => (catInfinity.funSpace C D).δ (n := 0) (0 : Fin 2) (SSet.yonedaEquiv z))
+    S.side₀₁
+  change (catInfinity.funSpace C D).δ (n := 0) (0 : Fin 2)
+      (SSet.yonedaEquiv (s ≫ c)) =
+    (catInfinity.funSpace C D).δ (n := 0) (0 : Fin 2)
+      (SSet.yonedaEquiv (SSet.yonedaEquiv.symm S.e₁₃.edge)) at h
+  rw [mapEdge_tgt] at h
+  simp only [Equiv.apply_symm_apply, Edge.tgt_eq] at h
+  dsimp only [c, C, D] at h
+  have hv := catInfinity.homInclusion_app_vertex
+    (C := tetraCat B 0) (D := tetraCat B 3)
+    ((endpointHom B).δ (n := 0) (0 : Fin 2)
+      (SSet.yonedaEquiv (coherentNerveTetrahedronSide B 0 1)))
+  exact h.symm.trans hv
+private def canonicalEdge₀₁ (S : TetrahedronFunctorSpaceSquare B) :
+    Edge (funSpaceVertex (tetraCat B 0) (tetraCat B 3) (tetraSquareFunctor₀ B))
+      (funSpaceVertex (tetraCat B 0) (tetraCat B 3) (tetraSquareFunctor₁ B)) :=
+  S.e₀₁.ofEq (congrArg (funSpaceVertex (tetraCat B 0) (tetraCat B 3)) S.f₀_eq)
+    (congrArg (funSpaceVertex (tetraCat B 0) (tetraCat B 3)) S.f₁_eq)
+
+private def canonicalEdge₁₃ (S : TetrahedronFunctorSpaceSquare B) :
+    Edge (funSpaceVertex (tetraCat B 0) (tetraCat B 3) (tetraSquareFunctor₁ B))
+      (funSpaceVertex (tetraCat B 0) (tetraCat B 3) (tetraSquareFunctor₃ B)) :=
+  S.e₁₃.ofEq (congrArg (funSpaceVertex (tetraCat B 0) (tetraCat B 3)) S.f₁_eq)
+    (congrArg (funSpaceVertex (tetraCat B 0) (tetraCat B 3)) S.f₃_eq)
+
+private def canonicalEdge₀₂ (S : TetrahedronFunctorSpaceSquare B) :
+    Edge (funSpaceVertex (tetraCat B 0) (tetraCat B 3) (tetraSquareFunctor₀ B))
+      (funSpaceVertex (tetraCat B 0) (tetraCat B 3) (tetraSquareFunctor₂ B)) :=
+  S.e₀₂.ofEq (congrArg (funSpaceVertex (tetraCat B 0) (tetraCat B 3)) S.f₀_eq)
+    (congrArg (funSpaceVertex (tetraCat B 0) (tetraCat B 3)) S.f₂_eq)
+
+private def canonicalEdge₂₃ (S : TetrahedronFunctorSpaceSquare B) :
+    Edge (funSpaceVertex (tetraCat B 0) (tetraCat B 3) (tetraSquareFunctor₂ B))
+      (funSpaceVertex (tetraCat B 0) (tetraCat B 3) (tetraSquareFunctor₃ B)) :=
+  S.e₂₃.ofEq (congrArg (funSpaceVertex (tetraCat B 0) (tetraCat B 3)) S.f₂_eq)
+    (congrArg (funSpaceVertex (tetraCat B 0) (tetraCat B 3)) S.f₃_eq)
+
+private theorem canonicalEdge₀₁_isIso (S : TetrahedronFunctorSpaceSquare B) :
+    IsIso (homMk (canonicalEdge₀₁ S)) :=
+  isIso_homMk_ofEq _ _ _ S.iso₀₁
+
+private theorem canonicalEdge₁₃_isIso (S : TetrahedronFunctorSpaceSquare B) :
+    IsIso (homMk (canonicalEdge₁₃ S)) :=
+  isIso_homMk_ofEq _ _ _ S.iso₁₃
+
+private theorem canonicalEdge₀₂_isIso (S : TetrahedronFunctorSpaceSquare B) :
+    IsIso (homMk (canonicalEdge₀₂ S)) :=
+  isIso_homMk_ofEq _ _ _ S.iso₀₂
+
+private theorem canonicalEdge₂₃_isIso (S : TetrahedronFunctorSpaceSquare B) :
+    IsIso (homMk (canonicalEdge₂₃ S)) :=
+  isIso_homMk_ofEq _ _ _ S.iso₂₃
+
+/-- The first comparison transported to the canonical tetrahedron functors. -/
+def canonicalComparison₀₁ (S : TetrahedronFunctorSpaceSquare B) :
+    mapHomotopyCategory (tetraSquareFunctor₀ B) ≅
+      mapHomotopyCategory (tetraSquareFunctor₁ B) :=
+  natIsoOfFunSpaceEdge (canonicalEdge₀₁ S) (canonicalEdge₀₁_isIso S)
+
+/-- The second comparison transported to the canonical tetrahedron functors. -/
+def canonicalComparison₁₃ (S : TetrahedronFunctorSpaceSquare B) :
+    mapHomotopyCategory (tetraSquareFunctor₁ B) ≅
+      mapHomotopyCategory (tetraSquareFunctor₃ B) :=
+  natIsoOfFunSpaceEdge (canonicalEdge₁₃ S) (canonicalEdge₁₃_isIso S)
+
+/-- The third comparison transported to the canonical tetrahedron functors. -/
+def canonicalComparison₀₂ (S : TetrahedronFunctorSpaceSquare B) :
+    mapHomotopyCategory (tetraSquareFunctor₀ B) ≅
+      mapHomotopyCategory (tetraSquareFunctor₂ B) :=
+  natIsoOfFunSpaceEdge (canonicalEdge₀₂ S) (canonicalEdge₀₂_isIso S)
+
+/-- The fourth comparison transported to the canonical tetrahedron functors. -/
+def canonicalComparison₂₃ (S : TetrahedronFunctorSpaceSquare B) :
+    mapHomotopyCategory (tetraSquareFunctor₂ B) ≅
+      mapHomotopyCategory (tetraSquareFunctor₃ B) :=
+  natIsoOfFunSpaceEdge (canonicalEdge₂₃ S) (canonicalEdge₂₃_isIso S)
+set_option backward.isDefEq.respectTransparency false in
+/-- The canonical first functor is the source functor of any edge representing face `2`. -/
+theorem tetraSquareFunctor₀_eq_of_side₁₀ {f g : (tetraCat B 0).1 ⟶ (tetraCat B 3).1}
+    (e : Edge (funSpaceVertex (tetraCat B 0) (tetraCat B 3) f)
+      (funSpaceVertex (tetraCat B 0) (tetraCat B 3) g))
+    (h : coherentNerveTetrahedronSide B 1 0 ≫
+      catInfinity.homInclusion (tetraCat B 0) (tetraCat B 3) = SSet.yonedaEquiv.symm e.edge) :
+    tetraSquareFunctor₀ B = f := by
+  apply funSpaceVertex_injective
+  let C := tetraCat B 0
+  let D := tetraCat B 3
+  let s := coherentNerveTetrahedronSide B 1 0
+  let c := catInfinity.homInclusion C D
+  have hs := congrArg
+    (fun z => (catInfinity.funSpace C D).δ (n := 0) (1 : Fin 2) (SSet.yonedaEquiv z)) h
+  change (catInfinity.funSpace C D).δ (n := 0) (1 : Fin 2)
+      (SSet.yonedaEquiv (s ≫ c)) =
+    (catInfinity.funSpace C D).δ (n := 0) (1 : Fin 2)
+      (SSet.yonedaEquiv (SSet.yonedaEquiv.symm e.edge)) at hs
+  rw [mapEdge_src] at hs
+  simp only [Equiv.apply_symm_apply, Edge.src_eq] at hs
+  dsimp only [c, C, D] at hs
+  have hv := catInfinity.homInclusion_app_vertex
+    (C := tetraCat B 0) (D := tetraCat B 3)
+    ((endpointHom B).δ (n := 0) (1 : Fin 2)
+      (SSet.yonedaEquiv (coherentNerveTetrahedronSide B 1 0)))
+  exact hv.symm.trans hs
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The canonical second functor is the target functor of any edge representing face `2`. -/
+theorem tetraSquareFunctor₁_eq_of_side₁₀ {f g : (tetraCat B 0).1 ⟶ (tetraCat B 3).1}
+    (e : Edge (funSpaceVertex (tetraCat B 0) (tetraCat B 3) f)
+      (funSpaceVertex (tetraCat B 0) (tetraCat B 3) g))
+    (h : coherentNerveTetrahedronSide B 1 0 ≫
+      catInfinity.homInclusion (tetraCat B 0) (tetraCat B 3) = SSet.yonedaEquiv.symm e.edge) :
+    tetraSquareFunctor₁ B = g := by
+  apply funSpaceVertex_injective
+  let C := tetraCat B 0
+  let D := tetraCat B 3
+  let s := coherentNerveTetrahedronSide B 1 0
+  let c := catInfinity.homInclusion C D
+  have hs := congrArg
+    (fun z => (catInfinity.funSpace C D).δ (n := 0) (0 : Fin 2) (SSet.yonedaEquiv z)) h
+  change (catInfinity.funSpace C D).δ (n := 0) (0 : Fin 2)
+      (SSet.yonedaEquiv (s ≫ c)) =
+    (catInfinity.funSpace C D).δ (n := 0) (0 : Fin 2)
+      (SSet.yonedaEquiv (SSet.yonedaEquiv.symm e.edge)) at hs
+  rw [mapEdge_tgt] at hs
+  simp only [Equiv.apply_symm_apply, Edge.tgt_eq] at hs
+  dsimp only [c, C, D] at hs
+  have hv := catInfinity.homInclusion_app_vertex
+    (C := tetraCat B 0) (D := tetraCat B 3)
+    ((endpointHom B).δ (n := 0) (0 : Fin 2)
+      (SSet.yonedaEquiv (coherentNerveTetrahedronSide B 1 0)))
+  exact hv.symm.trans hs
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The canonical third functor is the target functor of any edge representing face `1`. -/
+theorem tetraSquareFunctor₂_eq_of_side₀₀ {f g : (tetraCat B 0).1 ⟶ (tetraCat B 3).1}
+    (e : Edge (funSpaceVertex (tetraCat B 0) (tetraCat B 3) f)
+      (funSpaceVertex (tetraCat B 0) (tetraCat B 3) g))
+    (h : coherentNerveTetrahedronSide B 0 0 ≫
+      catInfinity.homInclusion (tetraCat B 0) (tetraCat B 3) = SSet.yonedaEquiv.symm e.edge) :
+    tetraSquareFunctor₂ B = g := by
+  apply funSpaceVertex_injective
+  let C := tetraCat B 0
+  let D := tetraCat B 3
+  let s := coherentNerveTetrahedronSide B 0 0
+  let c := catInfinity.homInclusion C D
+  have hs := congrArg
+    (fun z => (catInfinity.funSpace C D).δ (n := 0) (0 : Fin 2) (SSet.yonedaEquiv z)) h
+  change (catInfinity.funSpace C D).δ (n := 0) (0 : Fin 2)
+      (SSet.yonedaEquiv (s ≫ c)) =
+    (catInfinity.funSpace C D).δ (n := 0) (0 : Fin 2)
+      (SSet.yonedaEquiv (SSet.yonedaEquiv.symm e.edge)) at hs
+  rw [mapEdge_tgt] at hs
+  simp only [Equiv.apply_symm_apply, Edge.tgt_eq] at hs
+  dsimp only [c, C, D] at hs
+  have hv := catInfinity.homInclusion_app_vertex
+    (C := tetraCat B 0) (D := tetraCat B 3)
+    ((endpointHom B).δ (n := 0) (0 : Fin 2)
+      (SSet.yonedaEquiv (coherentNerveTetrahedronSide B 0 0)))
+  exact hv.symm.trans hs
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The canonical fourth functor is the target functor of any edge representing face `0`. -/
+theorem tetraSquareFunctor₃_eq_of_side₀₁ {f g : (tetraCat B 0).1 ⟶ (tetraCat B 3).1}
+    (e : Edge (funSpaceVertex (tetraCat B 0) (tetraCat B 3) f)
+      (funSpaceVertex (tetraCat B 0) (tetraCat B 3) g))
+    (h : coherentNerveTetrahedronSide B 0 1 ≫
+      catInfinity.homInclusion (tetraCat B 0) (tetraCat B 3) = SSet.yonedaEquiv.symm e.edge) :
+    tetraSquareFunctor₃ B = g := by
+  apply funSpaceVertex_injective
+  let C := tetraCat B 0
+  let D := tetraCat B 3
+  let s := coherentNerveTetrahedronSide B 0 1
+  let c := catInfinity.homInclusion C D
+  have hs := congrArg
+    (fun z => (catInfinity.funSpace C D).δ (n := 0) (0 : Fin 2) (SSet.yonedaEquiv z)) h
+  change (catInfinity.funSpace C D).δ (n := 0) (0 : Fin 2)
+      (SSet.yonedaEquiv (s ≫ c)) =
+    (catInfinity.funSpace C D).δ (n := 0) (0 : Fin 2)
+      (SSet.yonedaEquiv (SSet.yonedaEquiv.symm e.edge)) at hs
+  rw [mapEdge_tgt] at hs
+  simp only [Equiv.apply_symm_apply, Edge.tgt_eq] at hs
+  dsimp only [c, C, D] at hs
+  have hv := catInfinity.homInclusion_app_vertex
+    (C := tetraCat B 0) (D := tetraCat B 3)
+    ((endpointHom B).δ (n := 0) (0 : Fin 2)
+      (SSet.yonedaEquiv (coherentNerveTetrahedronSide B 0 1)))
+  exact hv.symm.trans hs
+set_option maxHeartbeats 800000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The canonical tetrahedron comparisons form a commuting square. -/
+theorem canonicalComparison_square (S : TetrahedronFunctorSpaceSquare B) :
+    S.canonicalComparison₀₁ ≪≫ S.canonicalComparison₁₃ =
+      S.canonicalComparison₀₂ ≪≫ S.canonicalComparison₂₃ := by
+  apply natIsoOfFunSpaceEdge_square_commutes
+    (canonicalEdge₀₁ S) (canonicalEdge₁₃ S) (canonicalEdge₀₂ S) (canonicalEdge₂₃ S)
+    (canonicalEdge₀₁_isIso S) (canonicalEdge₁₃_isIso S)
+    (canonicalEdge₀₂_isIso S) (canonicalEdge₂₃_isIso S)
+  let E₀ := eqToHom (congrArg HomotopyCategory.mk
+    (congrArg (funSpaceVertex (tetraCat B 0) (tetraCat B 3)) S.f₀_eq.symm))
+  let E₃ := eqToHom (congrArg HomotopyCategory.mk
+    (congrArg (funSpaceVertex (tetraCat B 0) (tetraCat B 3)) S.f₃_eq))
+  simp only [canonicalEdge₀₁, canonicalEdge₁₃, canonicalEdge₀₂, canonicalEdge₂₃,
+    homMk_ofEq, Category.assoc, eqToHom_trans_assoc,
+    eqToHom_refl, Category.id_comp]
+  have h := congrArg (fun z : HomotopyCategory.mk
+      (funSpaceVertex (tetraCat B 0) (tetraCat B 3) S.f₀) ⟶
+      HomotopyCategory.mk (funSpaceVertex (tetraCat B 0) (tetraCat B 3) S.f₃) =>
+      E₀ ≫ z ≫ E₃) S.comm
+  simpa only [Category.assoc] using h
+/-- A face-`2` representative identifies the first canonical comparison. -/
+theorem canonicalComparison₀₁_eq_of_side₁₀ (S : TetrahedronFunctorSpaceSquare B)
+    (e' : Edge (funSpaceVertex (tetraCat B 0) (tetraCat B 3) (tetraSquareFunctor₀ B))
+      (funSpaceVertex (tetraCat B 0) (tetraCat B 3) (tetraSquareFunctor₁ B)))
+    (he' : IsIso (homMk e'))
+    (h : coherentNerveTetrahedronSide B 1 0 ≫
+      catInfinity.homInclusion (tetraCat B 0) (tetraCat B 3) = SSet.yonedaEquiv.symm e'.edge) :
+    S.canonicalComparison₀₁ = natIsoOfFunSpaceEdge e' he' := by
+  unfold canonicalComparison₀₁
+  dsimp only [canonicalEdge₀₁]
+  apply natIsoOfFunSpaceEdge_eq_of_edge_eq
+  apply Edge.ext
+  exact congrArg Edge.edge (edge_eq_of_side_eq _ S.side₁₀ h)
+
+/-- A face-`0` representative identifies the second canonical comparison. -/
+theorem canonicalComparison₁₃_eq_of_side₀₁ (S : TetrahedronFunctorSpaceSquare B)
+    (e' : Edge (funSpaceVertex (tetraCat B 0) (tetraCat B 3) (tetraSquareFunctor₁ B))
+      (funSpaceVertex (tetraCat B 0) (tetraCat B 3) (tetraSquareFunctor₃ B)))
+    (he' : IsIso (homMk e'))
+    (h : coherentNerveTetrahedronSide B 0 1 ≫
+      catInfinity.homInclusion (tetraCat B 0) (tetraCat B 3) = SSet.yonedaEquiv.symm e'.edge) :
+    S.canonicalComparison₁₃ = natIsoOfFunSpaceEdge e' he' := by
+  unfold canonicalComparison₁₃
+  dsimp only [canonicalEdge₁₃]
+  apply natIsoOfFunSpaceEdge_eq_of_edge_eq
+  apply Edge.ext
+  exact congrArg Edge.edge (edge_eq_of_side_eq _ S.side₀₁ h)
+
+/-- A face-`1` representative identifies the third canonical comparison. -/
+theorem canonicalComparison₀₂_eq_of_side₀₀ (S : TetrahedronFunctorSpaceSquare B)
+    (e' : Edge (funSpaceVertex (tetraCat B 0) (tetraCat B 3) (tetraSquareFunctor₀ B))
+      (funSpaceVertex (tetraCat B 0) (tetraCat B 3) (tetraSquareFunctor₂ B)))
+    (he' : IsIso (homMk e'))
+    (h : coherentNerveTetrahedronSide B 0 0 ≫
+      catInfinity.homInclusion (tetraCat B 0) (tetraCat B 3) = SSet.yonedaEquiv.symm e'.edge) :
+    S.canonicalComparison₀₂ = natIsoOfFunSpaceEdge e' he' := by
+  unfold canonicalComparison₀₂
+  dsimp only [canonicalEdge₀₂]
+  apply natIsoOfFunSpaceEdge_eq_of_edge_eq
+  apply Edge.ext
+  exact congrArg Edge.edge (edge_eq_of_side_eq _ S.side₀₀ h)
+
+/-- A face-`3` representative identifies the fourth canonical comparison. -/
+theorem canonicalComparison₂₃_eq_of_side₁₁ (S : TetrahedronFunctorSpaceSquare B)
+    (e' : Edge (funSpaceVertex (tetraCat B 0) (tetraCat B 3) (tetraSquareFunctor₂ B))
+      (funSpaceVertex (tetraCat B 0) (tetraCat B 3) (tetraSquareFunctor₃ B)))
+    (he' : IsIso (homMk e'))
+    (h : coherentNerveTetrahedronSide B 1 1 ≫
+      catInfinity.homInclusion (tetraCat B 0) (tetraCat B 3) = SSet.yonedaEquiv.symm e'.edge) :
+    S.canonicalComparison₂₃ = natIsoOfFunSpaceEdge e' he' := by
+  unfold canonicalComparison₂₃
+  dsimp only [canonicalEdge₂₃]
+  apply natIsoOfFunSpaceEdge_eq_of_edge_eq
+  apply Edge.ext
+  exact congrArg Edge.edge (edge_eq_of_side_eq _ S.side₁₁ h)
 end TetrahedronFunctorSpaceSquare
 
 /-- If four composable natural isomorphisms have the same components as the comparison
