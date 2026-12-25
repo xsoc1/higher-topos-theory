@@ -2120,6 +2120,308 @@ theorem prismTetrahedron_two_canonicalComparison_zero_zero :
   exact S.canonicalComparison₀₂_transport_eq_of_side₀₀ hx hz
     (squareLowerCoherentEdge (prismOuterSquare P))
     (squareLowerCoherentEdge_isIso (prismOuterSquare P)) hf₀ hf₂ htransfer
+/-- The first internal triangular face of a prism, in prism coordinates. -/
+@[expose] def prismInternalZeroSimplex :
+    (Δ[2] : SSet.{u + 2}) ⟶ (Δ[1] : SSet.{u + 2}) ⊗ Δ[2] :=
+  stdSimplex.δ (1 : Fin 4) ≫ prismTetrahedronSimplex.{u} 0
+
+/-- The first internal triangular face of a prism in `largeCatInfinity`. -/
+@[expose] def prismInternalZeroLarge :
+    (Δ[2] : SSet.{u + 2}) ⟶ largeCatInfinity.{u} :=
+  prismInternalZeroSimplex ≫ P ≫ rTop.ι
+
+set_option backward.isDefEq.respectTransparency false in
+theorem δ_two_prismInternalZeroSimplex :
+    stdSimplex.δ (2 : Fin 3) ≫ prismInternalZeroSimplex.{u} =
+      squareDiag.{u} ≫ ((Δ[1] : SSet.{u + 2}) ◁ stdSimplex.δ (2 : Fin 3)) := by
+  apply CartesianMonoidalCategory.hom_ext
+  · apply SSet.yonedaEquiv.injective
+    apply stdSimplex.ext
+    intro a
+    fin_cases a <;> rfl
+  · apply SSet.yonedaEquiv.injective
+    apply stdSimplex.ext
+    intro a
+    fin_cases a <;> rfl
+
+set_option backward.isDefEq.respectTransparency false in
+theorem δ_zero_prismInternalZeroSimplex :
+    stdSimplex.δ (0 : Fin 3) ≫ prismInternalZeroSimplex.{u} =
+      leftCylinderEndpoint 1 Δ[1] ≫
+        ((Δ[1] : SSet.{u + 2}) ◁ stdSimplex.δ (0 : Fin 3)) := by
+  apply CartesianMonoidalCategory.hom_ext
+  · apply SSet.yonedaEquiv.injective
+    apply stdSimplex.ext
+    intro a
+    fin_cases a <;> rfl
+  · apply SSet.yonedaEquiv.injective
+    apply stdSimplex.ext
+    intro a
+    fin_cases a <;> rfl
+
+set_option backward.isDefEq.respectTransparency false in
+theorem δ_one_prismInternalZeroSimplex :
+    stdSimplex.δ (1 : Fin 3) ≫ prismInternalZeroSimplex.{u} =
+      squareDiag.{u} ≫ ((Δ[1] : SSet.{u + 2}) ◁ stdSimplex.δ (1 : Fin 3)) := by
+  apply CartesianMonoidalCategory.hom_ext
+  · apply SSet.yonedaEquiv.injective
+    apply stdSimplex.ext
+    intro a
+    fin_cases a <;> rfl
+  · apply SSet.yonedaEquiv.injective
+    apply stdSimplex.ext
+    intro a
+    fin_cases a <;> rfl
+/-- The boundary of the first internal triangular face of a prism. -/
+@[expose] def prismInternalZeroBoundary :
+    (∂Δ[2] : SSet.{u + 2}) ⟶ largeCatInfinity.{u} :=
+  (boundary 2).ι ≫ prismInternalZeroLarge P
+
+/-- The first internal triangular face of a prism, as a filler of its boundary. -/
+@[expose] def prismInternalZeroFiller : NerveFillers (prismInternalZeroBoundary P) :=
+  ⟨prismInternalZeroLarge P, by simp [prismInternalZeroBoundary]⟩
+
+theorem prismInternalZeroBoundary_face_two :
+    boundary.ι 2 ≫ prismInternalZeroBoundary P =
+      ((catInfinity.edgeEquiv.{u + 1} (squareCornerCat (prismTopSquare P) 0 0)
+        (squareCornerCat (prismTopSquare P) 1 1)).symm
+          (squareDiagonal (prismTopSquare P))).val := by
+  change boundary.ι 2 ≫ ((boundary 2).ι ≫ prismInternalZeroLarge P) = _
+  rw [← Category.assoc, boundary.ι_ι]
+  change stdSimplex.δ (2 : Fin 3) ≫ (prismInternalZeroSimplex.{u} ≫ P ≫ rTop.ι) = _
+  rw [← Category.assoc, δ_two_prismInternalZeroSimplex]
+  exact coherentEdge_eq_symm (squareDiagEdge (prismTopSquare P) ≫ rTop.ι)
+    (squareDiagEdge_src (prismTopSquare P)) (squareDiagEdge_tgt (prismTopSquare P))
+
+theorem prismInternalZeroBoundary_face_zero :
+    boundary.ι 0 ≫ prismInternalZeroBoundary P =
+      ((catInfinity.edgeEquiv.{u + 1} (squareCornerCat (prismTopSquare P) 1 1)
+        (squareCornerCat (prismOuterSquare P) 1 1)).symm
+          (prismRightBottomFunctor P)).val := by
+  change boundary.ι 0 ≫ ((boundary 2).ι ≫ prismInternalZeroLarge P) = _
+  rw [← Category.assoc, boundary.ι_ι]
+  change stdSimplex.δ (0 : Fin 3) ≫ (prismInternalZeroSimplex.{u} ≫ P ≫ rTop.ι) = _
+  rw [← Category.assoc, δ_zero_prismInternalZeroSimplex]
+  change squareRightEdge (prismBottomSquare P) ≫ rTop.ι = _
+  have hsrc := (squareRightEdge_src (prismBottomSquare P)).trans
+    (congrArg catInfinity.vertexEquiv (squareCornerVertex_prismTopSquare_one P 1))
+  have htgt := (squareRightEdge_tgt (prismBottomSquare P)).trans
+    (congrArg catInfinity.vertexEquiv (squareCornerVertex_prismBottomSquare_one P 1))
+  have h := coherentEdge_eq_symm (squareRightEdge (prismBottomSquare P) ≫ rTop.ι) hsrc htgt
+  rw [h]
+  congr 1
+
+theorem prismInternalZeroBoundary_face_one :
+    boundary.ι 1 ≫ prismInternalZeroBoundary P =
+      ((catInfinity.edgeEquiv.{u + 1} (squareCornerCat (prismTopSquare P) 0 0)
+        (squareCornerCat (prismOuterSquare P) 1 1)).symm
+          (squareDiagonal (prismOuterSquare P))).val := by
+  change boundary.ι 1 ≫ ((boundary 2).ι ≫ prismInternalZeroLarge P) = _
+  rw [← Category.assoc, boundary.ι_ι]
+  change stdSimplex.δ (1 : Fin 3) ≫ (prismInternalZeroSimplex.{u} ≫ P ≫ rTop.ι) = _
+  rw [← Category.assoc, δ_one_prismInternalZeroSimplex]
+  exact coherentEdge_eq_symm (squareDiagEdge (prismOuterSquare P) ≫ rTop.ι)
+    (squareDiagEdge_src (prismOuterSquare P)) (squareDiagEdge_tgt (prismOuterSquare P))
+
+/-- Endpoint data for the first internal triangular face of a prism. -/
+theorem prismInternalZeroData :
+    CoherentTriangleFunctorEdgeData
+      (C₀ := squareCornerCat (prismTopSquare P) 0 0)
+      (C₁ := squareCornerCat (prismTopSquare P) 1 1)
+      (C₂ := squareCornerCat (prismOuterSquare P) 1 1)
+      (f := squareDiagonal (prismTopSquare P)) (g := prismRightBottomFunctor P)
+      (h := squareDiagonal (prismOuterSquare P)) (prismInternalZeroBoundary P) := by
+  apply coherentTriangleFunctorEdgeData
+  · exact prismInternalZeroBoundary_face_two P
+  · exact prismInternalZeroBoundary_face_zero P
+  · exact prismInternalZeroBoundary_face_one P
+  · exact prismInternalZeroFiller P
+  · simpa using catInfinity.boundaryObj_eq _ (i := 2) (j := 0)
+      (prismInternalZeroBoundary_face_two P)
+  · have hidx : Fin.succAbove (2 : Fin 3) (1 : Fin 2) = 1 := by decide
+    have h := catInfinity.boundaryObj_eq _ (i := 2) (j := 1)
+      (prismInternalZeroBoundary_face_two P)
+    rw [hidx] at h
+    simpa using h
+  · simpa using catInfinity.boundaryObj_eq _ (i := 0) (j := 1)
+      (prismInternalZeroBoundary_face_zero P)
+
+/-- The coherent functor-space edge of the first internal triangular face of a prism. -/
+@[expose] def prismInternalZeroCoherentEdge :
+    Edge (funSpaceVertex (squareCornerCat (prismTopSquare P) 0 0)
+        (squareCornerCat (prismOuterSquare P) 1 1) (squareDiagonal (prismOuterSquare P)))
+      (funSpaceVertex (squareCornerCat (prismTopSquare P) 0 0)
+        (squareCornerCat (prismOuterSquare P) 1 1)
+          (squareDiagonal (prismTopSquare P) ≫ prismRightBottomFunctor P)) :=
+  coherentNerveTriangleFunctorEdge (prismInternalZeroBoundary P)
+    (prismInternalZeroBoundary_face_two P) (prismInternalZeroBoundary_face_zero P)
+    (prismInternalZeroBoundary_face_one P) (prismInternalZeroFiller P)
+    (prismInternalZeroData P).hEnd (prismInternalZeroData P).hsrc (prismInternalZeroData P).htgt
+
+/-- The first internal coherent edge is invertible in the homotopy category. -/
+theorem prismInternalZeroCoherentEdge_isIso :
+    IsIso (homMk (prismInternalZeroCoherentEdge P)) :=
+  isIso_homMk_coherentNerveTriangleFunctorEdge (prismInternalZeroBoundary P)
+    (prismInternalZeroBoundary_face_two P) (prismInternalZeroBoundary_face_zero P)
+    (prismInternalZeroBoundary_face_one P) (prismInternalZeroFiller P)
+    (prismInternalZeroData P).hEnd (prismInternalZeroData P).hsrc (prismInternalZeroData P).htgt
+
+/-- The comparison isomorphism of the first internal triangular face of a prism. -/
+@[expose] def prismInternalZeroComparison :
+    mapHomotopyCategory (squareDiagonal (prismOuterSquare P)) ≅
+      mapHomotopyCategory (squareDiagonal (prismTopSquare P) ≫ prismRightBottomFunctor P) :=
+  natIsoOfFunSpaceEdge (prismInternalZeroCoherentEdge P) (prismInternalZeroCoherentEdge_isIso P)
+/-- The second internal triangular face of a prism, in prism coordinates. -/
+@[expose] def prismInternalOneSimplex :
+    (Δ[2] : SSet.{u + 2}) ⟶ (Δ[1] : SSet.{u + 2}) ⊗ Δ[2] :=
+  stdSimplex.δ (2 : Fin 4) ≫ prismTetrahedronSimplex.{u} 1
+
+/-- The second internal triangular face of a prism in `largeCatInfinity`. -/
+@[expose] def prismInternalOneLarge :
+    (Δ[2] : SSet.{u + 2}) ⟶ largeCatInfinity.{u} :=
+  prismInternalOneSimplex ≫ P ≫ rTop.ι
+
+set_option backward.isDefEq.respectTransparency false in
+theorem δ_two_prismInternalOneSimplex :
+    stdSimplex.δ (2 : Fin 3) ≫ prismInternalOneSimplex.{u} =
+      leftCylinderEndpoint 0 Δ[1] ≫ ((Δ[1] : SSet.{u + 2}) ◁ stdSimplex.δ (2 : Fin 3)) := by
+  apply CartesianMonoidalCategory.hom_ext
+  · apply SSet.yonedaEquiv.injective
+    apply stdSimplex.ext
+    intro a
+    fin_cases a <;> rfl
+  · apply SSet.yonedaEquiv.injective
+    apply stdSimplex.ext
+    intro a
+    fin_cases a <;> rfl
+
+set_option backward.isDefEq.respectTransparency false in
+theorem δ_zero_prismInternalOneSimplex :
+    stdSimplex.δ (0 : Fin 3) ≫ prismInternalOneSimplex.{u} =
+      squareDiag.{u} ≫ ((Δ[1] : SSet.{u + 2}) ◁ stdSimplex.δ (0 : Fin 3)) := by
+  apply CartesianMonoidalCategory.hom_ext
+  · apply SSet.yonedaEquiv.injective
+    apply stdSimplex.ext
+    intro a
+    fin_cases a <;> rfl
+  · apply SSet.yonedaEquiv.injective
+    apply stdSimplex.ext
+    intro a
+    fin_cases a <;> rfl
+
+set_option backward.isDefEq.respectTransparency false in
+theorem δ_one_prismInternalOneSimplex :
+    stdSimplex.δ (1 : Fin 3) ≫ prismInternalOneSimplex.{u} =
+      squareDiag.{u} ≫ ((Δ[1] : SSet.{u + 2}) ◁ stdSimplex.δ (1 : Fin 3)) := by
+  apply CartesianMonoidalCategory.hom_ext
+  · apply SSet.yonedaEquiv.injective
+    apply stdSimplex.ext
+    intro a
+    fin_cases a <;> rfl
+  · apply SSet.yonedaEquiv.injective
+    apply stdSimplex.ext
+    intro a
+    fin_cases a <;> rfl
+
+/-- The boundary of the second internal triangular face of a prism. -/
+@[expose] def prismInternalOneBoundary :
+    (∂Δ[2] : SSet.{u + 2}) ⟶ largeCatInfinity.{u} :=
+  (boundary 2).ι ≫ prismInternalOneLarge P
+
+/-- The second internal triangular face of a prism, as a filler of its boundary. -/
+@[expose] def prismInternalOneFiller : NerveFillers (prismInternalOneBoundary P) :=
+  ⟨prismInternalOneLarge P, by simp [prismInternalOneBoundary]⟩
+
+theorem prismInternalOneBoundary_face_two :
+    boundary.ι 2 ≫ prismInternalOneBoundary P =
+      ((catInfinity.edgeEquiv.{u + 1} (squareCornerCat (prismTopSquare P) 0 0)
+        (squareCornerCat (prismTopSquare P) 0 1)).symm
+          (squareLeft (prismTopSquare P))).val := by
+  change boundary.ι 2 ≫ ((boundary 2).ι ≫ prismInternalOneLarge P) = _
+  rw [← Category.assoc, boundary.ι_ι]
+  change stdSimplex.δ (2 : Fin 3) ≫ (prismInternalOneSimplex.{u} ≫ P ≫ rTop.ι) = _
+  rw [← Category.assoc, δ_two_prismInternalOneSimplex]
+  exact coherentEdge_eq_symm (squareLeftEdge (prismTopSquare P) ≫ rTop.ι)
+    (squareLeftEdge_src (prismTopSquare P)) (squareLeftEdge_tgt (prismTopSquare P))
+
+theorem prismInternalOneBoundary_face_zero :
+    boundary.ι 0 ≫ prismInternalOneBoundary P =
+      ((catInfinity.edgeEquiv.{u + 1} (squareCornerCat (prismTopSquare P) 0 1)
+        (squareCornerCat (prismOuterSquare P) 1 1)).symm
+          (squareDiagonal (prismBottomSquare P))).val := by
+  change boundary.ι 0 ≫ ((boundary 2).ι ≫ prismInternalOneLarge P) = _
+  rw [← Category.assoc, boundary.ι_ι]
+  change stdSimplex.δ (0 : Fin 3) ≫ (prismInternalOneSimplex.{u} ≫ P ≫ rTop.ι) = _
+  rw [← Category.assoc, δ_zero_prismInternalOneSimplex]
+  change squareDiagEdge (prismBottomSquare P) ≫ rTop.ι = _
+  have hsrc := (squareDiagEdge_src (prismBottomSquare P)).trans
+    (congrArg catInfinity.vertexEquiv (squareCornerVertex_prismTopSquare_one P 0))
+  have htgt := (squareDiagEdge_tgt (prismBottomSquare P)).trans
+    (congrArg catInfinity.vertexEquiv (squareCornerVertex_prismBottomSquare_one P 1))
+  have h := coherentEdge_eq_symm (squareDiagEdge (prismBottomSquare P) ≫ rTop.ι) hsrc htgt
+  rw [h]
+  congr 1
+
+theorem prismInternalOneBoundary_face_one :
+    boundary.ι 1 ≫ prismInternalOneBoundary P =
+      ((catInfinity.edgeEquiv.{u + 1} (squareCornerCat (prismTopSquare P) 0 0)
+        (squareCornerCat (prismOuterSquare P) 1 1)).symm
+          (squareDiagonal (prismOuterSquare P))).val := by
+  change boundary.ι 1 ≫ ((boundary 2).ι ≫ prismInternalOneLarge P) = _
+  rw [← Category.assoc, boundary.ι_ι]
+  change stdSimplex.δ (1 : Fin 3) ≫ (prismInternalOneSimplex.{u} ≫ P ≫ rTop.ι) = _
+  rw [← Category.assoc, δ_one_prismInternalOneSimplex]
+  exact coherentEdge_eq_symm (squareDiagEdge (prismOuterSquare P) ≫ rTop.ι)
+    (squareDiagEdge_src (prismOuterSquare P)) (squareDiagEdge_tgt (prismOuterSquare P))
+
+/-- Endpoint data for the second internal triangular face of a prism. -/
+theorem prismInternalOneData :
+    CoherentTriangleFunctorEdgeData
+      (C₀ := squareCornerCat (prismTopSquare P) 0 0)
+      (C₁ := squareCornerCat (prismTopSquare P) 0 1)
+      (C₂ := squareCornerCat (prismOuterSquare P) 1 1)
+      (f := squareLeft (prismTopSquare P)) (g := squareDiagonal (prismBottomSquare P))
+      (h := squareDiagonal (prismOuterSquare P)) (prismInternalOneBoundary P) := by
+  apply coherentTriangleFunctorEdgeData
+  · exact prismInternalOneBoundary_face_two P
+  · exact prismInternalOneBoundary_face_zero P
+  · exact prismInternalOneBoundary_face_one P
+  · exact prismInternalOneFiller P
+  · simpa using catInfinity.boundaryObj_eq _ (i := 2) (j := 0)
+      (prismInternalOneBoundary_face_two P)
+  · have hidx : Fin.succAbove (2 : Fin 3) (1 : Fin 2) = 1 := by decide
+    have h := catInfinity.boundaryObj_eq _ (i := 2) (j := 1)
+      (prismInternalOneBoundary_face_two P)
+    rw [hidx] at h
+    simpa using h
+  · simpa using catInfinity.boundaryObj_eq _ (i := 0) (j := 1)
+      (prismInternalOneBoundary_face_zero P)
+
+/-- The coherent functor-space edge of the second internal triangular face of a prism. -/
+@[expose] def prismInternalOneCoherentEdge :
+    Edge (funSpaceVertex (squareCornerCat (prismTopSquare P) 0 0)
+        (squareCornerCat (prismOuterSquare P) 1 1) (squareDiagonal (prismOuterSquare P)))
+      (funSpaceVertex (squareCornerCat (prismTopSquare P) 0 0)
+        (squareCornerCat (prismOuterSquare P) 1 1)
+          (squareLeft (prismTopSquare P) ≫ squareDiagonal (prismBottomSquare P))) :=
+  coherentNerveTriangleFunctorEdge (prismInternalOneBoundary P)
+    (prismInternalOneBoundary_face_two P) (prismInternalOneBoundary_face_zero P)
+    (prismInternalOneBoundary_face_one P) (prismInternalOneFiller P)
+    (prismInternalOneData P).hEnd (prismInternalOneData P).hsrc (prismInternalOneData P).htgt
+
+/-- The second internal coherent edge is invertible in the homotopy category. -/
+theorem prismInternalOneCoherentEdge_isIso :
+    IsIso (homMk (prismInternalOneCoherentEdge P)) :=
+  isIso_homMk_coherentNerveTriangleFunctorEdge (prismInternalOneBoundary P)
+    (prismInternalOneBoundary_face_two P) (prismInternalOneBoundary_face_zero P)
+    (prismInternalOneBoundary_face_one P) (prismInternalOneFiller P)
+    (prismInternalOneData P).hEnd (prismInternalOneData P).hsrc (prismInternalOneData P).htgt
+
+/-- The comparison isomorphism of the second internal triangular face of a prism. -/
+@[expose] def prismInternalOneComparison :
+    mapHomotopyCategory (squareDiagonal (prismOuterSquare P)) ≅
+      mapHomotopyCategory (squareLeft (prismTopSquare P) ≫ squareDiagonal (prismBottomSquare P)) :=
+  natIsoOfFunSpaceEdge (prismInternalOneCoherentEdge P) (prismInternalOneCoherentEdge_isIso P)
 set_option backward.isDefEq.respectTransparency false in
 /-- Vertex 0 of prism tetrahedron 0, identified with its shared square corner. -/
 theorem prismTetrahedron_zero_vertex_zero :
@@ -2378,6 +2680,277 @@ theorem prismTetrahedron_two_exists_comparison_one_one :
       catInfinity.homInclusion (squareCornerCat (prismTopSquare P) 0 0) (squareCornerCat (prismBottomSquare P) 1 1) = _ at htransfer
   exact S.exists_canonicalComparison₂₃_transport_eq_of_side₁₁ hx hz
     (funSpacePostcomposeEdge (squareBottom (prismBottomSquare P)) (prismLeftSideCoherentEdge P)) (funSpacePostcomposeEdge_isIso _ _ (prismLeftSideCoherentEdge_isIso P)) htransfer
+set_option maxHeartbeats 800000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The first internal side of the first prism tetrahedron maps to the first internal coherent
+edge. -/
+theorem prismTetrahedron_zero_side_zero_zero :
+    let B := (boundary 3).ι ≫ prismTetrahedronLarge P 0
+    let _t := prismInternalZeroFiller P
+    let _data := prismInternalZeroData P
+    let hx : tetraVertex B 0 = squareCornerCat (prismTopSquare P) 0 0 :=
+      prismTetrahedron_zero_vertex_zero P
+
+    let hz : tetraVertex B 3 = squareCornerCat (prismOuterSquare P) 1 1 :=
+      prismTetrahedron_zero_vertex_three P
+    (coherentNerveTetrahedronSide B 0 0 ≫
+        eqToHom (congrArg₂ (fun v w : catInfinitySimplicial.{u + 1} ↦ v ⟶[SSet.{u + 2}] w) hx hz)) ≫
+      catInfinity.homInclusion (squareCornerCat (prismTopSquare P) 0 0)
+        (squareCornerCat (prismOuterSquare P) 1 1) =
+    SSet.yonedaEquiv.symm (prismInternalZeroCoherentEdge P).edge := by
+  dsimp only
+  let B := (boundary 3).ι ≫ prismTetrahedronLarge P 0
+  let t := prismInternalZeroFiller P
+  let data := prismInternalZeroData P
+  let hx : tetraVertex B 0 = squareCornerCat (prismTopSquare P) 0 0 :=
+    prismTetrahedron_zero_vertex_zero P
+
+  let hz : tetraVertex B 3 = squareCornerCat (prismOuterSquare P) 1 1 :=
+    prismTetrahedron_zero_vertex_three P
+  let ha := (coherentNerveTriangleEndpoint_data (prismInternalZeroBoundary P) data).1
+  let hc := (coherentNerveTriangleEndpoint_data (prismInternalZeroBoundary P) data).2
+  let ht : boundary.ι 1 ≫ B = t.val := by
+    dsimp only [B, t, prismInternalZeroBoundary, prismInternalZeroLarge,
+      prismInternalZeroSimplex]
+    rw [← Category.assoc, boundary.ι_ι]
+    rfl
+  rw [coherentNerveTetrahedronSide_zero_zero_eq]
+  unfold prismInternalZeroCoherentEdge
+  have hpath := tetraTrianglePath_to_edge_at _ 1 t ht hx hz data.hEnd ha hc
+  rw [hpath,
+    coherentNerveTriangleFunctorEdge_eq_edgeMapAt (prismInternalZeroBoundary P)
+      (prismInternalZeroBoundary_face_two P) (prismInternalZeroBoundary_face_zero P)
+      (prismInternalZeroBoundary_face_one P) t data]
+  apply SSet.yonedaEquiv.injective
+  rfl
+set_option maxHeartbeats 800000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The first internal side of the second prism tetrahedron maps to the same internal coherent
+edge. -/
+theorem prismTetrahedron_one_side_zero_zero :
+    let B := (boundary 3).ι ≫ prismTetrahedronLarge P 1
+    let _t := prismInternalZeroFiller P
+    let _data := prismInternalZeroData P
+    let hx : tetraVertex B 0 = squareCornerCat (prismTopSquare P) 0 0 :=
+      prismTetrahedron_one_vertex_zero P
+    let hz : tetraVertex B 3 = squareCornerCat (prismOuterSquare P) 1 1 :=
+      (prismTetrahedron_one_vertex_three P).trans
+        (congrArg catInfinity.vertexEquiv (squareCornerVertex_prismBottomSquare_one P 1))
+    (coherentNerveTetrahedronSide B 0 0 ≫
+        eqToHom (congrArg₂ (fun v w : catInfinitySimplicial.{u + 1} ↦ v ⟶[SSet.{u + 2}] w) hx hz)) ≫
+      catInfinity.homInclusion (squareCornerCat (prismTopSquare P) 0 0)
+        (squareCornerCat (prismOuterSquare P) 1 1) =
+    SSet.yonedaEquiv.symm (prismInternalZeroCoherentEdge P).edge := by
+  dsimp only
+  let B := (boundary 3).ι ≫ prismTetrahedronLarge P 1
+  let t := prismInternalZeroFiller P
+  let data := prismInternalZeroData P
+  let hx : tetraVertex B 0 = squareCornerCat (prismTopSquare P) 0 0 :=
+    prismTetrahedron_one_vertex_zero P
+  let hz : tetraVertex B 3 = squareCornerCat (prismOuterSquare P) 1 1 :=
+    (prismTetrahedron_one_vertex_three P).trans
+      (congrArg catInfinity.vertexEquiv (squareCornerVertex_prismBottomSquare_one P 1))
+  let ha := (coherentNerveTriangleEndpoint_data (prismInternalZeroBoundary P) data).1
+  let hc := (coherentNerveTriangleEndpoint_data (prismInternalZeroBoundary P) data).2
+  let ht : boundary.ι 1 ≫ B = t.val := by
+    dsimp only [B, t, prismInternalZeroBoundary, prismInternalZeroLarge,
+      prismInternalZeroSimplex]
+    rw [← Category.assoc, boundary.ι_ι]
+    exact (δ_one_prismTetrahedronLarge_zero_eq_one P).symm
+  rw [coherentNerveTetrahedronSide_zero_zero_eq]
+  unfold prismInternalZeroCoherentEdge
+  have hpath := tetraTrianglePath_to_edge_at _ 1 t ht hx hz data.hEnd ha hc
+  rw [hpath,
+    coherentNerveTriangleFunctorEdge_eq_edgeMapAt (prismInternalZeroBoundary P)
+      (prismInternalZeroBoundary_face_two P) (prismInternalZeroBoundary_face_zero P)
+      (prismInternalZeroBoundary_face_one P) t data]
+  apply SSet.yonedaEquiv.injective
+  rfl
+set_option maxHeartbeats 800000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The first tetrahedron's first internal comparison is the canonical internal comparison. -/
+theorem prismTetrahedron_zero_internalComparison_zero_zero :
+    let B := (boundary 3).ι ≫ prismTetrahedronLarge P 0
+    let S := TetrahedronFunctorSpaceSquare.ofTetrahedron (prismTetrahedronLarge P 0)
+    let hx := prismTetrahedron_zero_vertex_zero P
+    let hz := prismTetrahedron_zero_vertex_three P
+    ∃ (hf₀ : TetrahedronFunctorSpaceSquare.transportFunctor hx hz (tetraSquareFunctor₀ B) = _)
+      (hf₂ : TetrahedronFunctorSpaceSquare.transportFunctor hx hz (tetraSquareFunctor₂ B) = _),
+      TetrahedronFunctorSpaceSquare.transportHomotopyCategoryIsoOfEq hf₀ hf₂
+        (TetrahedronFunctorSpaceSquare.transportHomotopyCategoryIso hx hz
+          S.canonicalComparison₀₂) = prismInternalZeroComparison P := by
+  dsimp only
+  let B := (boundary 3).ι ≫ prismTetrahedronLarge P 0
+  let S := TetrahedronFunctorSpaceSquare.ofTetrahedron (prismTetrahedronLarge P 0)
+  let hx := prismTetrahedron_zero_vertex_zero P
+  let hz := prismTetrahedron_zero_vertex_three P
+  have htransfer := prismTetrahedron_zero_side_zero_zero P
+  dsimp only at htransfer
+  exact S.exists_canonicalComparison₀₂_transport_eq_of_side₀₀ hx hz
+    (prismInternalZeroCoherentEdge P) (prismInternalZeroCoherentEdge_isIso P) htransfer
+
+set_option maxHeartbeats 800000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The second tetrahedron's first internal comparison is the same canonical internal comparison. -/
+theorem prismTetrahedron_one_internalComparison_zero_zero :
+    let B := (boundary 3).ι ≫ prismTetrahedronLarge P 1
+    let S := TetrahedronFunctorSpaceSquare.ofTetrahedron (prismTetrahedronLarge P 1)
+    let hx := prismTetrahedron_one_vertex_zero P
+    let hz := (prismTetrahedron_one_vertex_three P).trans
+      (congrArg catInfinity.vertexEquiv (squareCornerVertex_prismBottomSquare_one P 1))
+    ∃ (hf₀ : TetrahedronFunctorSpaceSquare.transportFunctor hx hz (tetraSquareFunctor₀ B) = _)
+      (hf₂ : TetrahedronFunctorSpaceSquare.transportFunctor hx hz (tetraSquareFunctor₂ B) = _),
+      TetrahedronFunctorSpaceSquare.transportHomotopyCategoryIsoOfEq hf₀ hf₂
+        (TetrahedronFunctorSpaceSquare.transportHomotopyCategoryIso hx hz
+          S.canonicalComparison₀₂) = prismInternalZeroComparison P := by
+  dsimp only
+  let B := (boundary 3).ι ≫ prismTetrahedronLarge P 1
+  let S := TetrahedronFunctorSpaceSquare.ofTetrahedron (prismTetrahedronLarge P 1)
+  let hx := prismTetrahedron_one_vertex_zero P
+  let hz := (prismTetrahedron_one_vertex_three P).trans
+    (congrArg catInfinity.vertexEquiv (squareCornerVertex_prismBottomSquare_one P 1))
+  have htransfer := prismTetrahedron_one_side_zero_zero P
+  dsimp only at htransfer
+  exact S.exists_canonicalComparison₀₂_transport_eq_of_side₀₀ hx hz
+    (prismInternalZeroCoherentEdge P) (prismInternalZeroCoherentEdge_isIso P) htransfer
+set_option maxHeartbeats 800000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The second internal side of the second prism tetrahedron maps to the second internal coherent
+edge. -/
+theorem prismTetrahedron_one_side_one_zero :
+    let B := (boundary 3).ι ≫ prismTetrahedronLarge P 1
+    let _t := prismInternalOneFiller P
+    let _data := prismInternalOneData P
+    let hx : tetraVertex B 0 = squareCornerCat (prismTopSquare P) 0 0 :=
+      prismTetrahedron_one_vertex_zero P
+    let hz : tetraVertex B 3 = squareCornerCat (prismOuterSquare P) 1 1 :=
+      (prismTetrahedron_one_vertex_three P).trans
+        (congrArg catInfinity.vertexEquiv (squareCornerVertex_prismBottomSquare_one P 1))
+    (coherentNerveTetrahedronSide B 1 0 ≫
+        eqToHom (congrArg₂ (fun v w : catInfinitySimplicial.{u + 1} ↦ v ⟶[SSet.{u + 2}] w) hx hz)) ≫
+      catInfinity.homInclusion (squareCornerCat (prismTopSquare P) 0 0)
+        (squareCornerCat (prismOuterSquare P) 1 1) =
+    SSet.yonedaEquiv.symm (prismInternalOneCoherentEdge P).edge := by
+  dsimp only
+  let B := (boundary 3).ι ≫ prismTetrahedronLarge P 1
+  let t := prismInternalOneFiller P
+  let data := prismInternalOneData P
+  let hx : tetraVertex B 0 = squareCornerCat (prismTopSquare P) 0 0 :=
+    prismTetrahedron_one_vertex_zero P
+  let hz : tetraVertex B 3 = squareCornerCat (prismOuterSquare P) 1 1 :=
+    (prismTetrahedron_one_vertex_three P).trans
+      (congrArg catInfinity.vertexEquiv (squareCornerVertex_prismBottomSquare_one P 1))
+  let ha := (coherentNerveTriangleEndpoint_data (prismInternalOneBoundary P) data).1
+  let hc := (coherentNerveTriangleEndpoint_data (prismInternalOneBoundary P) data).2
+  let ht : boundary.ι 2 ≫ B = t.val := by
+    dsimp only [B, t, prismInternalOneBoundary, prismInternalOneLarge,
+      prismInternalOneSimplex]
+    rw [← Category.assoc, boundary.ι_ι]
+    rfl
+  rw [coherentNerveTetrahedronSide_one_zero_eq]
+  unfold prismInternalOneCoherentEdge
+  have hpath := tetraTrianglePath_to_edge_at _ 2 t ht hx hz data.hEnd ha hc
+  rw [hpath,
+    coherentNerveTriangleFunctorEdge_eq_edgeMapAt (prismInternalOneBoundary P)
+      (prismInternalOneBoundary_face_two P) (prismInternalOneBoundary_face_zero P)
+      (prismInternalOneBoundary_face_one P) t data]
+  apply SSet.yonedaEquiv.injective
+  rfl
+
+set_option maxHeartbeats 800000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The second internal side of the last prism tetrahedron maps to the same internal coherent
+edge. -/
+theorem prismTetrahedron_two_side_one_zero :
+    let B := (boundary 3).ι ≫ prismTetrahedronLarge P 2
+    let _t := prismInternalOneFiller P
+    let _data := prismInternalOneData P
+    let hx : tetraVertex B 0 = squareCornerCat (prismTopSquare P) 0 0 :=
+      prismTetrahedron_two_vertex_zero P
+    let hz : tetraVertex B 3 = squareCornerCat (prismOuterSquare P) 1 1 :=
+      (prismTetrahedron_two_vertex_three P).trans
+        (congrArg catInfinity.vertexEquiv (squareCornerVertex_prismBottomSquare_one P 1))
+    (coherentNerveTetrahedronSide B 1 0 ≫
+        eqToHom (congrArg₂ (fun v w : catInfinitySimplicial.{u + 1} ↦ v ⟶[SSet.{u + 2}] w) hx hz)) ≫
+      catInfinity.homInclusion (squareCornerCat (prismTopSquare P) 0 0)
+        (squareCornerCat (prismOuterSquare P) 1 1) =
+    SSet.yonedaEquiv.symm (prismInternalOneCoherentEdge P).edge := by
+  dsimp only
+  let B := (boundary 3).ι ≫ prismTetrahedronLarge P 2
+  let t := prismInternalOneFiller P
+  let data := prismInternalOneData P
+  let hx : tetraVertex B 0 = squareCornerCat (prismTopSquare P) 0 0 :=
+    prismTetrahedron_two_vertex_zero P
+  let hz : tetraVertex B 3 = squareCornerCat (prismOuterSquare P) 1 1 :=
+    (prismTetrahedron_two_vertex_three P).trans
+      (congrArg catInfinity.vertexEquiv (squareCornerVertex_prismBottomSquare_one P 1))
+  let ha := (coherentNerveTriangleEndpoint_data (prismInternalOneBoundary P) data).1
+  let hc := (coherentNerveTriangleEndpoint_data (prismInternalOneBoundary P) data).2
+  let ht : boundary.ι 2 ≫ B = t.val := by
+    dsimp only [B, t, prismInternalOneBoundary, prismInternalOneLarge,
+      prismInternalOneSimplex]
+    rw [← Category.assoc, boundary.ι_ι]
+    exact (δ_two_prismTetrahedronLarge_one_eq_two P).symm
+  rw [coherentNerveTetrahedronSide_one_zero_eq]
+  unfold prismInternalOneCoherentEdge
+  have hpath := tetraTrianglePath_to_edge_at _ 2 t ht hx hz data.hEnd ha hc
+  rw [hpath,
+    coherentNerveTriangleFunctorEdge_eq_edgeMapAt (prismInternalOneBoundary P)
+      (prismInternalOneBoundary_face_two P) (prismInternalOneBoundary_face_zero P)
+      (prismInternalOneBoundary_face_one P) t data]
+  apply SSet.yonedaEquiv.injective
+  rfl
+set_option maxHeartbeats 800000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The second tetrahedron's second internal comparison is the canonical second internal
+comparison. -/
+theorem prismTetrahedron_one_internalComparison_one_zero :
+    let B := (boundary 3).ι ≫ prismTetrahedronLarge P 1
+    let S := TetrahedronFunctorSpaceSquare.ofTetrahedron (prismTetrahedronLarge P 1)
+    let hx := prismTetrahedron_one_vertex_zero P
+    let hz := (prismTetrahedron_one_vertex_three P).trans
+      (congrArg catInfinity.vertexEquiv (squareCornerVertex_prismBottomSquare_one P 1))
+    ∃ (hf₀ : TetrahedronFunctorSpaceSquare.transportFunctor hx hz (tetraSquareFunctor₀ B) = _)
+      (hf₁ : TetrahedronFunctorSpaceSquare.transportFunctor hx hz (tetraSquareFunctor₁ B) = _),
+      TetrahedronFunctorSpaceSquare.transportHomotopyCategoryIsoOfEq hf₀ hf₁
+        (TetrahedronFunctorSpaceSquare.transportHomotopyCategoryIso hx hz
+          S.canonicalComparison₀₁) = prismInternalOneComparison P := by
+  dsimp only
+  let B := (boundary 3).ι ≫ prismTetrahedronLarge P 1
+  let S := TetrahedronFunctorSpaceSquare.ofTetrahedron (prismTetrahedronLarge P 1)
+  let hx := prismTetrahedron_one_vertex_zero P
+  let hz := (prismTetrahedron_one_vertex_three P).trans
+    (congrArg catInfinity.vertexEquiv (squareCornerVertex_prismBottomSquare_one P 1))
+  have htransfer := prismTetrahedron_one_side_one_zero P
+  dsimp only at htransfer
+  exact S.exists_canonicalComparison₀₁_transport_eq_of_side₁₀ hx hz
+    (prismInternalOneCoherentEdge P) (prismInternalOneCoherentEdge_isIso P) htransfer
+
+set_option maxHeartbeats 800000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The last tetrahedron's second internal comparison is the same canonical second internal
+comparison. -/
+theorem prismTetrahedron_two_internalComparison_one_zero :
+    let B := (boundary 3).ι ≫ prismTetrahedronLarge P 2
+    let S := TetrahedronFunctorSpaceSquare.ofTetrahedron (prismTetrahedronLarge P 2)
+    let hx := prismTetrahedron_two_vertex_zero P
+    let hz := (prismTetrahedron_two_vertex_three P).trans
+      (congrArg catInfinity.vertexEquiv (squareCornerVertex_prismBottomSquare_one P 1))
+    ∃ (hf₀ : TetrahedronFunctorSpaceSquare.transportFunctor hx hz (tetraSquareFunctor₀ B) = _)
+      (hf₁ : TetrahedronFunctorSpaceSquare.transportFunctor hx hz (tetraSquareFunctor₁ B) = _),
+      TetrahedronFunctorSpaceSquare.transportHomotopyCategoryIsoOfEq hf₀ hf₁
+        (TetrahedronFunctorSpaceSquare.transportHomotopyCategoryIso hx hz
+          S.canonicalComparison₀₁) = prismInternalOneComparison P := by
+  dsimp only
+  let B := (boundary 3).ι ≫ prismTetrahedronLarge P 2
+  let S := TetrahedronFunctorSpaceSquare.ofTetrahedron (prismTetrahedronLarge P 2)
+  let hx := prismTetrahedron_two_vertex_zero P
+  let hz := (prismTetrahedron_two_vertex_three P).trans
+    (congrArg catInfinity.vertexEquiv (squareCornerVertex_prismBottomSquare_one P 1))
+  have htransfer := prismTetrahedron_two_side_one_zero P
+  dsimp only at htransfer
+  exact S.exists_canonicalComparison₀₁_transport_eq_of_side₁₀ hx hz
+    (prismInternalOneCoherentEdge P) (prismInternalOneCoherentEdge_isIso P) htransfer
 set_option maxHeartbeats 800000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- The outer upper side of the first prism tetrahedron identifies its canonical comparison. -/
