@@ -2284,6 +2284,284 @@ theorem canonicalComparison_square (S : TetrahedronFunctorSpaceSquare B) :
       HomotopyCategory.mk (funSpaceVertex (tetraCat B 0) (tetraCat B 3) S.f₃) =>
       E₀ ≫ z ≫ E₃) S.comm
   simpa only [Category.assoc] using h
+/-- The hom-object vertex equivalence commutes with transport of its endpoint categories. -/
+theorem homVertexEquiv_transport {C₀ C₃ C₀' C₃' : SmallQuasicategory.{u + 1}}
+    (hx : C₀ = C₀') (hz : C₃ = C₃') (v : (C₀ ⟶[SSet.{u + 2}] C₃) _⦋0⦌) :
+    (hx ▸ hz ▸ catInfinity.homVertexEquiv C₀ C₃ v) =
+      catInfinity.homVertexEquiv C₀' C₃'
+        ((eqToHom (congrArg₂
+          (fun v w : catInfinitySimplicial.{u + 1} ↦ v ⟶[SSet.{u + 2}] w) hx hz)).app
+            (op ⦋0⦌) v) := by
+  cases hx
+  cases hz
+  rfl
+set_option backward.isDefEq.respectTransparency false in
+/-- Transporting the canonical first functor to prescribed endpoints gives the source functor
+of a face-`2` representative. -/
+theorem tetraSquareFunctor₀_transport_eq_of_side₁₀
+    {C₀ C₃ : SmallQuasicategory.{u + 1}}
+    (hx : tetraCat B 0 = C₀) (hz : tetraCat B 3 = C₃)
+    {f g : C₀.1 ⟶ C₃.1}
+    (e' : Edge (funSpaceVertex C₀ C₃ f) (funSpaceVertex C₀ C₃ g))
+    (h : (coherentNerveTetrahedronSide B 1 0 ≫ eqToHom (congrArg₂
+        (fun v w : catInfinitySimplicial.{u + 1} ↦ v ⟶[SSet.{u + 2}] w) hx hz)) ≫
+        catInfinity.homInclusion C₀ C₃ = SSet.yonedaEquiv.symm e'.edge) :
+    (hx ▸ hz ▸ tetraSquareFunctor₀ B) = f := by
+  apply funSpaceVertex_injective
+  have hs := congrArg
+    (fun z => (catInfinity.funSpace C₀ C₃).δ (n := 0) (1 : Fin 2) (SSet.yonedaEquiv z)) h
+  simp only [Equiv.apply_symm_apply, Edge.src_eq] at hs
+  rw [mapEdge_src] at hs
+  have hvertex :
+      (C₀ ⟶[SSet.{u + 2}] C₃).δ (n := 0) (1 : Fin 2)
+          (SSet.yonedaEquiv (coherentNerveTetrahedronSide B 1 0 ≫ eqToHom (congrArg₂
+            (fun v w : catInfinitySimplicial.{u + 1} ↦ v ⟶[SSet.{u + 2}] w) hx hz))) =
+        (eqToHom (congrArg₂
+          (fun v w : catInfinitySimplicial.{u + 1} ↦ v ⟶[SSet.{u + 2}] w) hx hz)).app (op ⦋0⦌)
+          ((endpointHom B).δ (n := 0) (1 : Fin 2)
+            (SSet.yonedaEquiv (coherentNerveTetrahedronSide B 1 0))) := by
+    rw [SSet.yonedaEquiv_comp]
+    exact (SSet.δ_naturality_apply _ 1 _).symm
+  rw [hvertex] at hs
+  rw [catInfinity.homInclusion_app_vertex] at hs
+  dsimp only [tetraSquareFunctor₀]
+  rw [homVertexEquiv_transport hx hz]
+  exact hs
+set_option backward.isDefEq.respectTransparency false in
+/-- Transporting the canonical first functor to prescribed endpoints gives the source functor
+of a face-`2` representative. -/
+theorem tetraSquareFunctor₁_transport_eq_of_side₁₀
+    {C₀ C₃ : SmallQuasicategory.{u + 1}}
+    (hx : tetraCat B 0 = C₀) (hz : tetraCat B 3 = C₃)
+    {f g : C₀.1 ⟶ C₃.1}
+    (e' : Edge (funSpaceVertex C₀ C₃ f) (funSpaceVertex C₀ C₃ g))
+    (h : (coherentNerveTetrahedronSide B 1 0 ≫ eqToHom (congrArg₂
+        (fun v w : catInfinitySimplicial.{u + 1} ↦ v ⟶[SSet.{u + 2}] w) hx hz)) ≫
+        catInfinity.homInclusion C₀ C₃ = SSet.yonedaEquiv.symm e'.edge) :
+    (hx ▸ hz ▸ tetraSquareFunctor₁ B) = g := by
+  apply funSpaceVertex_injective
+  have hs := congrArg
+    (fun z => (catInfinity.funSpace C₀ C₃).δ (n := 0) (0 : Fin 2) (SSet.yonedaEquiv z)) h
+  simp only [Equiv.apply_symm_apply, Edge.tgt_eq] at hs
+  rw [mapEdge_tgt] at hs
+  have hvertex :
+      (C₀ ⟶[SSet.{u + 2}] C₃).δ (n := 0) (0 : Fin 2)
+          (SSet.yonedaEquiv (coherentNerveTetrahedronSide B 1 0 ≫ eqToHom (congrArg₂
+            (fun v w : catInfinitySimplicial.{u + 1} ↦ v ⟶[SSet.{u + 2}] w) hx hz))) =
+        (eqToHom (congrArg₂
+          (fun v w : catInfinitySimplicial.{u + 1} ↦ v ⟶[SSet.{u + 2}] w) hx hz)).app (op ⦋0⦌)
+          ((endpointHom B).δ (n := 0) (0 : Fin 2)
+            (SSet.yonedaEquiv (coherentNerveTetrahedronSide B 1 0))) := by
+    rw [SSet.yonedaEquiv_comp]
+    exact (SSet.δ_naturality_apply _ 0 _).symm
+  rw [hvertex] at hs
+  rw [catInfinity.homInclusion_app_vertex] at hs
+  dsimp only [tetraSquareFunctor₁]
+  rw [homVertexEquiv_transport hx hz]
+  exact hs
+set_option backward.isDefEq.respectTransparency false in
+/-- Transporting the canonical first functor to prescribed endpoints gives the source functor
+of a face-`2` representative. -/
+theorem tetraSquareFunctor₂_transport_eq_of_side₀₀
+    {C₀ C₃ : SmallQuasicategory.{u + 1}}
+    (hx : tetraCat B 0 = C₀) (hz : tetraCat B 3 = C₃)
+    {f g : C₀.1 ⟶ C₃.1}
+    (e' : Edge (funSpaceVertex C₀ C₃ f) (funSpaceVertex C₀ C₃ g))
+    (h : (coherentNerveTetrahedronSide B 0 0 ≫ eqToHom (congrArg₂
+        (fun v w : catInfinitySimplicial.{u + 1} ↦ v ⟶[SSet.{u + 2}] w) hx hz)) ≫
+        catInfinity.homInclusion C₀ C₃ = SSet.yonedaEquiv.symm e'.edge) :
+    (hx ▸ hz ▸ tetraSquareFunctor₂ B) = g := by
+  apply funSpaceVertex_injective
+  have hs := congrArg
+    (fun z => (catInfinity.funSpace C₀ C₃).δ (n := 0) (0 : Fin 2) (SSet.yonedaEquiv z)) h
+  simp only [Equiv.apply_symm_apply, Edge.tgt_eq] at hs
+  rw [mapEdge_tgt] at hs
+  have hvertex :
+      (C₀ ⟶[SSet.{u + 2}] C₃).δ (n := 0) (0 : Fin 2)
+          (SSet.yonedaEquiv (coherentNerveTetrahedronSide B 0 0 ≫ eqToHom (congrArg₂
+            (fun v w : catInfinitySimplicial.{u + 1} ↦ v ⟶[SSet.{u + 2}] w) hx hz))) =
+        (eqToHom (congrArg₂
+          (fun v w : catInfinitySimplicial.{u + 1} ↦ v ⟶[SSet.{u + 2}] w) hx hz)).app (op ⦋0⦌)
+          ((endpointHom B).δ (n := 0) (0 : Fin 2)
+            (SSet.yonedaEquiv (coherentNerveTetrahedronSide B 0 0))) := by
+    rw [SSet.yonedaEquiv_comp]
+    exact (SSet.δ_naturality_apply _ 0 _).symm
+  rw [hvertex] at hs
+  rw [catInfinity.homInclusion_app_vertex] at hs
+  dsimp only [tetraSquareFunctor₂]
+  rw [homVertexEquiv_transport hx hz]
+  exact hs
+set_option backward.isDefEq.respectTransparency false in
+/-- Transporting the canonical first functor to prescribed endpoints gives the source functor
+of a face-`2` representative. -/
+theorem tetraSquareFunctor₃_transport_eq_of_side₀₁
+    {C₀ C₃ : SmallQuasicategory.{u + 1}}
+    (hx : tetraCat B 0 = C₀) (hz : tetraCat B 3 = C₃)
+    {f g : C₀.1 ⟶ C₃.1}
+    (e' : Edge (funSpaceVertex C₀ C₃ f) (funSpaceVertex C₀ C₃ g))
+    (h : (coherentNerveTetrahedronSide B 0 1 ≫ eqToHom (congrArg₂
+        (fun v w : catInfinitySimplicial.{u + 1} ↦ v ⟶[SSet.{u + 2}] w) hx hz)) ≫
+        catInfinity.homInclusion C₀ C₃ = SSet.yonedaEquiv.symm e'.edge) :
+    (hx ▸ hz ▸ tetraSquareFunctor₃ B) = g := by
+  apply funSpaceVertex_injective
+  have hs := congrArg
+    (fun z => (catInfinity.funSpace C₀ C₃).δ (n := 0) (0 : Fin 2) (SSet.yonedaEquiv z)) h
+  simp only [Equiv.apply_symm_apply, Edge.tgt_eq] at hs
+  rw [mapEdge_tgt] at hs
+  have hvertex :
+      (C₀ ⟶[SSet.{u + 2}] C₃).δ (n := 0) (0 : Fin 2)
+          (SSet.yonedaEquiv (coherentNerveTetrahedronSide B 0 1 ≫ eqToHom (congrArg₂
+            (fun v w : catInfinitySimplicial.{u + 1} ↦ v ⟶[SSet.{u + 2}] w) hx hz))) =
+        (eqToHom (congrArg₂
+          (fun v w : catInfinitySimplicial.{u + 1} ↦ v ⟶[SSet.{u + 2}] w) hx hz)).app (op ⦋0⦌)
+          ((endpointHom B).δ (n := 0) (0 : Fin 2)
+            (SSet.yonedaEquiv (coherentNerveTetrahedronSide B 0 1))) := by
+    rw [SSet.yonedaEquiv_comp]
+    exact (SSet.δ_naturality_apply _ 0 _).symm
+  rw [hvertex] at hs
+  rw [catInfinity.homInclusion_app_vertex] at hs
+  dsimp only [tetraSquareFunctor₃]
+  rw [homVertexEquiv_transport hx hz]
+  exact hs
+set_option backward.isDefEq.respectTransparency false in
+/-- The canonical first functor is also the source functor of a face-`1` representative. -/
+theorem tetraSquareFunctor₀_eq_of_side₀₀ {f g : (tetraCat B 0).1 ⟶ (tetraCat B 3).1}
+    (e : Edge (funSpaceVertex (tetraCat B 0) (tetraCat B 3) f)
+      (funSpaceVertex (tetraCat B 0) (tetraCat B 3) g))
+    (h : coherentNerveTetrahedronSide B 0 0 ≫
+      catInfinity.homInclusion (tetraCat B 0) (tetraCat B 3) = SSet.yonedaEquiv.symm e.edge) :
+    tetraSquareFunctor₀ B = f := by
+  apply funSpaceVertex_injective
+  let C := tetraCat B 0
+  let D := tetraCat B 3
+  let s := coherentNerveTetrahedronSide B 0 0
+  let c := catInfinity.homInclusion C D
+  have hs := congrArg
+    (fun z => (catInfinity.funSpace C D).δ (n := 0) (1 : Fin 2) (SSet.yonedaEquiv z)) h
+  change (catInfinity.funSpace C D).δ (n := 0) (1 : Fin 2)
+      (SSet.yonedaEquiv (s ≫ c)) =
+    (catInfinity.funSpace C D).δ (n := 0) (1 : Fin 2)
+      (SSet.yonedaEquiv (SSet.yonedaEquiv.symm e.edge)) at hs
+  rw [mapEdge_src] at hs
+  simp only [Equiv.apply_symm_apply, Edge.src_eq] at hs
+  dsimp only [c, C, D] at hs
+  have hv := catInfinity.homInclusion_app_vertex
+    (C := tetraCat B 0) (D := tetraCat B 3)
+    ((endpointHom B).δ (n := 0) (1 : Fin 2)
+      (SSet.yonedaEquiv (coherentNerveTetrahedronSide B 1 0)))
+  have hc := coherentNerveTetrahedronSide_corner B 0 0
+  change (endpointHom B).δ (n := 0) (1 : Fin 2)
+      (SSet.yonedaEquiv (coherentNerveTetrahedronSide B 0 0)) =
+    (endpointHom B).δ (n := 0) (1 : Fin 2)
+      (SSet.yonedaEquiv (coherentNerveTetrahedronSide B 1 0)) at hc
+  have hc' := congrArg
+    (fun z => (catInfinity.homInclusion (tetraCat B 0) (tetraCat B 3)).app (op ⦋0⦌) z) hc
+  exact (hv.symm.trans hc'.symm).trans hs
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The canonical second functor is also the source functor of a face-`0` representative. -/
+theorem tetraSquareFunctor₁_eq_of_side₀₁ {f g : (tetraCat B 0).1 ⟶ (tetraCat B 3).1}
+    (e : Edge (funSpaceVertex (tetraCat B 0) (tetraCat B 3) f)
+      (funSpaceVertex (tetraCat B 0) (tetraCat B 3) g))
+    (h : coherentNerveTetrahedronSide B 0 1 ≫
+      catInfinity.homInclusion (tetraCat B 0) (tetraCat B 3) = SSet.yonedaEquiv.symm e.edge) :
+    tetraSquareFunctor₁ B = f := by
+  apply funSpaceVertex_injective
+  let C := tetraCat B 0
+  let D := tetraCat B 3
+  let s := coherentNerveTetrahedronSide B 0 1
+  let c := catInfinity.homInclusion C D
+  have hs := congrArg
+    (fun z => (catInfinity.funSpace C D).δ (n := 0) (1 : Fin 2) (SSet.yonedaEquiv z)) h
+  change (catInfinity.funSpace C D).δ (n := 0) (1 : Fin 2)
+      (SSet.yonedaEquiv (s ≫ c)) =
+    (catInfinity.funSpace C D).δ (n := 0) (1 : Fin 2)
+      (SSet.yonedaEquiv (SSet.yonedaEquiv.symm e.edge)) at hs
+  rw [mapEdge_src] at hs
+  simp only [Equiv.apply_symm_apply, Edge.src_eq] at hs
+  dsimp only [c, C, D] at hs
+  have hv := catInfinity.homInclusion_app_vertex
+    (C := tetraCat B 0) (D := tetraCat B 3)
+    ((endpointHom B).δ (n := 0) (0 : Fin 2)
+      (SSet.yonedaEquiv (coherentNerveTetrahedronSide B 1 0)))
+  have hc := coherentNerveTetrahedronSide_corner B 1 0
+  change (endpointHom B).δ (n := 0) (1 : Fin 2)
+      (SSet.yonedaEquiv (coherentNerveTetrahedronSide B 0 1)) =
+    (endpointHom B).δ (n := 0) (0 : Fin 2)
+      (SSet.yonedaEquiv (coherentNerveTetrahedronSide B 1 0)) at hc
+  have hc' := congrArg
+    (fun z => (catInfinity.homInclusion (tetraCat B 0) (tetraCat B 3)).app (op ⦋0⦌) z) hc
+  exact (hv.symm.trans hc'.symm).trans hs
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The canonical third functor is also the source functor of a face-`3` representative. -/
+theorem tetraSquareFunctor₂_eq_of_side₁₁ {f g : (tetraCat B 0).1 ⟶ (tetraCat B 3).1}
+    (e : Edge (funSpaceVertex (tetraCat B 0) (tetraCat B 3) f)
+      (funSpaceVertex (tetraCat B 0) (tetraCat B 3) g))
+    (h : coherentNerveTetrahedronSide B 1 1 ≫
+      catInfinity.homInclusion (tetraCat B 0) (tetraCat B 3) = SSet.yonedaEquiv.symm e.edge) :
+    tetraSquareFunctor₂ B = f := by
+  apply funSpaceVertex_injective
+  let C := tetraCat B 0
+  let D := tetraCat B 3
+  let s := coherentNerveTetrahedronSide B 1 1
+  let c := catInfinity.homInclusion C D
+  have hs := congrArg
+    (fun z => (catInfinity.funSpace C D).δ (n := 0) (1 : Fin 2) (SSet.yonedaEquiv z)) h
+  change (catInfinity.funSpace C D).δ (n := 0) (1 : Fin 2)
+      (SSet.yonedaEquiv (s ≫ c)) =
+    (catInfinity.funSpace C D).δ (n := 0) (1 : Fin 2)
+      (SSet.yonedaEquiv (SSet.yonedaEquiv.symm e.edge)) at hs
+  rw [mapEdge_src] at hs
+  simp only [Equiv.apply_symm_apply, Edge.src_eq] at hs
+  dsimp only [c, C, D] at hs
+  have hv := catInfinity.homInclusion_app_vertex
+    (C := tetraCat B 0) (D := tetraCat B 3)
+    ((endpointHom B).δ (n := 0) (0 : Fin 2)
+      (SSet.yonedaEquiv (coherentNerveTetrahedronSide B 0 0)))
+  have hc := coherentNerveTetrahedronSide_corner B 0 1
+  change (endpointHom B).δ (n := 0) (0 : Fin 2)
+      (SSet.yonedaEquiv (coherentNerveTetrahedronSide B 0 0)) =
+    (endpointHom B).δ (n := 0) (1 : Fin 2)
+      (SSet.yonedaEquiv (coherentNerveTetrahedronSide B 1 1)) at hc
+  have hc' := congrArg
+    (fun z => (catInfinity.homInclusion (tetraCat B 0) (tetraCat B 3)).app (op ⦋0⦌) z) hc
+  exact (hv.symm.trans hc').trans hs
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The canonical fourth functor is also the target functor of a face-`3` representative. -/
+theorem tetraSquareFunctor₃_eq_of_side₁₁ {f g : (tetraCat B 0).1 ⟶ (tetraCat B 3).1}
+    (e : Edge (funSpaceVertex (tetraCat B 0) (tetraCat B 3) f)
+      (funSpaceVertex (tetraCat B 0) (tetraCat B 3) g))
+    (h : coherentNerveTetrahedronSide B 1 1 ≫
+      catInfinity.homInclusion (tetraCat B 0) (tetraCat B 3) = SSet.yonedaEquiv.symm e.edge) :
+    tetraSquareFunctor₃ B = g := by
+  apply funSpaceVertex_injective
+  let C := tetraCat B 0
+  let D := tetraCat B 3
+  let s := coherentNerveTetrahedronSide B 1 1
+  let c := catInfinity.homInclusion C D
+  have hs := congrArg
+    (fun z => (catInfinity.funSpace C D).δ (n := 0) (0 : Fin 2) (SSet.yonedaEquiv z)) h
+  change (catInfinity.funSpace C D).δ (n := 0) (0 : Fin 2)
+      (SSet.yonedaEquiv (s ≫ c)) =
+    (catInfinity.funSpace C D).δ (n := 0) (0 : Fin 2)
+      (SSet.yonedaEquiv (SSet.yonedaEquiv.symm e.edge)) at hs
+  rw [mapEdge_tgt] at hs
+  simp only [Equiv.apply_symm_apply, Edge.tgt_eq] at hs
+  dsimp only [c, C, D] at hs
+  have hv := catInfinity.homInclusion_app_vertex
+    (C := tetraCat B 0) (D := tetraCat B 3)
+    ((endpointHom B).δ (n := 0) (0 : Fin 2)
+      (SSet.yonedaEquiv (coherentNerveTetrahedronSide B 0 1)))
+  have hc := coherentNerveTetrahedronSide_corner B 1 1
+  change (endpointHom B).δ (n := 0) (0 : Fin 2)
+      (SSet.yonedaEquiv (coherentNerveTetrahedronSide B 0 1)) =
+    (endpointHom B).δ (n := 0) (0 : Fin 2)
+      (SSet.yonedaEquiv (coherentNerveTetrahedronSide B 1 1)) at hc
+  have hc' := congrArg
+    (fun z => (catInfinity.homInclusion (tetraCat B 0) (tetraCat B 3)).app (op ⦋0⦌) z) hc
+  exact (hv.symm.trans hc').trans hs
 /-- A face-`2` representative identifies the first canonical comparison. -/
 theorem canonicalComparison₀₁_eq_of_side₁₀ (S : TetrahedronFunctorSpaceSquare B)
     (e' : Edge (funSpaceVertex (tetraCat B 0) (tetraCat B 3) (tetraSquareFunctor₀ B))
@@ -2339,6 +2617,25 @@ theorem canonicalComparison₂₃_eq_of_side₁₁ (S : TetrahedronFunctorSpaceS
   apply natIsoOfFunSpaceEdge_eq_of_edge_eq
   apply Edge.ext
   exact congrArg Edge.edge (edge_eq_of_side_eq _ S.side₁₁ h)
+/-- Transport a functor along equalities of its endpoint categories. -/
+def transportFunctor {C₀ C₃ C₀' C₃' : SmallQuasicategory.{u + 1}}
+    (hx : C₀ = C₀') (hz : C₃ = C₃') (f : C₀.1 ⟶ C₃.1) : C₀'.1 ⟶ C₃'.1 :=
+  hx ▸ hz ▸ f
+/-- Transport a homotopy-category isomorphism along equalities of its endpoint categories. -/
+def transportHomotopyCategoryIso {C₀ C₃ C₀' C₃' : SmallQuasicategory.{u + 1}}
+    (hx : C₀ = C₀') (hz : C₃ = C₃') {f g : C₀.1 ⟶ C₃.1}
+    (I : mapHomotopyCategory f ≅ mapHomotopyCategory g) :
+    mapHomotopyCategory (transportFunctor hx hz f) ≅
+      mapHomotopyCategory (transportFunctor hx hz g) := by
+  cases hx
+  cases hz
+  exact I
+/-- Retarget a homotopy-category isomorphism along equalities of its endpoint functors. -/
+def transportHomotopyCategoryIsoOfEq {C D : SmallQuasicategory.{u + 1}}
+    {f g f' g' : C.1 ⟶ D.1} (hf : f = f') (hg : g = g')
+    (I : mapHomotopyCategory f ≅ mapHomotopyCategory g) :
+    mapHomotopyCategory f' ≅ mapHomotopyCategory g' :=
+  hf ▸ hg ▸ I
 end TetrahedronFunctorSpaceSquare
 
 /-- If four composable natural isomorphisms have the same components as the comparison

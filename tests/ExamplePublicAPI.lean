@@ -1677,7 +1677,19 @@ example : List Lean.Name :=
     ``HigherToposTheory.ProperGeometricMorphisms.TetrahedronFunctorSpaceSquare.tetraSquareFunctor₀_eq_of_side₁₀,
     ``HigherToposTheory.ProperGeometricMorphisms.TetrahedronFunctorSpaceSquare.tetraSquareFunctor₁_eq_of_side₁₀,
     ``HigherToposTheory.ProperGeometricMorphisms.TetrahedronFunctorSpaceSquare.tetraSquareFunctor₂_eq_of_side₀₀,
-    ``HigherToposTheory.ProperGeometricMorphisms.TetrahedronFunctorSpaceSquare.tetraSquareFunctor₃_eq_of_side₀₁]
+    ``HigherToposTheory.ProperGeometricMorphisms.TetrahedronFunctorSpaceSquare.tetraSquareFunctor₃_eq_of_side₀₁,
+    ``HigherToposTheory.ProperGeometricMorphisms.TetrahedronFunctorSpaceSquare.homVertexEquiv_transport,
+    ``HigherToposTheory.ProperGeometricMorphisms.TetrahedronFunctorSpaceSquare.tetraSquareFunctor₀_transport_eq_of_side₁₀,
+    ``HigherToposTheory.ProperGeometricMorphisms.TetrahedronFunctorSpaceSquare.tetraSquareFunctor₁_transport_eq_of_side₁₀,
+    ``HigherToposTheory.ProperGeometricMorphisms.TetrahedronFunctorSpaceSquare.tetraSquareFunctor₂_transport_eq_of_side₀₀,
+    ``HigherToposTheory.ProperGeometricMorphisms.TetrahedronFunctorSpaceSquare.tetraSquareFunctor₃_transport_eq_of_side₀₁,
+    ``HigherToposTheory.ProperGeometricMorphisms.TetrahedronFunctorSpaceSquare.tetraSquareFunctor₀_eq_of_side₀₀,
+    ``HigherToposTheory.ProperGeometricMorphisms.TetrahedronFunctorSpaceSquare.tetraSquareFunctor₁_eq_of_side₀₁,
+    ``HigherToposTheory.ProperGeometricMorphisms.TetrahedronFunctorSpaceSquare.tetraSquareFunctor₂_eq_of_side₁₁,
+    ``HigherToposTheory.ProperGeometricMorphisms.TetrahedronFunctorSpaceSquare.tetraSquareFunctor₃_eq_of_side₁₁,
+    ``HigherToposTheory.ProperGeometricMorphisms.TetrahedronFunctorSpaceSquare.transportFunctor,
+    ``HigherToposTheory.ProperGeometricMorphisms.TetrahedronFunctorSpaceSquare.transportHomotopyCategoryIso,
+    ``HigherToposTheory.ProperGeometricMorphisms.TetrahedronFunctorSpaceSquare.transportHomotopyCategoryIsoOfEq]
 -- Prism corner transport and vertical comparison API
 example : List Lean.Name :=
   [``HigherToposTheory.ProperGeometricMorphisms.homotopyCategoryEqToHomIso,
