@@ -1559,7 +1559,15 @@ example : List Lean.Name :=
     ``HigherToposTheory.ProperGeometricMorphisms.tetraSidePrecomposePath_to_funSpacePrecomposeEdge,
     ``HigherToposTheory.ProperGeometricMorphisms.tetraSidePostcomposePath_to_funSpacePostcomposeEdge,
     ``HigherToposTheory.ProperGeometricMorphisms.prismTetrahedron_zero_side_zero_one,
-    `HigherToposTheory.ProperGeometricMorphisms.prismTetrahedron_zero_side_one_one]
+    ``HigherToposTheory.ProperGeometricMorphisms.prismTetrahedron_zero_side_one_one,
+    ``HigherToposTheory.ProperGeometricMorphisms.prismTetrahedron_one_side_zero_one,
+    ``HigherToposTheory.ProperGeometricMorphisms.prismTetrahedron_one_side_one_one,
+    ``HigherToposTheory.ProperGeometricMorphisms.prismTetrahedron_two_side_zero_one,
+    ``HigherToposTheory.ProperGeometricMorphisms.prismTetrahedron_two_side_one_one,
+    ``HigherToposTheory.ProperGeometricMorphisms.δ_one_prismTetrahedronSimplex_zero_eq_one,
+    ``HigherToposTheory.ProperGeometricMorphisms.δ_two_prismTetrahedronSimplex_one_eq_two,
+    ``HigherToposTheory.ProperGeometricMorphisms.δ_one_prismTetrahedronLarge_zero_eq_one,
+    ``HigherToposTheory.ProperGeometricMorphisms.δ_two_prismTetrahedronLarge_one_eq_two]
 
 -- Prism tetrahedron face API
 example : List Lean.Name :=
