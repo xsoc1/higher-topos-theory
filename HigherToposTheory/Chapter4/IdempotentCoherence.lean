@@ -3584,6 +3584,17 @@ theorem tetraVertex_eq_of_boundaryObj_face {D : SmallSimplicialCategory.{u}}
   have hface : boundaryObj ((boundary 2).ι ≫ boundary.ι i ≫ B) l = tetraVertex B (i.succAbove l) :=
     hb.trans ((boundaryFaceObjEq B i l).symm.trans (tetraFaceObjEq B i l))
   exact hface.symm.trans h
+/-- Equal triangular faces of two tetrahedral boundaries identify the corresponding vertices. -/
+theorem tetraVertex_eq_of_face_eq {D : SmallSimplicialCategory.{u}}
+    (B B' : (∂Δ[3] : SSet.{u}) ⟶ simplicialNerveFunctor.obj D) (i : Fin 4) (l : Fin 3)
+    (h : boundary.ι i ≫ B = boundary.ι i ≫ B') :
+    tetraVertex B (i.succAbove l) = tetraVertex B' (i.succAbove l) := by
+  have hb : boundaryObj ((boundary 2).ι ≫ boundary.ι i ≫ B) l =
+      boundaryObj ((boundary 2).ι ≫ boundary.ι i ≫ B') l :=
+    congrArg (fun f => boundaryObj ((boundary 2).ι ≫ f) l) h
+  exact (tetraVertex_eq_of_boundaryObj_face B i l (by rfl)).trans
+    (hb.trans (tetraVertex_eq_of_boundaryObj_face B' i l (by rfl)).symm)
+
 private theorem edge_map_vertex {C : SSet.{u}} {x y : C _⦋0⦌} (e : Edge x y) (j : Fin 2) :
     (SSet.yonedaEquiv.symm e.edge).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm j) =
       if j = 0 then x else y := by
