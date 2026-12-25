@@ -1725,7 +1725,10 @@ example : List Lean.Name :=
     ``HigherToposTheory.ProperGeometricMorphisms.prismTetrahedron_one_vertex_zero,
     ``HigherToposTheory.ProperGeometricMorphisms.prismTetrahedron_one_vertex_three,
     ``HigherToposTheory.ProperGeometricMorphisms.prismTetrahedron_two_vertex_zero,
-    ``HigherToposTheory.ProperGeometricMorphisms.prismTetrahedron_two_vertex_three]
+    ``HigherToposTheory.ProperGeometricMorphisms.prismTetrahedron_two_vertex_three,
+    ``HigherToposTheory.ProperGeometricMorphisms.TetrahedronFunctorSpaceSquare.transportHomotopyCategoryIso_trans,
+    ``HigherToposTheory.ProperGeometricMorphisms.prismTetrahedron_zero_exists_comparison_one_zero,
+    ``HigherToposTheory.ProperGeometricMorphisms.prismTetrahedron_two_exists_comparison_zero_zero]
 -- Prism corner transport and vertical comparison API
 example : List Lean.Name :=
   [``HigherToposTheory.ProperGeometricMorphisms.homotopyCategoryEqToHomIso,

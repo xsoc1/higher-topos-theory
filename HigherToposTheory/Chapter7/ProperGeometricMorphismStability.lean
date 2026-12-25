@@ -2378,6 +2378,63 @@ theorem prismTetrahedron_two_exists_comparison_one_one :
       catInfinity.homInclusion (squareCornerCat (prismTopSquare P) 0 0) (squareCornerCat (prismBottomSquare P) 1 1) = _ at htransfer
   exact S.exists_canonicalComparison₂₃_transport_eq_of_side₁₁ hx hz
     (funSpacePostcomposeEdge (squareBottom (prismBottomSquare P)) (prismLeftSideCoherentEdge P)) (funSpacePostcomposeEdge_isIso _ _ (prismLeftSideCoherentEdge_isIso P)) htransfer
+set_option maxHeartbeats 800000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The outer upper side of the first prism tetrahedron identifies its canonical comparison. -/
+theorem prismTetrahedron_zero_exists_comparison_one_zero :
+    let B := (boundary 3).ι ≫ prismTetrahedronLarge P 0
+    let S := TetrahedronFunctorSpaceSquare.ofTetrahedron (prismTetrahedronLarge P 0)
+    ∀ (hx : tetraCat B 0 = squareCornerCat (prismOuterSquare P) 0 0)
+      (hz : tetraCat B 3 = squareCornerCat (prismOuterSquare P) 1 1),
+    ∃ (hf₀ : TetrahedronFunctorSpaceSquare.transportFunctor hx hz (tetraSquareFunctor₀ B) = _)
+      (hf₁ : TetrahedronFunctorSpaceSquare.transportFunctor hx hz (tetraSquareFunctor₁ B) = _),
+      TetrahedronFunctorSpaceSquare.transportHomotopyCategoryIsoOfEq hf₀ hf₁
+        (TetrahedronFunctorSpaceSquare.transportHomotopyCategoryIso hx hz
+          S.canonicalComparison₀₁) =
+      natIsoOfFunSpaceEdge (squareUpperCoherentEdge (prismOuterSquare P))
+        (squareUpperCoherentEdge_isIso (prismOuterSquare P)) := by
+  dsimp only
+  intro hx hz
+  let B := (boundary 3).ι ≫ prismTetrahedronLarge P 0
+  let S := TetrahedronFunctorSpaceSquare.ofTetrahedron (prismTetrahedronLarge P 0)
+  have htransfer := prismTetrahedron_zero_side_one_zero P
+  change (coherentNerveTetrahedronSide B 1 0 ≫
+      eqToHom (congrArg₂
+        (fun v w : catInfinitySimplicial.{u + 1} ↦ v ⟶[SSet.{u + 2}] w) hx hz)) ≫
+      catInfinity.homInclusion (squareCornerCat (prismOuterSquare P) 0 0)
+        (squareCornerCat (prismOuterSquare P) 1 1) = _ at htransfer
+  exact S.exists_canonicalComparison₀₁_transport_eq_of_side₁₀ hx hz
+    (squareUpperCoherentEdge (prismOuterSquare P))
+    (squareUpperCoherentEdge_isIso (prismOuterSquare P)) htransfer
+
+set_option maxHeartbeats 800000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The outer lower side of the last prism tetrahedron identifies its canonical comparison. -/
+theorem prismTetrahedron_two_exists_comparison_zero_zero :
+    let B := (boundary 3).ι ≫ prismTetrahedronLarge P 2
+    let S := TetrahedronFunctorSpaceSquare.ofTetrahedron (prismTetrahedronLarge P 2)
+    ∀ (hx : tetraCat B 0 = squareCornerCat (prismOuterSquare P) 0 0)
+      (hz : tetraCat B 3 = squareCornerCat (prismOuterSquare P) 1 1),
+    ∃ (hf₀ : TetrahedronFunctorSpaceSquare.transportFunctor hx hz (tetraSquareFunctor₀ B) = _)
+      (hf₂ : TetrahedronFunctorSpaceSquare.transportFunctor hx hz (tetraSquareFunctor₂ B) = _),
+      TetrahedronFunctorSpaceSquare.transportHomotopyCategoryIsoOfEq hf₀ hf₂
+        (TetrahedronFunctorSpaceSquare.transportHomotopyCategoryIso hx hz
+          S.canonicalComparison₀₂) =
+      natIsoOfFunSpaceEdge (squareLowerCoherentEdge (prismOuterSquare P))
+        (squareLowerCoherentEdge_isIso (prismOuterSquare P)) := by
+  dsimp only
+  intro hx hz
+  let B := (boundary 3).ι ≫ prismTetrahedronLarge P 2
+  let S := TetrahedronFunctorSpaceSquare.ofTetrahedron (prismTetrahedronLarge P 2)
+  have htransfer := prismTetrahedron_two_side_zero_zero P
+  change (coherentNerveTetrahedronSide B 0 0 ≫
+      eqToHom (congrArg₂
+        (fun v w : catInfinitySimplicial.{u + 1} ↦ v ⟶[SSet.{u + 2}] w) hx hz)) ≫
+      catInfinity.homInclusion (squareCornerCat (prismOuterSquare P) 0 0)
+        (squareCornerCat (prismOuterSquare P) 1 1) = _ at htransfer
+  exact S.exists_canonicalComparison₀₂_transport_eq_of_side₀₀ hx hz
+    (squareLowerCoherentEdge (prismOuterSquare P))
+    (squareLowerCoherentEdge_isIso (prismOuterSquare P)) htransfer
 end PrismFaces
 
 section Transport

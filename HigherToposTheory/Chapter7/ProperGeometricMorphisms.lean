@@ -2794,6 +2794,16 @@ def transportHomotopyCategoryIso {C₀ C₃ C₀' C₃' : SmallQuasicategory.{u 
   cases hx
   cases hz
   exact I
+/-- Endpoint transport preserves composition of homotopy-category isomorphisms. -/
+theorem transportHomotopyCategoryIso_trans {C₀ C₃ C₀' C₃' : SmallQuasicategory.{u + 1}}
+    (hx : C₀ = C₀') (hz : C₃ = C₃') {f g h : C₀.1 ⟶ C₃.1}
+    (I : mapHomotopyCategory f ≅ mapHomotopyCategory g)
+    (J : mapHomotopyCategory g ≅ mapHomotopyCategory h) :
+    transportHomotopyCategoryIso hx hz (I ≪≫ J) =
+      transportHomotopyCategoryIso hx hz I ≪≫ transportHomotopyCategoryIso hx hz J := by
+  cases hx
+  cases hz
+  rfl
 /-- Retarget a homotopy-category isomorphism along equalities of its endpoint functors. -/
 def transportHomotopyCategoryIsoOfEq {C D : SmallQuasicategory.{u + 1}}
     {f g f' g' : C.1 ⟶ D.1} (hf : f = f') (hg : g = g')
